@@ -1,0 +1,58 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import type { ContactTabKey } from "@/components/contacts/contact-filters";
+import { CustomerForm } from "@/components/contacts/customer-form";
+import { PhysicianForm } from "@/components/contacts/physician-form";
+import { SupplierForm } from "@/components/contacts/supplier-form";
+import { TableSkeleton } from "@/components/ui/table-shell";
+
+function parseTab(raw: string | string[] | undefined): ContactTabKey {
+  if (raw === "pasien" || raw === "dokter") return raw;
+  return "supplier";
+}
+
+const TITLES: Record<ContactTabKey, string> = {
+  supplier: "Tambah Supplier / PBF",
+  pasien: "Registrasi Pasien Baru",
+  dokter: "Tambah Dokter Baru",
+};
+
+async function NewContactFormLoader({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParamsPromise;
+  const tab = parseTab(sp.tab);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href={`/master/kontak?tab=${tab}`}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors text-slate-700 hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-heading">
+            {TITLES[tab]}
+          </h1>
+        </div>
+      </div>
+
+      {tab === "supplier" && <SupplierForm mode="create" />}
+      {tab === "pasien" && <CustomerForm mode="create" />}
+      {tab === "dokter" && <PhysicianForm mode="create" />}
+    </div>
+  );
+}
+
+export default function TambahKontakPage(props: PageProps<"/master/kontak/baru">) {
+  return (
+    <Suspense fallback={<TableSkeleton rows={5} />}>
+      <NewContactFormLoader searchParamsPromise={props.searchParams} />
+    </Suspense>
+  );
+}

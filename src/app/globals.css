@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --chrome: #1e50b5;
+  --chrome-deep: #163e91;
+  --chrome-soft: #2b60cb;
+  --background: #f3f6fb;
+  --foreground: #0f172a;
+  --heading: #17449c;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --muted: #eef3fa;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --primary: #248a7c;
+  --primary-hover: #1b6f63;
+  --primary-soft: #e7f6f3;
+  --ring: #248a7c;
 }
 
 @theme inline {
+  --color-chrome: var(--chrome);
+  --color-chrome-deep: var(--chrome-deep);
+  --color-chrome-soft: var(--chrome-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-heading: var(--heading);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.erp-card {
+  background-color: var(--surface);
+  border: 1px solid rgb(226 232 240 / 0.85);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 10px -3px rgb(15 23 42 / 0.06);
+}
+
+.chrome-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chrome-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chrome-scroll::-webkit-scrollbar-thumb {
+  background: rgb(251 191 36 / 0.65);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

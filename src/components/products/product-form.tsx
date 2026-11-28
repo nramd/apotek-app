@@ -1,0 +1,664 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  DrugClassification,
+  PriceChannel,
+  PriceSellType,
+  SalesCommissionType,
+} from "@prisma/client";
+import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Controller, type FieldPath, useForm, useWatch } from "react-hook-form";
+import { PackagingUnitsField } from "@/components/products/packaging-units-field";
+import { PriceTiersField } from "@/components/products/price-tiers-field";
+import { getDrugClassLabel } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Checkbox,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui/form-controls";
+import { MoneyInput } from "@/components/ui/money-input";
+import {
+  DRUG_CLASSIFICATIONS_REQUIRING_RX,
+  type ProductFormValues,
+  productInput,
+} from "@/lib/validation/product";
+import type { ProductDetail, ProductFormLookups } from "@/server/products/dto";
+
+const CLASSIFICATIONS = Object.values(DrugClassification);
+
+function buildDefaultValues(product?: ProductDetail): ProductFormValues {
+  if (!product) {
+    return {
+      name: "",
+      productType: "Obat",
+      sku: "",
+      barcode: "",
+      nie: "",
+      manufacturer: "",
+      sediaan: "",
+      zatAktif: "",
+      drugClassification: DrugClassification.BIASA,
+      isPrescriptionRequired: false,
+      indication: "",
+      notes: "",
+      rackLocationId: null,
+      taxId: null,
+      categoryIds: [],
+      priceBuyRef: "0",
+      priceHet: "0",
+      priceSellType: PriceSellType.AUTOMATIC,
+      salesCommissionType: SalesCommissionType.NONE,
+      salesCommissionValue: "0",
+      stockMinimum: 0,
+      stockMaximum: 0,
+      targetRestockPeriod: 7,
+      allowedToSell: true,
+      displayInCatalog: false,
+      packagingUnits: [
+        {
+          code: "key_strip",
+          label: "Strip",
+          isDefault: true,
+          isBpomReportingUnit: true,
+          dividend: "1",
+          divisor: "1",
+        },
+      ],
+      priceSellTiers: [
+        {
+          unitCode: "key_strip",
+          channel: PriceChannel.OFFLINE,
+          value: "0",
+          minQty: null,
+          membershipCode: null,
+          notes: null,
+        },
+      ],
+      ignoreBarcodeDuplicatedWarning: false,
+    };
+  }
+
+  return {
+    name: product.name,
+    productType: product.productType,
+    sku: product.sku ?? "",
+    barcode: product.barcode ?? "",
+    nie: product.nie ?? "",
+    manufacturer: product.manufacturer ?? "",
+    sediaan: product.sediaan ?? "",
+    zatAktif: product.zatAktif ?? "",
+    drugClassification: product.drugClassification,
+    isPrescriptionRequired: product.isPrescriptionRequired,
+    indication: product.indication ?? "",
+    notes: product.notes ?? "",
+    rackLocationId: product.rackLocationId,
+    taxId: product.taxId,
+    categoryIds: product.categoryIds,
+    priceBuyRef: product.priceBuyRef,
+    priceHet: product.priceHet,
+    priceSellType: product.priceSellType,
+    salesCommissionType: product.salesCommissionType,
+    salesCommissionValue: product.salesCommissionValue,
+    stockMinimum: product.stockMinimum,
+    stockMaximum: product.stockMaximum,
+    targetRestockPeriod: product.targetRestockPeriod,
+    allowedToSell: product.allowedToSell,
+    displayInCatalog: product.displayInCatalog,
+    packagingUnits: product.units.map((u) => ({
+      id: u.id,
+      code: u.code,
+      label: u.label,
+      isDefault: u.isDefault,
+      isBpomReportingUnit: u.isBpomReportingUnit,
+      dividend: u.dividend,
+      divisor: u.divisor,
+    })),
+    priceSellTiers: product.priceSellTiers.map((t) => ({
+      id: t.id,
+      unitCode: t.unitCode,
+      channel: t.channel,
+      value: t.value,
+      minQty: t.minQty,
+      membershipCode: t.membershipCode,
+      notes: t.notes,
+    })),
+    ignoreBarcodeDuplicatedWarning: false,
+  };
+}
+
+export function ProductForm({
+  mode,
+  lookups,
+  product,
+}: {
+  mode: "create" | "edit";
+  lookups: ProductFormLookups;
+  product?: ProductDetail;
+}) {
+  const router = useRouter();
+  const [categories, setCategories] = useState(lookups.categories);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [barcodeWarning, setBarcodeWarning] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const lockedUnitIds = new Set(
+    (product?.units ?? []).filter((u) => u.locked).map((u) => u.id),
+  );
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm<ProductFormValues>({
+    resolver: zodResolver(productInput),
+    defaultValues: buildDefaultValues(product),
+  });
+
+  const selectedClassification = useWatch({ control, name: "drugClassification" });
+  const selectedCategoryIds = useWatch({ control, name: "categoryIds" }) ?? [];
+  const forcePrescription =
+    DRUG_CLASSIFICATIONS_REQUIRING_RX.has(selectedClassification);
+
+  async function handleAddCategory() {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    setAddingCategory(true);
+    try {
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed }),
+      });
+      const json = (await res.json()) as {
+        data?: { id: string; name: string };
+        error?: { message: string };
+      };
+      if (!res.ok || !json.data) {
+        setServerError(json.error?.message ?? "Gagal menambah kategori.");
+        return;
+      }
+      setCategories((prev) =>
+        [...prev, json.data!].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setValue("categoryIds", [...selectedCategoryIds, json.data.id]);
+      setNewCategoryName("");
+    } finally {
+      setAddingCategory(false);
+    }
+  }
+
+  async function submitValues(
+    values: ProductFormValues,
+    overrideIgnoreBarcode = false,
+  ) {
+    setSubmitting(true);
+    setServerError(null);
+    setBarcodeWarning(null);
+
+    const payload = {
+      ...values,
+      ignoreBarcodeDuplicatedWarning:
+        overrideIgnoreBarcode || values.ignoreBarcodeDuplicatedWarning,
+    };
+
+    try {
+      const url =
+        mode === "create"
+          ? "/api/products"
+          : `/api/products/${product!.id}`;
+      const res = await fetch(url, {
+        method: mode === "create" ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const json = (await res.json()) as {
+        data?: ProductDetail;
+        error?: {
+          code: string;
+          message: string;
+          fieldErrors?: Record<string, string[]>;
+        };
+      };
+
+      if (!res.ok) {
+        if (json.error?.code === "BARCODE_DUPLICATE") {
+          setBarcodeWarning(json.error.message);
+          return;
+        }
+        if (json.error?.fieldErrors) {
+          for (const [path, messages] of Object.entries(
+            json.error.fieldErrors,
+          )) {
+            if (messages[0]) {
+              setError(path as FieldPath<ProductFormValues>, {
+                message: messages[0],
+              });
+            }
+          }
+        }
+        setServerError(json.error?.message ?? "Gagal menyimpan produk.");
+        return;
+      }
+
+      if (mode === "create" && json.data) {
+        router.push(`/master/produk/${json.data.id}`);
+      }
+      router.refresh();
+    } catch {
+      setServerError("Gagal terhubung ke server.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!product) return;
+    if (!window.confirm(`Hapus produk "${product.name}"?`)) return;
+    setDeleting(true);
+    setServerError(null);
+    try {
+      const res = await fetch(`/api/products/${product.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const json = (await res.json()) as { error?: { message: string } };
+        setServerError(json.error?.message ?? "Gagal menghapus produk.");
+        return;
+      }
+      router.push("/master/produk");
+      router.refresh();
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit((vals) => submitValues(vals, false))}
+      className="space-y-5"
+    >
+      {serverError && (
+        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+          {serverError}
+        </div>
+      )}
+
+      {barcodeWarning && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+            <span>{barcodeWarning}</span>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={submitting}
+            onClick={handleSubmit((vals) => submitValues(vals, true))}
+          >
+            Tetap Simpan dengan Barcode Sama
+          </Button>
+        </div>
+      )}
+
+      {/* Seksi 1: Identitas Produk */}
+      <section className="erp-card p-4">
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+          1. Identitas & Informasi Farmasi
+        </h2>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field
+            label="Nama Produk"
+            required
+            error={errors.name?.message}
+            className="md:col-span-2"
+          >
+            <Input
+              placeholder="Mis. Paracetamol 500mg"
+              {...register("name")}
+            />
+          </Field>
+
+          <Field label="Jenis Produk" error={errors.productType?.message}>
+            <Input placeholder="Obat / Alkes" {...register("productType")} />
+          </Field>
+
+          <Field label="SKU" error={errors.sku?.message}>
+            <Input
+              placeholder="OBT-PCM-500"
+              className="font-mono"
+              {...register("sku")}
+            />
+          </Field>
+
+          <Field label="Barcode" error={errors.barcode?.message}>
+            <Input
+              placeholder="8991234560011"
+              className="font-mono"
+              {...register("barcode")}
+            />
+          </Field>
+
+          <Field label="No. Izin Edar (NIE BPOM)" error={errors.nie?.message}>
+            <Input placeholder="DBL..." {...register("nie")} />
+          </Field>
+
+          <Field label="Zat Aktif" error={errors.zatAktif?.message}>
+            <Input placeholder="Paracetamol" {...register("zatAktif")} />
+          </Field>
+
+          <Field label="Sediaan / Kekuatan" error={errors.sediaan?.message}>
+            <Input placeholder="Tablet 500mg" {...register("sediaan")} />
+          </Field>
+
+          <Field label="Pabrikan / Prinsipal" error={errors.manufacturer?.message}>
+            <Input placeholder="AFI Farma" {...register("manufacturer")} />
+          </Field>
+        </div>
+      </section>
+
+      {/* Seksi 2: Klasifikasi, Rak, Pajak & Kategori */}
+      <section className="erp-card p-4">
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+          2. Klasifikasi Obat, Lokasi Rak & Pajak
+        </h2>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field
+            label="Golongan Obat"
+            required
+            error={errors.drugClassification?.message}
+          >
+            <Select
+              {...register("drugClassification", {
+                onChange: (e) => {
+                  const val = e.target.value as DrugClassification;
+                  if (DRUG_CLASSIFICATIONS_REQUIRING_RX.has(val)) {
+                    setValue("isPrescriptionRequired", true);
+                  }
+                },
+              })}
+            >
+              {CLASSIFICATIONS.map((cls) => (
+                <option key={cls} value={cls}>
+                  {getDrugClassLabel(cls)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Lokasi Rak" error={errors.rackLocationId?.message}>
+            <Controller
+              control={control}
+              name="rackLocationId"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? ""}
+                  onChange={(e) =>
+                    field.onChange(e.target.value === "" ? null : e.target.value)
+                  }
+                >
+                  <option value="">-- Pilih Rak --</option>
+                  {lookups.racks.map((rack) => (
+                    <option key={rack.id} value={rack.id}>
+                      {rack.warehouseName} — {rack.name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            />
+          </Field>
+
+          <Field label="Pajak Penjualan/Beli" error={errors.taxId?.message}>
+            <Controller
+              control={control}
+              name="taxId"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? ""}
+                  onChange={(e) =>
+                    field.onChange(e.target.value === "" ? null : e.target.value)
+                  }
+                >
+                  <option value="">-- Pilih Pajak --</option>
+                  {lookups.taxes.map((tax) => (
+                    <option key={tax.id} value={tax.id}>
+                      {tax.label} ({tax.percentage}%)
+                    </option>
+                  ))}
+                </Select>
+              )}
+            />
+          </Field>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-5">
+          <Controller
+            control={control}
+            name="isPrescriptionRequired"
+            render={({ field }) => (
+              <Checkbox
+                label={
+                  forcePrescription
+                    ? "Wajib Resep Dokter (otomatis untuk golongan ini)"
+                    : "Wajib Resep Dokter"
+                }
+                checked={forcePrescription ? true : field.value}
+                disabled={forcePrescription}
+                onChange={(e) => field.onChange(e.target.checked)}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="allowedToSell"
+            render={({ field }) => (
+              <Checkbox
+                label="Aktif Dijual di Kasir"
+                checked={field.value}
+                onChange={(e) => field.onChange(e.target.checked)}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="displayInCatalog"
+            render={({ field }) => (
+              <Checkbox
+                label="Tampilkan di Katalog"
+                checked={field.value}
+                onChange={(e) => field.onChange(e.target.checked)}
+              />
+            )}
+          />
+        </div>
+
+        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-700">
+              Kategori Produk
+            </span>
+            <div className="flex items-center gap-1.5">
+              <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder="Kategori baru..."
+                className="h-8 w-44 text-xs"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={addingCategory || !newCategoryName.trim()}
+                onClick={handleAddCategory}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Tambah
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => {
+              const checked = selectedCategoryIds.includes(cat.id);
+              return (
+                <label
+                  key={cat.id}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
+                    checked
+                      ? "border-emerald-300 bg-emerald-50 font-medium text-primary"
+                      : "border-slate-200 bg-slate-50 text-slate-700"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                        ? [...selectedCategoryIds, cat.id]
+                        : selectedCategoryIds.filter((id) => id !== cat.id);
+                      setValue("categoryIds", next);
+                    }}
+                    className="h-3.5 w-3.5 rounded text-primary"
+                  />
+                  {cat.name}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Seksi 3: Parameter Harga & Stok */}
+      <section className="erp-card p-4">
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+          3. Harga Referensi, HET & Batas Stok
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
+          <Field label="Harga Beli Acuan" error={errors.priceBuyRef?.message}>
+            <Controller
+              control={control}
+              name="priceBuyRef"
+              render={({ field }) => (
+                <MoneyInput value={field.value ?? "0"} onChange={field.onChange} />
+              )}
+            />
+          </Field>
+
+          <Field
+            label="HET (per Satuan Dasar)"
+            error={errors.priceHet?.message}
+          >
+            <Controller
+              control={control}
+              name="priceHet"
+              render={({ field }) => (
+                <MoneyInput value={field.value ?? "0"} onChange={field.onChange} />
+              )}
+            />
+          </Field>
+
+          <Field label="Stok Minimum" error={errors.stockMinimum?.message}>
+            <Input
+              type="number"
+              min={0}
+              className="text-right tabular-nums"
+              {...register("stockMinimum", { valueAsNumber: true })}
+            />
+          </Field>
+
+          <Field label="Stok Maksimum" error={errors.stockMaximum?.message}>
+            <Input
+              type="number"
+              min={0}
+              className="text-right tabular-nums"
+              {...register("stockMaximum", { valueAsNumber: true })}
+            />
+          </Field>
+
+          <Field
+            label="Periode Restock (Hari)"
+            error={errors.targetRestockPeriod?.message}
+          >
+            <Input
+              type="number"
+              min={1}
+              className="text-right tabular-nums"
+              {...register("targetRestockPeriod", { valueAsNumber: true })}
+            />
+          </Field>
+        </div>
+      </section>
+
+      {/* Seksi 4: Multi-Satuan */}
+      <section className="erp-card p-4">
+        <PackagingUnitsField
+          control={control}
+          register={register}
+          setValue={setValue}
+          errors={errors}
+          hasStockLots={product?.hasStockLots ?? false}
+          lockedUnitIds={lockedUnitIds}
+        />
+      </section>
+
+      {/* Seksi 5: Harga Jual Bertingkat */}
+      <section className="erp-card p-4">
+        <PriceTiersField control={control} register={register} errors={errors} />
+      </section>
+
+      {/* Seksi 6: Indikasi & Catatan */}
+      <section className="erp-card p-4">
+        <div className="grid gap-3 md:grid-cols-2">
+          <Field label="Indikasi Medis" error={errors.indication?.message}>
+            <Textarea rows={2} {...register("indication")} />
+          </Field>
+          <Field label="Catatan Internal" error={errors.notes?.message}>
+            <Textarea rows={2} {...register("notes")} />
+          </Field>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          {mode === "edit" && product && (
+            <Button
+              variant="danger"
+              disabled={deleting}
+              onClick={handleDelete}
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleting ? "Menghapus..." : "Hapus Produk"}
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => router.push("/master/produk")}
+          >
+            Batal
+          </Button>
+          <Button type="submit" disabled={submitting}>
+            {submitting
+              ? "Menyimpan..."
+              : mode === "create"
+                ? "Simpan Produk"
+                : "Simpan Perubahan"}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

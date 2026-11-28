@@ -1,0 +1,46 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { PurchaseForm } from "@/components/purchasing/purchase-form";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { getPurchaseFormLookups } from "@/server/purchasing/queries";
+
+async function NewPurchaseLoader() {
+  await connection();
+  const ctx = await getApotekContext();
+  const lookups = await getPurchaseFormLookups(ctx);
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
+  return <PurchaseForm lookups={lookups} todayStr={todayStr} />;
+}
+
+export default function TambahPembelianPage() {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href="/pembelian"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors text-slate-700 hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-heading">
+            Penerimaan Faktur Pembelian Baru
+          </h1>
+          <p className="text-xs text-slate-500">
+            Input faktur dari supplier/PBF untuk membentuk batch stok FEFO baru.
+          </p>
+        </div>
+      </div>
+
+      <Suspense fallback={<TableSkeleton rows={6} />}>
+        <NewPurchaseLoader />
+      </Suspense>
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+import { ContactType } from "@prisma/client";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import type { ContactTabKey } from "@/components/contacts/contact-filters";
+import { CustomerForm } from "@/components/contacts/customer-form";
+import { PhysicianForm } from "@/components/contacts/physician-form";
+import { SupplierForm } from "@/components/contacts/supplier-form";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { AppError } from "@/lib/api/errors";
+import { getContactDetail } from "@/server/contacts/queries";
+
+const TYPE_TO_TAB: Record<ContactType, ContactTabKey> = {
+  SUPPLIER: "supplier",
+  CUSTOMER: "pasien",
+  PHYSICIAN: "dokter",
+};
+
+async function EditContactLoader({
+  paramsPromise,
+}: {
+  paramsPromise: Promise<{ id: string }>;
+}) {
+  await connection();
+  const { id } = await paramsPromise;
+  const ctx = await getApotekContext();
+
+  let contact;
+  try {
+    contact = await getContactDetail(ctx, id);
+  } catch (err) {
+    if (err instanceof AppError && err.status === 404) {
+      notFound();
+    }
+    throw err;
+  }
+
+  const tab = TYPE_TO_TAB[contact.contactType];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href={`/master/kontak?tab=${tab}`}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors text-slate-700 hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-heading">
+            Detail Kontak: {contact.name}
+          </h1>
+          <p className="text-xs text-slate-500">
+            Perbarui data profil atau hapus kontak jika sudah tidak digunakan.
+          </p>
+        </div>
+      </div>
+
+      {contact.contactType === ContactType.SUPPLIER && (
+        <SupplierForm mode="edit" contact={contact} />
+      )}
+      {contact.contactType === ContactType.CUSTOMER && (
+        <CustomerForm mode="edit" contact={contact} />
+      )}
+      {contact.contactType === ContactType.PHYSICIAN && (
+        <PhysicianForm mode="edit" contact={contact} />
+      )}
+    </div>
+  );
+}
+
+export default function EditKontakPage(props: PageProps<"/master/kontak/[id]">) {
+  return (
+    <Suspense fallback={<TableSkeleton rows={5} />}>
+      <EditContactLoader paramsPromise={props.params} />
+    </Suspense>
+  );
+}

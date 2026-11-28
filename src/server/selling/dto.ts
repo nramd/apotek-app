@@ -1,0 +1,159 @@
+import type {
+  DrugClassification,
+  PaymentChannelId,
+  PriceChannel,
+  PriceSellType,
+} from "@prisma/client";
+
+export type SaleInvoiceListItem = {
+  id: string;
+  sysInvoiceCode: string;
+  accessCode: string;
+  sessionCode: string;
+  warehouseName: string;
+  customerName: string | null;
+  physicianName: string | null;
+  grandTotal: string;
+  totalPayment: string;
+  changeAmount: string;
+  totalCogs: string;
+  itemCount: number;
+  paymentSummary: string;
+  userCreatedAt: string;
+  isVoided: boolean;
+};
+
+export type SaleInvoiceItemDto = {
+  id: string;
+  productId: string;
+  productName: string;
+  sku: string | null;
+  packagingUnitLabel: string;
+  qty: string;
+  baseQty: string;
+  priceSell: string;
+  priceSellPerPackage: string;
+  subtotalDiscount: string;
+  subtotal: string;
+  cogsTotal: string;
+  notes: string | null;
+};
+
+export type SaleMutationDto = {
+  id: string;
+  productName: string;
+  batchCode: string;
+  expireDate: string;
+  mutationType: string;
+  qtyDelta: string;
+  unitCost: string;
+  notes: string | null;
+};
+
+export type SaleInvoiceDetail = {
+  id: string;
+  sysInvoiceCode: string;
+  accessCode: string;
+  extInvoiceCode: string | null;
+  warehouseName: string;
+  sessionCode: string;
+  customerId: string | null;
+  customerName: string | null;
+  physicianId: string | null;
+  physicianName: string | null;
+  priceDiscount: string;
+  priceDiscountPoint: string;
+  additionalCost: string;
+  roundingCost: string;
+  priceShipping: string;
+  priceEmbalase: string;
+  priceService: string;
+  grandTotal: string;
+  totalPayment: string;
+  changeAmount: string;
+  totalCogs: string;
+  grossProfit: string;
+  notes: string | null;
+  userCreatedAt: string;
+  isVoided: boolean;
+  voidedAt: string | null;
+  voidedNotes: string | null;
+  items: SaleInvoiceItemDto[];
+  payments: {
+    id: string;
+    channelId: PaymentChannelId;
+    label: string;
+    amount: string;
+    paymentDueDate: string | null;
+    qrisRef: string | null;
+  }[];
+  mutations: SaleMutationDto[];
+  ledgerEntries: {
+    id: string;
+    accountPath: string;
+    debit: string;
+    credit: string;
+    notes: string | null;
+  }[];
+};
+
+export type KasirPosLookups = {
+  warehouse: { id: string; name: string };
+  cashierSession: { id: string; code: string } | null;
+  products: {
+    id: string;
+    name: string;
+    sku: string | null;
+    barcode: string | null;
+    zatAktif: string | null;
+    drugClassification: DrugClassification;
+    isPrescriptionRequired: boolean;
+    priceSellType: PriceSellType;
+    stockTotalBase: string;
+    nearestExpireDate: string | null;
+    units: {
+      id: string;
+      code: string;
+      label: string;
+      isDefault: boolean;
+      dividend: string;
+      divisor: string;
+    }[];
+    tiers: {
+      id: string;
+      packagingUnitId: string | null;
+      channel: PriceChannel;
+      value: string;
+      minQty: number | null;
+      membershipCode: string | null;
+    }[];
+  }[];
+  customers: {
+    id: string;
+    name: string;
+    address: string | null;
+    contactCode: string;
+    medicalRecordCode: string;
+    membershipCode: string | null;
+    totalReceivableLimit: string;
+  }[];
+  physicians: {
+    id: string;
+    name: string;
+    address: string | null;
+    sip: string;
+    specialization: string | null;
+  }[];
+  openPrescriptions: {
+    id: string;
+    prescriptionCode: string;
+    prescriptionDate: string;
+    name: string;
+    customerId: string;
+    customerName: string;
+    physicianId: string;
+    physicianName: string;
+    grandTotal: string;
+    summaryText: string;
+  }[];
+};
