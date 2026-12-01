@@ -180,6 +180,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Konfigurasi Sistem", href: "/pengaturan/konfigurasi" },
       { label: "Metode Pembayaran", href: "/pengaturan/metode-pembayaran" },
       { label: "Pengguna & Role", href: "/pengaturan/pengguna" },
+      { label: "Audit Log Aktivitas", href: "/pengaturan/audit-log" },
     ],
   },
   {

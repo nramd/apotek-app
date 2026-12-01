@@ -1,6 +1,10 @@
 import { PurchaseOrderStatus, PurchaseOrderType } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { purchaseOrderInput } from "@/lib/validation/purchasing";
 import {
@@ -11,6 +15,7 @@ import {
 export async function GET(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
     const sp = req.nextUrl.searchParams;
     const statusParam = sp.get("status");
     const typeParam = sp.get("poType");
@@ -34,6 +39,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = purchaseOrderInput.parse(body);
     const created = await createPurchaseOrder(ctx, input);

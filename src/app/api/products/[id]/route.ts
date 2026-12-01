@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { productInput } from "@/lib/validation/product";
 import { softDeleteProduct, updateProduct } from "@/server/products/mutations";
@@ -26,6 +30,8 @@ export async function PUT(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = productInput.parse(body);
     const updated = await updateProduct(ctx, id, input);
@@ -42,6 +48,8 @@ export async function DELETE(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     await softDeleteProduct(ctx, id);
     return new Response(null, { status: 204 });
   } catch (error) {

@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { contactInput } from "@/lib/validation/contact";
 import { softDeleteContact, updateContact } from "@/server/contacts/mutations";
@@ -26,6 +30,8 @@ export async function PUT(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = contactInput.parse(body);
     const updated = await updateContact(ctx, id, input);
@@ -42,6 +48,8 @@ export async function DELETE(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     await softDeleteContact(ctx, id);
     return new Response(null, { status: 204 });
   } catch (error) {

@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok, okPage } from "@/lib/api/response";
 import { productInput, productListQuery } from "@/lib/validation/product";
 import { createProduct } from "@/server/products/mutations";
@@ -27,6 +31,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = productInput.parse(body);
     const created = await createProduct(ctx, input);

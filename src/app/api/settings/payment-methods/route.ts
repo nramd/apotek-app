@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { paymentMethodConfigsUpdateSchema } from "@/lib/validation/finance";
 import {
@@ -20,6 +24,8 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "SETTINGS_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = paymentMethodConfigsUpdateSchema.parse(body);
     const updated = await updatePaymentMethodConfigs(ctx, input);

@@ -2,7 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdjustmentManager } from "@/components/inventory/adjustment-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import {
   getActiveLotsForWarehouse,
   listStockAdjustments,
@@ -11,7 +13,10 @@ import { listWarehouses } from "@/server/master/queries";
 
 async function AdjustmentLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "INVENTORY_MUTATE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="INVENTORY_MUTATE" />;
+  }
   const todayStr = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
   }).format(new Date());

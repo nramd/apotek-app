@@ -2,13 +2,18 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { VoucherManager } from "@/components/promo/voucher-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { getWibTodayAndNextMonth } from "@/server/promo/lookups";
 import { listVouchers } from "@/server/promo/vouchers";
 
 async function VouchersLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PROMO_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="PROMO_MANAGE" />;
+  }
   const vouchers = await listVouchers(ctx);
   const { todayWib, nextMonthWib } = getWibTodayAndNextMonth();
 

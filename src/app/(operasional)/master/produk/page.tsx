@@ -2,16 +2,21 @@ import { Barcode, Plus } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { ProductFilters } from "@/components/products/product-filters";
 import { ProductTable } from "@/components/products/product-table";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { productListQuery } from "@/lib/validation/product";
 import { getProductConditionSummary } from "@/server/inventory/queries";
 
 async function ProductConditionBar() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return null;
+  }
   const cond = await getProductConditionSummary(ctx);
 
   return (
@@ -65,6 +70,16 @@ async function ProductListContent({
 }: {
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await connection();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="MASTER_MANAGE"
+      />
+    );
+  }
   const sp = await searchParamsPromise;
   const rawQ = typeof sp.q === "string" ? sp.q : "";
   const rawClass = typeof sp.classification === "string" ? sp.classification : "";

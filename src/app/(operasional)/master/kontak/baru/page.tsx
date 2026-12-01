@@ -6,8 +6,10 @@ import type { ContactTabKey } from "@/components/contacts/contact-filters";
 import { CustomerForm } from "@/components/contacts/customer-form";
 import { PhysicianForm } from "@/components/contacts/physician-form";
 import { SupplierForm } from "@/components/contacts/supplier-form";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listCustomerCategories } from "@/server/master/queries";
 
 function parseTab(raw: string | string[] | undefined): ContactTabKey {
@@ -27,13 +29,19 @@ async function NewContactFormLoader({
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await connection();
-  const sp = await searchParamsPromise;
+  const [ctx, sp] = await Promise.all([getPageApotekContext(), searchParamsPromise]);
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="MASTER_MANAGE"
+      />
+    );
+  }
   const tab = parseTab(sp.tab);
   const customerCategories =
     tab === "pasien"
-      ? (await listCustomerCategories(await getApotekContext())).filter(
-          (c) => c.isActive,
-        )
+      ? (await listCustomerCategories(ctx)).filter((c) => c.isActive)
       : [];
 
   return (

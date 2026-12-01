@@ -1,0 +1,46 @@
+import type { ApotekRole } from "@prisma/client";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
+import Link from "next/link";
+
+export function AccessDenied({
+  role,
+  requiredPermission,
+  title = "Akses Ditolak",
+  description = "Akun Anda tidak memiliki izin untuk membuka halaman ini.",
+}: {
+  role: ApotekRole;
+  requiredPermission: string;
+  title?: string;
+  description?: string;
+}) {
+  return (
+    <div className="mx-auto max-w-lg py-10">
+      <div className="erp-card space-y-4 border-rose-200 p-6 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <h1 className="text-lg font-bold text-heading">{title}</h1>
+          <p className="text-xs leading-relaxed text-slate-600">{description}</p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-surface-subtle px-3.5 py-2.5 text-xs text-slate-600">
+          Peran aktif Anda:{" "}
+          <span className="font-mono font-bold text-slate-800">{role}</span> · Izin
+          dibutuhkan:{" "}
+          <span className="font-mono font-semibold text-rose-700">
+            {requiredPermission}
+          </span>
+        </div>
+        <div className="pt-1">
+          <Link
+            href="/"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-white transition-colors hover:bg-primary/90"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Kembali ke Beranda
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

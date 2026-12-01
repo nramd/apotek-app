@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { stockOpnameUpdateSchema } from "@/lib/validation/inventory";
 import { updateStockOpnameDraft } from "@/server/inventory/mutations";
@@ -12,6 +16,7 @@ export async function GET(
   try {
     const { id } = await params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "INVENTORY_MUTATE");
     return ok(await getStockOpnameDetail(ctx, id));
   } catch (error) {
     return handleRouteError(error);
@@ -25,6 +30,8 @@ export async function PATCH(
   try {
     const { id } = await params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "INVENTORY_MUTATE");
+    requireActiveSubscriptionWrite(ctx);
     const payload = stockOpnameUpdateSchema.parse(await req.json());
     return ok(await updateStockOpnameDraft(ctx, id, payload));
   } catch (error) {

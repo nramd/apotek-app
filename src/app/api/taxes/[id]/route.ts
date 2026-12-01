@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { taxSchema } from "@/lib/validation/master";
 import { deleteTax, updateTax } from "@/server/master/mutations";
@@ -11,6 +15,8 @@ export async function PATCH(
   try {
     const { id } = await params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const payload = taxSchema.parse(await req.json());
     return ok(await updateTax(ctx, id, payload));
   } catch (error) {
@@ -25,6 +31,8 @@ export async function DELETE(
   try {
     const { id } = await params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     return ok(await deleteTax(ctx, id));
   } catch (error) {
     return handleRouteError(error);

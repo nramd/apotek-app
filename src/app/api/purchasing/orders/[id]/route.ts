@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { purchaseOrderStatusInput } from "@/lib/validation/purchasing";
 import {
@@ -14,6 +18,7 @@ export async function GET(
   try {
     const { id } = await context.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
     const po = await getPurchaseOrderDetail(ctx, id);
     return ok(po);
   } catch (error) {
@@ -28,6 +33,8 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = purchaseOrderStatusInput.parse(body);
     const updated = await updatePurchaseOrderStatus(ctx, id, input.status);

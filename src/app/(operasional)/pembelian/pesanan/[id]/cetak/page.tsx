@@ -6,7 +6,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrintButton } from "@/components/ui/print-button";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber } from "@/lib/currency";
 import { getPurchaseOrderDetail } from "@/server/purchasing/orders";
@@ -27,7 +29,10 @@ async function PrintPoLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PURCHASING_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="PURCHASING_MANAGE" />;
+  }
 
   let po;
   try {

@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { taxSchema } from "@/lib/validation/master";
 import { createTax } from "@/server/master/mutations";
@@ -17,6 +21,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const payload = taxSchema.parse(await req.json());
     return ok(await createTax(ctx, payload), { status: 201 });
   } catch (error) {

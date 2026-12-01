@@ -1,5 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { getPurchaseInvoiceDetail } from "@/server/purchasing/queries";
 
@@ -10,6 +13,7 @@ export async function GET(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
     const invoice = await getPurchaseInvoiceDetail(ctx, id);
     return ok(invoice);
   } catch (error) {

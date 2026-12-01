@@ -6,6 +6,8 @@ export type PermissionKey =
   | "PRESCRIPTION_MANAGE"
   | "INVENTORY_MUTATE"
   | "PURCHASING_MANAGE"
+  | "MASTER_MANAGE"
+  | "PROMO_MANAGE"
   | "FINANCE_MANAGE"
   | "REPORTS_FINANCIAL"
   | "ANALYTICS_MANAGE"
@@ -20,6 +22,8 @@ const ROLE_PERMISSIONS: Record<ApotekRole, ReadonlySet<PermissionKey>> = {
     "PRESCRIPTION_MANAGE",
     "INVENTORY_MUTATE",
     "PURCHASING_MANAGE",
+    "MASTER_MANAGE",
+    "PROMO_MANAGE",
     "FINANCE_MANAGE",
     "REPORTS_FINANCIAL",
     "ANALYTICS_MANAGE",
@@ -33,6 +37,8 @@ const ROLE_PERMISSIONS: Record<ApotekRole, ReadonlySet<PermissionKey>> = {
     "PRESCRIPTION_MANAGE",
     "INVENTORY_MUTATE",
     "PURCHASING_MANAGE",
+    "MASTER_MANAGE",
+    "PROMO_MANAGE",
     "REPORTS_FINANCIAL",
     "ANALYTICS_MANAGE",
   ]),

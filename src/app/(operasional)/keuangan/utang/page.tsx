@@ -2,13 +2,18 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PayablesManager } from "@/components/finance/payables-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listCashAccounts } from "@/server/finance/accounts";
 import { listPayables } from "@/server/finance/payables";
 
 async function PayablesLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "FINANCE_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="FINANCE_MANAGE" />;
+  }
   const [data, accounts] = await Promise.all([
     listPayables(ctx),
     listCashAccounts(ctx),

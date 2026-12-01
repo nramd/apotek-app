@@ -2,12 +2,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { UnitManager } from "@/components/master/unit-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listUnitCatalogs } from "@/server/master/queries";
 
 async function UnitLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="MASTER_MANAGE" />;
+  }
   const items = await listUnitCatalogs(ctx);
   return <UnitManager initialItems={items} />;
 }

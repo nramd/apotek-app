@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { finalizeStockOpname } from "@/server/inventory/mutations";
 
@@ -10,6 +14,8 @@ export async function POST(
   try {
     const { id } = await params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "INVENTORY_MUTATE");
+    requireActiveSubscriptionWrite(ctx);
     return ok(await finalizeStockOpname(ctx, id));
   } catch (error) {
     return handleRouteError(error);

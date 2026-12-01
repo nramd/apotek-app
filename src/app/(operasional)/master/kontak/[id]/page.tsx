@@ -9,7 +9,9 @@ import { CustomerForm } from "@/components/contacts/customer-form";
 import { PhysicianForm } from "@/components/contacts/physician-form";
 import { SupplierForm } from "@/components/contacts/supplier-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { AppError } from "@/lib/api/errors";
 import { getContactDetail } from "@/server/contacts/queries";
 import { listCustomerCategories } from "@/server/master/queries";
@@ -27,7 +29,10 @@ async function EditContactLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="MASTER_MANAGE" />;
+  }
 
   let contact;
   try {

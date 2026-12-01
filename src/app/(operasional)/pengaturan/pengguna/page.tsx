@@ -1,15 +1,23 @@
-import { ApotekRole } from "@prisma/client";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { UsersManager } from "@/components/settings/users-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getPageApotekContext, requireRole } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listTenantUsers } from "@/server/auth/service";
 
 async function UsersLoader() {
   await connection();
   const ctx = await getPageApotekContext();
-  requireRole(ctx, [ApotekRole.OWNER]);
+  if (!hasRolePermission(ctx.user.role, "USERS_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="USERS_MANAGE"
+      />
+    );
+  }
   const users = await listTenantUsers(ctx);
 
   return (

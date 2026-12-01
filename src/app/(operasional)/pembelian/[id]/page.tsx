@@ -8,7 +8,9 @@ import { PostDraftPurchaseAction } from "@/components/purchasing/post-draft-purc
 import { VoidPurchaseAction } from "@/components/purchasing/void-purchase-action";
 import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { getPurchaseInvoiceDetail } from "@/server/purchasing/queries";
@@ -20,7 +22,10 @@ async function PurchaseDetailLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PURCHASING_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="PURCHASING_MANAGE" />;
+  }
 
   let invoice;
   try {

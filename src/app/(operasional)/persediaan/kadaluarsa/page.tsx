@@ -3,7 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ExpiredStockManager } from "@/components/inventory/expired-stock-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import {
   listExpiredDisposals,
   listExpiringLots,
@@ -12,7 +14,10 @@ import { listWarehouses } from "@/server/master/queries";
 
 async function ExpiredStockLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "INVENTORY_MUTATE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="INVENTORY_MUTATE" />;
+  }
   const [lots, disposals, warehouses] = await Promise.all([
     listExpiringLots(ctx),
     listExpiredDisposals(ctx),

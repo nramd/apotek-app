@@ -1,17 +1,23 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { TenantsManager } from "@/components/admin/tenants-manager";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import {
-  getPageApotekContext,
-  requirePlatformAdmin,
-} from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { listAllTenants } from "@/server/admin/tenants";
 
 async function TenantsLoader() {
   await connection();
   const ctx = await getPageApotekContext();
-  requirePlatformAdmin(ctx);
+  if (!ctx.user.isPlatformAdmin) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="PLATFORM_ADMIN"
+        title="Akses Khusus Administrator Platform"
+      />
+    );
+  }
   const tenants = await listAllTenants();
 
   return <TenantsManager initialTenants={tenants} />;

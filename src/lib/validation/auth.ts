@@ -7,6 +7,30 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password minimal 6 karakter").max(128),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(6, "Password saat ini minimal 6 karakter")
+      .max(128),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter")
+      .max(128),
+    confirmPassword: z
+      .string()
+      .min(8, "Konfirmasi password minimal 8 karakter")
+      .max(128),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Konfirmasi password baru tidak cocok",
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    path: ["newPassword"],
+    message: "Password baru tidak boleh sama dengan password saat ini",
+  });
+
 export const switchApotekSchema = z.object({
   apotekId: z.string().cuid("ID apotek tidak valid"),
 });
@@ -52,6 +76,7 @@ export const tenantSubscriptionUpdateSchema = z.object({
 });
 
 export type LoginInput = z.output<typeof loginSchema>;
+export type ChangePasswordInput = z.output<typeof changePasswordSchema>;
 export type StaffCreateInput = z.output<typeof staffCreateSchema>;
 export type StaffUpdateInput = z.output<typeof staffUpdateSchema>;
 export type TenantCreateInput = z.output<typeof tenantCreateSchema>;

@@ -2,9 +2,11 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { Badge, DrugClassBadge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getApotekContext, getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D } from "@/lib/decimal";
 import {
@@ -75,6 +77,15 @@ async function ReportContentLoader({
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await connection();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "REPORTS_FINANCIAL")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="REPORTS_FINANCIAL"
+      />
+    );
+  }
   const sp = await searchParamsPromise;
   const tab = parseReportTab(sp.tab);
   const todayStr = new Intl.DateTimeFormat("en-CA", {
@@ -94,8 +105,6 @@ async function ReportContentLoader({
     typeof sp.warehouseId === "string" && sp.warehouseId ? sp.warehouseId : null;
   const productId =
     typeof sp.productId === "string" && sp.productId ? sp.productId : null;
-
-  const ctx = await getApotekContext();
 
   const tabs: { key: ReportTab; label: string }[] = [
     { key: "laba-rugi", label: "Laba-Rugi Keuangan" },

@@ -1,7 +1,8 @@
 "use client";
 
 import type { ApotekRole } from "@prisma/client";
-import { LogOut, UserCircle2 } from "lucide-react";
+import { KeyRound, LogOut, UserCircle2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -86,6 +87,16 @@ export function UserMenu({
         </div>
         <Badge tone={roleTone}>{user.role}</Badge>
       </div>
+
+      <Link
+        href="/akun/keamanan"
+        title="Keamanan & Ubah Password"
+        aria-label="Keamanan & Ubah Password"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-chrome-border bg-white/80 px-2 text-[11px] font-semibold text-chrome-ink transition-colors hover:bg-white"
+      >
+        <KeyRound className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <span className="hidden xl:inline">Password</span>
+      </Link>
 
       <button
         type="button"

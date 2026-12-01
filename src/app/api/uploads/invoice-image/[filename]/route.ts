@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError } from "@/lib/api/response";
 
@@ -19,6 +22,7 @@ export async function GET(
 ) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
     const { filename } = await context.params;
 
     if (!SAFE_FILENAME_RE.test(filename) || !filename.startsWith(`${ctx.apotek.id}_`)) {

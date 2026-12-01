@@ -1,0 +1,49 @@
+"use client";
+
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+
+export default function OperasionalError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    console.error("[OPERASIONAL_PAGE_ERROR]", error);
+  }, [error]);
+
+  return (
+    <div className="mx-auto max-w-lg py-10">
+      <div className="erp-card space-y-4 border-amber-200 p-6 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <h1 className="text-lg font-bold text-heading">
+            Terjadi Kendala Saat Memuat Halaman
+          </h1>
+          <p className="text-xs leading-relaxed text-slate-600">
+            {error.message ||
+              "Sistem mengalami gangguan sementara atau Anda tidak memiliki akses ke sumber daya ini."}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <Button type="button" onClick={() => reset()}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Muat Ulang
+          </Button>
+          <Link
+            href="/"
+            className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Ke Beranda
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

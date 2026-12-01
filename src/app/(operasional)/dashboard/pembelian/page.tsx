@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { formatRupiah } from "@/lib/currency";
 import { getPurchasingDashboard } from "@/server/dashboards/queries";
 
@@ -29,7 +31,10 @@ async function PurchasingDashboardLoader({
       ? sp.to
       : todayStr;
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PURCHASING_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="PURCHASING_MANAGE" />;
+  }
   const data = await getPurchasingDashboard(ctx, from, to);
 
   return (

@@ -1,5 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import type { DebtSettlementStatus } from "@/server/finance/dto";
 import { listPayables } from "@/server/finance/payables";
@@ -14,6 +17,7 @@ const VALID_STATUSES = new Set<DebtSettlementStatus>([
 export async function GET(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "FINANCE_MANAGE");
     const sp = req.nextUrl.searchParams;
     const st = sp.get("status");
     const data = await listPayables(ctx, {

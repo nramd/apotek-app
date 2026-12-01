@@ -10,6 +10,7 @@ import {
 } from "@/lib/auth/password";
 import { prisma } from "@/lib/prisma";
 import type {
+  ChangePasswordInput,
   LoginInput,
   StaffCreateInput,
   StaffUpdateInput,
@@ -187,12 +188,12 @@ export async function createTenantUser(
     }
 
     const email = input.email.trim().toLowerCase();
-    let user = await tx.user.findUnique({ where: { email } });
+    const existingUser = await tx.user.findUnique({ where: { email } });
 
-    if (user) {
+    if (existingUser) {
       const existingMem = await tx.apotekMembership.findUnique({
         where: {
-          userId_apotekId: { userId: user.id, apotekId: ctx.apotek.id },
+          userId_apotekId: { userId: existingUser.id, apotekId: ctx.apotek.id },
         },
       });
       if (existingMem) {
@@ -202,16 +203,21 @@ export async function createTenantUser(
           `Pengguna dengan email "${email}" sudah terdaftar di apotek ini.`,
         );
       }
-    } else {
-      user = await tx.user.create({
-        data: {
-          email,
-          fullName: input.fullName.trim(),
-          passwordHash: hashPassword(input.password),
-          isActive: true,
-        },
-      });
+      throw new AppError(
+        409,
+        "EMAIL_ALREADY_REGISTERED",
+        "Email sudah terdaftar di apotek lain atau akun platform. Gunakan email baru atau hubungi Administrator Platform.",
+      );
     }
+
+    const user = await tx.user.create({
+      data: {
+        email,
+        fullName: input.fullName.trim(),
+        passwordHash: hashPassword(input.password),
+        isActive: true,
+      },
+    });
 
     const createdMem = await tx.apotekMembership.create({
       data: {
@@ -294,6 +300,19 @@ export async function updateTenantUser(
     }
 
     if (input.fullName !== undefined || input.newPassword !== undefined) {
+      if (targetUserId !== ctx.user.id) {
+        const totalMemberships = await tx.apotekMembership.count({
+          where: { userId: targetUserId },
+        });
+        if (membership.user.isPlatformAdmin || totalMemberships > 1) {
+          throw new AppError(
+            403,
+            "CROSS_TENANT_USER_PROTECTED",
+            "Tidak dapat mengubah password/profil akun lintas-cabang atau admin platform dari halaman ini.",
+          );
+        }
+      }
+
       await tx.user.update({
         where: { id: targetUserId },
         data: {
@@ -305,6 +324,17 @@ export async function updateTenantUser(
             : {}),
         },
       });
+
+      if (input.newPassword !== undefined) {
+        await tx.authSession.updateMany({
+          where: {
+            userId: targetUserId,
+            activeApotekId: ctx.apotek.id,
+            revokedAt: null,
+          },
+          data: { revokedAt: new Date() },
+        });
+      }
     }
 
     if (input.isActive === false) {
@@ -317,4 +347,78 @@ export async function updateTenantUser(
 
   const all = await listTenantUsers(ctx);
   return all.find((u) => u.userId === targetUserId)!;
+}
+
+export async function changeOwnPassword(
+  ctx: ApotekContext,
+  rawCurrentToken: string | undefined,
+  input: ChangePasswordInput,
+): Promise<void> {
+  const user = await prisma.user.findUnique({
+    where: { id: ctx.user.id },
+    select: { id: true, passwordHash: true, isActive: true },
+  });
+
+  if (!user || !user.isActive) {
+    throw new AppError(404, "USER_NOT_FOUND", "Akun pengguna tidak ditemukan.");
+  }
+
+  if (!verifyPassword(input.currentPassword, user.passwordHash)) {
+    throw new AppError(
+      400,
+      "INVALID_CURRENT_PASSWORD",
+      "Password saat ini tidak sesuai.",
+    );
+  }
+
+  const currentHash = rawCurrentToken
+    ? hashSessionToken(rawCurrentToken)
+    : undefined;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashPassword(input.newPassword) },
+    });
+
+    await tx.authSession.updateMany({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        ...(currentHash ? { tokenHash: { not: currentHash } } : {}),
+      },
+      data: { revokedAt: new Date() },
+    });
+  });
+}
+
+export async function lookupFailedLoginAuditTarget(email: string): Promise<{
+  apotekId: string;
+  userId: string;
+  userEmail: string;
+  userRole: string;
+} | null> {
+  const normalized = email.trim().toLowerCase();
+  const user = await prisma.user.findUnique({
+    where: { email: normalized },
+    select: {
+      id: true,
+      email: true,
+      memberships: {
+        where: { isActive: true },
+        orderBy: { createdAt: "asc" },
+        take: 1,
+        select: { apotekId: true, role: true },
+      },
+    },
+  });
+
+  const first = user?.memberships[0];
+  if (!user || !first) return null;
+  return {
+    apotekId: first.apotekId,
+    userId: user.id,
+    userEmail: user.email,
+    userRole: first.role,
+  };
 }

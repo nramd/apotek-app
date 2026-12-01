@@ -1,13 +1,17 @@
 import { ContactType } from "@prisma/client";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   ContactFilters,
   type ContactTabKey,
 } from "@/components/contacts/contact-filters";
 import { ContactTable } from "@/components/contacts/contact-table";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { TableSkeleton } from "@/components/ui/table-shell";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { contactListQuery } from "@/lib/validation/contact";
 
 const TAB_TO_TYPE: Record<ContactTabKey, ContactType> = {
@@ -32,6 +36,16 @@ async function ContactListContent({
 }: {
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await connection();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="MASTER_MANAGE"
+      />
+    );
+  }
   const sp = await searchParamsPromise;
   const tab = parseTab(sp.tab);
   const type = TAB_TO_TYPE[tab];

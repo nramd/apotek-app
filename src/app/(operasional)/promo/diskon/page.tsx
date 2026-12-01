@@ -2,7 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DiscountManager } from "@/components/promo/discount-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listProductPromos } from "@/server/promo/discounts";
 import {
   getWibTodayAndNextMonth,
@@ -11,7 +13,10 @@ import {
 
 async function DiscountsLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PROMO_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="PROMO_MANAGE" />;
+  }
   const [promos, products] = await Promise.all([
     listProductPromos(ctx),
     listPromoProductLookups(ctx),

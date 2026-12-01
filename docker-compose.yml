@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-apotek}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apotek_secret_ganti}
+      POSTGRES_DB: ${POSTGRES_DB:-apotek_db}
+      TZ: Asia/Jakarta
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-apotek} -d ${POSTGRES_DB:-apotek_db}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-apotek}:${POSTGRES_PASSWORD:-apotek_secret_ganti}@postgres:5432/${POSTGRES_DB:-apotek_db}?schema=public
+      TZ: Asia/Jakarta
+    volumes:
+      - uploads_data:/app/storage/uploads
+      - ./backups:/backups
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  uploads_data:

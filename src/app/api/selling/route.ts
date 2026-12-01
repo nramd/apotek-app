@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import {
   getApotekContext,
   requireActiveSubscriptionWrite,
+  requirePermission,
 } from "@/lib/apotek-context";
 import { handleRouteError, ok, okPage } from "@/lib/api/response";
 import { saleInvoiceInput, saleListQuery } from "@/lib/validation/selling";
@@ -28,6 +29,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "POS_OPERATE");
     requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = saleInvoiceInput.parse(body);

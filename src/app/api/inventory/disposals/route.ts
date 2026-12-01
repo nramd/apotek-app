@@ -1,7 +1,13 @@
+import { AuditAction } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { expiredDisposalCreateSchema } from "@/lib/validation/inventory";
+import { recordAuditLog } from "@/server/audit/log";
 import { createExpiredDisposal } from "@/server/inventory/mutations";
 import {
   listExpiredDisposals,
@@ -11,6 +17,7 @@ import {
 export async function GET(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "INVENTORY_MUTATE");
     const sp = req.nextUrl.searchParams;
     const warehouseId = sp.get("warehouseId") || undefined;
     const rawHorizon = sp.get("horizonDays");
@@ -32,8 +39,24 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "INVENTORY_MUTATE");
+    requireActiveSubscriptionWrite(ctx);
     const payload = expiredDisposalCreateSchema.parse(await req.json());
     const created = await createExpiredDisposal(ctx, payload);
+
+    await recordAuditLog({
+      apotekId: ctx.apotek.id,
+      userId: ctx.user.id,
+      userEmail: ctx.user.email,
+      userRole: ctx.user.role,
+      action: AuditAction.EXPIRED_DISPOSAL,
+      entityType: "ExpiredDisposal",
+      entityId: created.id,
+      summary: `Pemusnahan batch kedaluwarsa ${created.code}`,
+      metadata: { code: created.code },
+      req,
+    });
+
     return ok(created, { status: 201 });
   } catch (error) {
     return handleRouteError(error);

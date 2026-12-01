@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { productBundleCreateSchema } from "@/lib/validation/promo";
 import {
@@ -21,6 +25,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PROMO_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const input = productBundleCreateSchema.parse(await req.json());
     const created = await createProductBundle(ctx, input);
     return ok(created, { status: 201 });

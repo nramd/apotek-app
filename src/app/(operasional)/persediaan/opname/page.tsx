@@ -2,13 +2,18 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { OpnameListManager } from "@/components/inventory/opname-list-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { listStockOpnames } from "@/server/inventory/queries";
 import { listRacks, listWarehouses } from "@/server/master/queries";
 
 async function OpnameListLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "INVENTORY_MUTATE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="INVENTORY_MUTATE" />;
+  }
   const [items, warehouses, racks] = await Promise.all([
     listStockOpnames(ctx),
     listWarehouses(ctx),

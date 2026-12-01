@@ -1,5 +1,6 @@
+import { ApotekRole, AuditAction } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getApotekContext, requireRole } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError } from "@/lib/api/response";
 import { toCsv, toExcelXml } from "@/lib/export-table";
@@ -7,6 +8,7 @@ import {
   getDefectaAnalysis,
   getParetoAnalysis,
 } from "@/server/analytics/queries";
+import { listAuditLogs } from "@/server/audit/log";
 import { listCashAccounts } from "@/server/finance/accounts";
 import { listCashTransactions } from "@/server/finance/cashbook";
 import {
@@ -25,7 +27,8 @@ type ExportType =
   | "stok-ed"
   | "pareto"
   | "defecta"
-  | "buku-kas";
+  | "buku-kas"
+  | "audit-log";
 
 function respondExport(
   filenameBase: string,
@@ -308,6 +311,41 @@ export async function GET(req: NextRequest) {
             Number(r.balanceAfter),
             r.description,
             r.referenceCode ?? "-",
+          ]),
+        );
+      }
+      case "audit-log": {
+        requireRole(ctx, [ApotekRole.OWNER]);
+        const rawAction = sp.get("action");
+        const action =
+          rawAction && rawAction in AuditAction
+            ? (rawAction as AuditAction)
+            : undefined;
+        const q = sp.get("q") || undefined;
+        const logs = await listAuditLogs(ctx, { action, q, limit: 300 });
+        return respondExport(
+          `audit-log-${todayStr}`,
+          "Audit Log",
+          format,
+          [
+            "Waktu (ISO)",
+            "Email",
+            "Role",
+            "Aksi",
+            "Entitas",
+            "ID Entitas",
+            "Ringkasan",
+            "IP",
+          ],
+          logs.items.map((l) => [
+            l.createdAt,
+            l.userEmail,
+            l.userRole,
+            l.action,
+            l.entityType,
+            l.entityId ?? "-",
+            l.summary,
+            l.ipAddress ?? "-",
           ]),
         );
       }

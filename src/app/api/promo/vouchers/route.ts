@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { voucherCreateSchema } from "@/lib/validation/promo";
 import { createVoucher, listVouchers } from "@/server/promo/vouchers";
@@ -17,6 +21,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PROMO_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const input = voucherCreateSchema.parse(await req.json());
     const created = await createVoucher(ctx, input);
     return ok(created, { status: 201 });

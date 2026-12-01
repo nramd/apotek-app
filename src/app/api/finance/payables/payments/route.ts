@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { payablePaymentCreateSchema } from "@/lib/validation/finance";
 import { createPayablePayment } from "@/server/finance/payables";
@@ -7,6 +11,8 @@ import { createPayablePayment } from "@/server/finance/payables";
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "FINANCE_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = payablePaymentCreateSchema.parse(body);
     const created = await createPayablePayment(ctx, input);

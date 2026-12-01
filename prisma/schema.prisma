@@ -268,6 +268,7 @@ model Apotek {
   voucherRedemptions    VoucherRedemption[]
   memberships           ApotekMembership[]
   authSessions          AuthSession[]
+  auditLogs             AuditLog[]
 }
 
 model ApotekProfile {
@@ -1827,6 +1828,7 @@ model User {
 
   memberships ApotekMembership[]
   sessions    AuthSession[]
+  auditLogs   AuditLog[]
 }
 
 model ApotekMembership {
@@ -1860,4 +1862,47 @@ model AuthSession {
 
   @@index([userId, expiresAt])
   @@index([activeApotekId])
+}
+
+
+// ============================================================================
+// AUDIT LOG AKTIVITAS SENSITIF (TAHAP 12)
+// ============================================================================
+
+enum AuditAction {
+  AUTH_LOGIN
+  AUTH_LOGIN_FAILED
+  AUTH_LOGOUT
+  AUTH_PASSWORD_CHANGE
+  SALE_VOID
+  PURCHASE_VOID
+  PRICING_BULK_UPDATE
+  STOCK_ADJUSTMENT
+  EXPIRED_DISPOSAL
+  STAFF_CREATE
+  STAFF_UPDATE
+  TENANT_CREATE
+  TENANT_UPDATE
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  apotekId   String
+  userId     String?
+  userEmail  String
+  userRole   String
+  action     AuditAction
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  apotek Apotek @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([apotekId, createdAt(sort: Desc)])
+  @@index([apotekId, action])
 }

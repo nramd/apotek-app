@@ -5,7 +5,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrintButton } from "@/components/ui/print-button";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { AppError } from "@/lib/api/errors";
 import { formatRupiah } from "@/lib/currency";
 import { getReceivableTtpDetail } from "@/server/finance/receivables";
@@ -18,7 +20,10 @@ async function TtpLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "FINANCE_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="FINANCE_MANAGE" />;
+  }
 
   let ttp;
   try {

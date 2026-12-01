@@ -1,5 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { getFinancialProfitLossReport } from "@/server/reports/queries";
 
@@ -18,6 +21,7 @@ function parseDateRange(sp: URLSearchParams) {
 export async function GET(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "REPORTS_FINANCIAL");
     const { from, to } = parseDateRange(req.nextUrl.searchParams);
     const report = await getFinancialProfitLossReport(ctx, from, to);
     return ok(report);

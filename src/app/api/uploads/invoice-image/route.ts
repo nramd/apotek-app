@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError, ok } from "@/lib/api/response";
 
@@ -16,6 +20,8 @@ const MIME_TO_EXT: Record<string, string> = {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PURCHASING_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const formData = await req.formData();
     const entry = formData.get("file");
 

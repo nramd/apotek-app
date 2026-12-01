@@ -1,9 +1,13 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { PurchaseFilters } from "@/components/purchasing/purchase-filters";
 import { PurchaseTable } from "@/components/purchasing/purchase-table";
 import { TableSkeleton } from "@/components/ui/table-shell";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { purchaseListQuery } from "@/lib/validation/purchasing";
 
 async function PurchaseListContent({
@@ -11,6 +15,16 @@ async function PurchaseListContent({
 }: {
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await connection();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "PURCHASING_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="PURCHASING_MANAGE"
+      />
+    );
+  }
   const sp = await searchParamsPromise;
   const rawQ = typeof sp.q === "string" ? sp.q : "";
   const rawPm = typeof sp.paymentMethod === "string" ? sp.paymentMethod : "";

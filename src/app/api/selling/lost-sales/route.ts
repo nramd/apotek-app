@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { lostSaleInput } from "@/lib/validation/selling";
 import { createLostSale, listLostSales } from "@/server/selling/lost-sales";
@@ -17,6 +21,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "POS_OPERATE");
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = lostSaleInput.parse(body);
     const created = await createLostSale(ctx, input);

@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError } from "@/lib/api/response";
 import { softDeleteConcoctionTemplate } from "@/server/prescriptions/mutations";
 
@@ -10,6 +14,8 @@ export async function DELETE(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PRESCRIPTION_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     await softDeleteConcoctionTemplate(ctx, id);
     return new Response(null, { status: 204 });
   } catch (error) {

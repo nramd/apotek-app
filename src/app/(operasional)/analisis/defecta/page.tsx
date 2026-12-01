@@ -2,7 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DefectaClient } from "@/components/analytics/defecta-client";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { getDefectaAnalysis } from "@/server/analytics/queries";
 
 async function DefectaLoader({
@@ -17,7 +19,10 @@ async function DefectaLoader({
   const targetCoverageDays = Number(sp.targetCoverageDays || 14);
   const onlyNeeded = sp.onlyNeeded === "true";
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "ANALYTICS_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="ANALYTICS_MANAGE" />;
+  }
   const data = await getDefectaAnalysis(ctx, {
     periodDays: Number.isFinite(periodDays) ? periodDays : 30,
     leadTimeDays: Number.isFinite(leadTimeDays) ? leadTimeDays : 7,

@@ -2,7 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PaymentMethodsForm } from "@/components/settings/payment-methods-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import {
   listCashAccounts,
   listPaymentMethodConfigs,
@@ -10,7 +12,10 @@ import {
 
 async function PaymentMethodsLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "SETTINGS_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="SETTINGS_MANAGE" />;
+  }
   const [configs, accounts] = await Promise.all([
     listPaymentMethodConfigs(ctx),
     listCashAccounts(ctx),

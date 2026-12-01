@@ -2,7 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PricingClient } from "@/components/analytics/pricing-client";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { getPricingAnalysis } from "@/server/analytics/queries";
 
 async function PricingLoader({
@@ -15,7 +17,10 @@ async function PricingLoader({
   const rawMin = Number(sp.minMarginPercent || 15);
   const minMarginPercent = Number.isFinite(rawMin) ? rawMin : 15;
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "ANALYTICS_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="ANALYTICS_MANAGE" />;
+  }
   const data = await getPricingAnalysis(ctx, minMarginPercent);
 
   return (

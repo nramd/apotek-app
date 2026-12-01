@@ -4,6 +4,7 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/api/auth/login",
   "/api/auth/logout",
+  "/api/health",
 ]);
 
 export function proxy(request: NextRequest) {

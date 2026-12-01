@@ -2,9 +2,11 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { PurchaseForm } from "@/components/purchasing/purchase-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { getPurchaseOrderDetail } from "@/server/purchasing/orders";
 import { getPurchaseFormLookups } from "@/server/purchasing/queries";
 
@@ -14,7 +16,15 @@ async function NewPurchaseLoader({
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await connection();
-  const [ctx, sp] = await Promise.all([getApotekContext(), searchParamsPromise]);
+  const [ctx, sp] = await Promise.all([getPageApotekContext(), searchParamsPromise]);
+  if (!hasRolePermission(ctx.user.role, "PURCHASING_MANAGE")) {
+    return (
+      <AccessDenied
+        role={ctx.user.role}
+        requiredPermission="PURCHASING_MANAGE"
+      />
+    );
+  }
   const poId = typeof sp.poId === "string" && sp.poId ? sp.poId : null;
   const [lookups, initialPo] = await Promise.all([
     getPurchaseFormLookups(ctx),

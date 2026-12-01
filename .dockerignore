@@ -1,0 +1,12 @@
+.git
+.gitignore
+.next
+node_modules
+backups
+storage/uploads/*
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+referensi_design
+docs

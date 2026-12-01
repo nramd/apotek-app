@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import {
   getParetoAnalysis,
@@ -39,7 +41,10 @@ async function ParetoLoader({
       : todayStr;
   const metric: ParetoMetric = sp.metric === "QTY" ? "QTY" : "REVENUE";
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "ANALYTICS_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="ANALYTICS_MANAGE" />;
+  }
   const data = await getParetoAnalysis(ctx, { from, to, metric });
 
   const toneForClass = (cls: "A" | "B" | "C") =>

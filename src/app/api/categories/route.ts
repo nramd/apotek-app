@@ -1,6 +1,10 @@
 import { Prisma } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +24,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "MASTER_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const { name } = categorySchema.parse(await req.json());
     try {
       const created = await prisma.category.create({

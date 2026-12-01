@@ -6,7 +6,9 @@ import { Suspense } from "react";
 import { ProductForm } from "@/components/products/product-form";
 import { StockLotsPanel } from "@/components/products/stock-lots-panel";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { AppError } from "@/lib/api/errors";
 import {
   getProductDetail,
@@ -20,7 +22,10 @@ async function EditProductLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "MASTER_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="MASTER_MANAGE" />;
+  }
 
   let product;
   try {

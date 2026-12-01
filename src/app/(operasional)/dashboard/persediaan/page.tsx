@@ -3,7 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { getInventoryDashboard } from "@/server/dashboards/queries";
 
@@ -17,7 +19,10 @@ async function InventoryDashboardLoader({
   const rawDays = Number(sp.days || 14);
   const days = [7, 14, 30].includes(rawDays) ? rawDays : 14;
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "INVENTORY_MUTATE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="INVENTORY_MUTATE" />;
+  }
   const data = await getInventoryDashboard(ctx, days);
 
   const maxVal = Math.max(

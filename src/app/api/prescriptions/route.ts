@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok, okPage } from "@/lib/api/response";
 import {
   prescriptionInput,
@@ -28,6 +32,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "PRESCRIPTION_MANAGE");
+    requireActiveSubscriptionWrite(ctx);
     const input = prescriptionInput.parse(await req.json());
     const created = await createPrescription(ctx, input);
     return ok(created, { status: 201 });

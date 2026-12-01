@@ -3,12 +3,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ApotekProfileForm } from "@/components/settings/apotek-profile-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { AccessDenied } from "@/components/layout/access-denied";
+import { getPageApotekContext } from "@/lib/apotek-context";
+import { hasRolePermission } from "@/lib/auth/permissions";
 import { getApotekSettings } from "@/server/settings/queries";
 
 async function ProfileLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
+  if (!hasRolePermission(ctx.user.role, "SETTINGS_MANAGE")) {
+    return <AccessDenied role={ctx.user.role} requiredPermission="SETTINGS_MANAGE" />;
+  }
   const initial = await getApotekSettings(ctx);
   return <ApotekProfileForm initial={initial} />;
 }

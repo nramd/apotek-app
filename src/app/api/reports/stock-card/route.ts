@@ -1,11 +1,15 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { getStockCardReport } from "@/server/reports/queries";
 
 export async function GET(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requirePermission(ctx, "REPORTS_FINANCIAL");
     const sp = req.nextUrl.searchParams;
     const todayStr = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Jakarta",
