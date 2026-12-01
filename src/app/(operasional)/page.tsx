@@ -19,12 +19,12 @@ import { formatRupiah } from "@/lib/currency";
 import { getDashboardSummary } from "@/server/products/queries";
 
 const DONUT_COLORS = [
-  "#248a7c",
-  "#1e50b5",
-  "#f59e0b",
-  "#e11d48",
+  "#177a52",
+  "#43b581",
+  "#78c9a3",
+  "#d97706",
   "#0284c7",
-  "#7c3aed",
+  "#e11d48",
   "#64748b",
 ];
 
@@ -196,7 +196,7 @@ async function DashboardContent() {
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                <span className="h-2.5 w-6 rounded-xs bg-[#5BBAB5]" />
+                <span className="h-2.5 w-6 rounded-xs bg-[#43b581]" />
                 <span>Jumlah Transaksi</span>
               </div>
             </div>
@@ -218,7 +218,7 @@ async function DashboardContent() {
                         title={`${day.dayLabel} (${day.date}): ${day.count} trx · ${formatRupiah(day.revenue)}`}
                         style={{ height: `${heightPct}%` }}
                         className={`w-full max-w-[44px] rounded-t-lg transition-all ${
-                          day.count > 0 ? "bg-[#5BBAB5]" : "bg-slate-200"
+                          day.count > 0 ? "bg-[#43b581]" : "bg-slate-200"
                         }`}
                       />
                     </div>

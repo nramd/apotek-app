@@ -33,6 +33,7 @@ export function PackagingUnitsField({
   errors,
   hasStockLots,
   lockedUnitIds,
+  unitCatalogs = [],
 }: {
   control: Control<ProductFormValues>;
   register: UseFormRegister<ProductFormValues>;
@@ -40,6 +41,7 @@ export function PackagingUnitsField({
   errors: FieldErrors<ProductFormValues>;
   hasStockLots: boolean;
   lockedUnitIds: Set<string>;
+  unitCatalogs?: { id: string; code: string; label: string }[];
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -119,6 +121,14 @@ export function PackagingUnitsField({
         </p>
       )}
 
+      {unitCatalogs.length > 0 && (
+        <datalist id="unit-catalog-options">
+          {unitCatalogs.map((u) => (
+            <option key={u.id} value={u.label} />
+          ))}
+        </datalist>
+      )}
+
       <div className="overflow-x-auto rounded-md border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200 text-xs">
           <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -173,6 +183,7 @@ export function PackagingUnitsField({
 
                   <td className="min-w-[130px] px-2.5 py-2">
                     <Input
+                      list="unit-catalog-options"
                       placeholder="Mis. Strip / Box"
                       {...register(`packagingUnits.${index}.label`, {
                         onChange: (e) => {

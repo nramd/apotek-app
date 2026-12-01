@@ -1,5 +1,6 @@
 import type {
   DrugClassification,
+  PrescriptionFileHandlingStatus,
   PrescriptionHandlingStatus,
   PriceChannel,
   PriceSellType,
@@ -134,4 +135,65 @@ export type PrescriptionFormLookups = {
     specialization: string | null;
   }[];
   templates: ConcoctionTemplateDto[];
+};
+
+export type PrescriptionFileListItem = {
+  id: string;
+  prescriptionCode: string;
+  prescriptionDate: string;
+  rxCategory: string;
+  inputType: string;
+  iterRx: number;
+  handlingStatus: PrescriptionFileHandlingStatus;
+  isPartiallyRedeemed: boolean;
+  customerName: string;
+  physicianName: string;
+  itemCount: number;
+  prescriptionCount: number;
+  hasSipnap: boolean;
+};
+
+export type PrescriptionFileDetail = {
+  id: string;
+  prescriptionCode: string;
+  prescriptionDate: string;
+  rxCategory: string;
+  inputType: string;
+  iterRx: number;
+  handlingStatus: PrescriptionFileHandlingStatus;
+  isPartiallyRedeemed: boolean;
+  customerId: string;
+  customerName: string;
+  customerAddress: string | null;
+  physicianId: string;
+  physicianName: string;
+  physicianAddress: string | null;
+  physicianSip: string;
+  pharmacistName: string | null;
+  pharmacistSipa: string | null;
+  pharmacistStraNumber: string | null;
+  notes: string | null;
+  hasSipnap: boolean;
+  items: {
+    id: string;
+    productId: string;
+    productName: string;
+    drugClassification: DrugClassification;
+    packagingUnitId: string;
+    packagingUnitLabel: string;
+    qty: string;
+    maxQty: string;
+    redeemedQty: string;
+    remainingQty: string;
+    copyStatusLabel: string; // "nedet" | "det orig" | "det Nx"
+    text: string | null;
+    notes: string | null;
+  }[];
+  prescriptions: {
+    id: string;
+    prescriptionCode: string;
+    prescriptionDate: string;
+    handlingStatus: PrescriptionHandlingStatus;
+    grandTotal: string;
+  }[];
 };

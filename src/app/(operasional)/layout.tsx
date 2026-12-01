@@ -14,18 +14,18 @@ export default function OperasionalLayout({
     <div className="flex min-h-dvh bg-background text-foreground">
       <Suspense
         fallback={
-          <div className="hidden w-[248px] shrink-0 bg-chrome lg:block" />
+          <div className="hidden w-[248px] shrink-0 border-r border-chrome-border bg-chrome lg:block" />
         }
       >
         <AppSidebar />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 h-[52px] bg-chrome text-white shadow-[0_2px_8px_rgba(16,45,112,0.18)]">
+        <header className="sticky top-0 z-20 h-[52px] border-b border-chrome-border bg-chrome text-chrome-ink shadow-[0_1px_6px_rgba(16,73,48,0.06)] print:hidden">
           <Suspense fallback={<HeaderStatusSkeleton />}>
             <HeaderStatus />
           </Suspense>
         </header>
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 lg:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

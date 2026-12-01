@@ -74,6 +74,32 @@ enum StockMutationType {
   SALE_RETURN_IN
   PURCHASE_RETURN_OUT
   OPNAME_ADJUSTMENT
+  MANUAL_ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
+  EXPIRED_DISPOSAL
+}
+
+enum StockOpnameStatus {
+  DRAFT
+  COMPLETED
+  CANCELLED
+}
+
+enum StockAdjustmentReason {
+  RUSAK
+  PECAH
+  HILANG
+  SAMPEL
+  KOREKSI_MASUK
+  KOREKSI_KELUAR
+  LAINNYA
+}
+
+enum StockTransferStatus {
+  DRAFT
+  COMPLETED
+  CANCELLED
 }
 
 enum PrescriptionFileHandlingStatus {
@@ -98,8 +124,45 @@ enum PaymentChannelId {
 
 enum LedgerReferenceType {
   PURCHASE_INVOICE
+  PURCHASE_RETURN
   SALE_INVOICE
+  SALE_RETURN
   STOCK_ADJUSTMENT
+  STOCK_TRANSFER
+  EXPIRED_DISPOSAL
+}
+
+enum PurchaseOrderType {
+  REGULER
+  PREKURSOR
+  OOT
+  NARKOTIKA
+  PSIKOTROPIKA
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SENT
+  PARTIAL_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum PurchaseInvoiceStatus {
+  DRAFT
+  POSTED
+}
+
+enum ReturnSettlementType {
+  CASH
+  CREDIT_NOTE
+}
+
+enum LostSaleReason {
+  OUT_OF_STOCK
+  NOT_AVAILABLE
+  PRICE_TOO_HIGH
+  OTHER
 }
 
 // ============================================================================
@@ -130,6 +193,95 @@ model Apotek {
   stockMutations      StockMutation[]
   ledgerEntries       LedgerEntry[]
   documentSequences   DocumentSequence[]
+  profile             ApotekProfile?
+  unitCatalogs        UnitCatalog[]
+  customerCategories  CustomerCategory[]
+  expiredDisposals    ExpiredDisposal[]
+  stockOpnames        StockOpname[]
+  stockAdjustments    StockAdjustment[]
+  stockTransfers      StockTransfer[]
+  purchaseOrders      PurchaseOrder[]
+  purchaseReturns     PurchaseReturn[]
+  saleReturns         SaleReturn[]
+  heldSaleCarts       HeldSaleCart[]
+  lostSales           LostSale[]
+}
+
+model ApotekProfile {
+  apotekId            String    @id
+  phone               String?
+  email               String?
+  address             String?
+  province            String?
+  regency             String?
+  district            String?
+  village             String?
+  postalCode          String?
+  operatingHours      String?
+  npwp                String?
+  nib                 String?
+  siaNumber           String?
+  siaExpiredAt        DateTime? @db.Date
+  ownerName           String?
+  ownerPhone          String?
+  apjName             String?
+  apjPhone            String?
+  apjStraNumber       String?
+  apjSipaNumber       String?
+  apjSipaExpiredAt    DateTime? @db.Date
+  apingName           String?
+  apingSipaNumber     String?
+  bankName            String?
+  bankBranch          String?
+  bankAccountName     String?
+  bankAccountNumber   String?
+  enablePkp           Boolean   @default(false)
+  hideVoidedByDefault Boolean   @default(false)
+  closingBookDate     DateTime? @db.Date
+  saleCodePrefix      String    @default("SIN")
+  purchaseCodePrefix  String    @default("PIN")
+  receiptHeader       String?
+  receiptFooter       String?
+  receiptPaperSize    String    @default("80mm")
+  etiquetteFooter     String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  apotek Apotek @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+}
+
+model UnitCatalog {
+  id        String   @id @default(cuid())
+  apotekId  String
+  code      String
+  label     String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  apotek Apotek @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+
+  @@unique([apotekId, code])
+  @@unique([apotekId, label])
+  @@index([apotekId])
+}
+
+model CustomerCategory {
+  id                     String   @id @default(cuid())
+  apotekId               String
+  code                   String
+  name                   String
+  defaultDiscountPercent Decimal  @default(0) @db.Decimal(5, 2)
+  notes                  String?
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  apotek Apotek @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+
+  @@unique([apotekId, code])
+  @@unique([apotekId, name])
+  @@index([apotekId])
 }
 
 model DocumentSequence {
@@ -159,6 +311,15 @@ model Warehouse {
   stockMutations   StockMutation[]
   purchaseInvoices PurchaseInvoice[]
   saleInvoices     SaleInvoice[]
+  expiredDisposals ExpiredDisposal[]
+  stockOpnames     StockOpname[]
+  stockAdjustments StockAdjustment[]
+  transfersFrom    StockTransfer[]   @relation("TransferFromWarehouse")
+  transfersTo      StockTransfer[]   @relation("TransferToWarehouse")
+  purchaseOrders   PurchaseOrder[]
+  purchaseReturns  PurchaseReturn[]
+  saleReturns      SaleReturn[]
+  heldSaleCarts    HeldSaleCart[]
 
   @@unique([apotekId, name])
   @@index([apotekId])
@@ -172,8 +333,9 @@ model RackLocation {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
-  products  Product[]
+  warehouse    Warehouse     @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  products     Product[]
+  stockOpnames StockOpname[]
 
   @@unique([warehouseId, code])
 }
@@ -202,13 +364,19 @@ model Tax {
 }
 
 model CashierSession {
-  id         String    @id @default(cuid())
-  apotekId   String
-  code       String    // Contoh: "B261128-01"
-  openedById String
-  openedAt   DateTime  @default(now())
-  closedAt   DateTime?
-  isClosed   Boolean   @default(false)
+  id                  String    @id @default(cuid())
+  apotekId            String
+  code                String    // Contoh: "B261128-01"
+  openedById          String
+  openedAt            DateTime  @default(now())
+  closedAt            DateTime?
+  closedById          String?
+  isClosed            Boolean   @default(false)
+  openingCash         Decimal   @default(0) @db.Decimal(18, 2)
+  closingCashExpected Decimal?  @db.Decimal(18, 2)
+  closingCashActual   Decimal?  @db.Decimal(18, 2)
+  cashVariance        Decimal?  @db.Decimal(18, 2)
+  notes               String?
 
   apotek           Apotek            @relation(fields: [apotekId], references: [id], onDelete: Cascade)
   purchaseInvoices PurchaseInvoice[]
@@ -288,6 +456,14 @@ model Product {
   prescriptionFileItems       PrescriptionFileItem[]
   prescriptionItems           PrescriptionItem[]
   prescriptionConcoctionParts PrescriptionConcoctionComponent[]
+  expiredDisposals            ExpiredDisposal[]
+  stockOpnameItems            StockOpnameItem[]
+  stockAdjustmentItems        StockAdjustmentItem[]
+  stockTransferItems          StockTransferItem[]
+  purchaseOrderItems          PurchaseOrderItem[]
+  purchaseReturnItems         PurchaseReturnItem[]
+  saleReturnItems             SaleReturnItem[]
+  lostSales                   LostSale[]
 
   @@unique([apotekId, sku])
   @@index([apotekId, barcode])
@@ -325,6 +501,10 @@ model PackagingUnit {
   prescriptionFileItems PrescriptionFileItem[]
   prescriptionItems     PrescriptionItem[]
   concoctionComponents  PrescriptionConcoctionComponent[]
+  stockTransferItems    StockTransferItem[]
+  purchaseOrderItems    PurchaseOrderItem[]
+  purchaseReturnItems   PurchaseReturnItem[]
+  saleReturnItems       SaleReturnItem[]
 
   @@unique([productId, code])
   @@index([productId, isDefault])
@@ -396,6 +576,12 @@ model Contact {
   rxFilesPhysician      PrescriptionFile[] @relation("RxFilePhysician")
   rxCustomer            Prescription[]     @relation("RxCustomer")
   rxPhysician           Prescription[]     @relation("RxPhysician")
+  purchaseOrders        PurchaseOrder[]
+  purchaseReturns       PurchaseReturn[]
+  saleReturns           SaleReturn[]
+  heldSaleCartsCustomer HeldSaleCart[]     @relation("HeldCartCustomer")
+  heldSaleCartsPhysician HeldSaleCart[]    @relation("HeldCartPhysician")
+  lostSales             LostSale[]
 
   @@index([apotekId, contactType, name])
   @@index([apotekId, updatedAt])
@@ -469,6 +655,7 @@ model PurchaseInvoice {
   extInvoiceCode       String?
   poCode               String?
   purchaseOrderId      String?
+  status               PurchaseInvoiceStatus @default(POSTED)
   invoiceDate          DateTime
   suppliedAt           DateTime
   paymentMethod        PaymentMethod
@@ -496,15 +683,17 @@ model PurchaseInvoice {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  apotek    Apotek          @relation(fields: [apotekId], references: [id], onDelete: Cascade)
-  supplier  Contact         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  warehouse Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  session   CashierSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  apotek        Apotek          @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  supplier      Contact         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse     Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  session       CashierSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  purchaseOrder PurchaseOrder?  @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
 
-  items         PurchaseInvoiceItem[]
-  taxes         PurchaseInvoiceTax[]
-  mutations     StockMutation[]
-  ledgerEntries LedgerEntry[]
+  items           PurchaseInvoiceItem[]
+  taxes           PurchaseInvoiceTax[]
+  mutations       StockMutation[]
+  ledgerEntries   LedgerEntry[]
+  purchaseReturns PurchaseReturn[]
 
   @@unique([apotekId, invoiceCode, supplierId])
   @@index([apotekId, invoiceDate])
@@ -554,8 +743,9 @@ model PurchaseInvoiceItem {
   product           Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   packagingUnit     PackagingUnit   @relation("PurchaseUnit", fields: [packagingUnitId], references: [id], onDelete: Restrict)
   basePackagingUnit PackagingUnit   @relation("PurchaseBaseUnit", fields: [basePackagingUnitId], references: [id], onDelete: Restrict)
-  tax               Tax?            @relation(fields: [taxId], references: [id], onDelete: SetNull)
-  stockLot          StockLot?
+  tax                 Tax?                 @relation(fields: [taxId], references: [id], onDelete: SetNull)
+  stockLot            StockLot?
+  purchaseReturnItems PurchaseReturnItem[]
 }
 
 // ============================================================================
@@ -585,6 +775,13 @@ model StockLot {
   supplier            Contact?             @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   purchaseInvoiceItem PurchaseInvoiceItem? @relation(fields: [purchaseInvoiceItemId], references: [id], onDelete: SetNull)
   mutations           StockMutation[]
+  expiredDisposals    ExpiredDisposal[]
+  stockOpnameItems    StockOpnameItem[]
+  stockAdjustmentItems StockAdjustmentItem[]
+  transferSourceItems StockTransferItem[]  @relation("TransferSourceLot")
+  transferTargetItems StockTransferItem[]  @relation("TransferTargetLot")
+  purchaseReturnItems PurchaseReturnItem[]
+  saleReturnItems     SaleReturnItem[]
 
   // Indeks utama untuk query FEFO & cek stok cepat
   @@index([apotekId, productId, warehouseId, expireDate(sort: Asc), qtyRemaining])
@@ -606,6 +803,8 @@ model StockMutation {
   purchaseInvoiceId String?
   saleInvoiceId     String?
   prescriptionId    String?
+  purchaseReturnId  String?
+  saleReturnId      String?
   notes             String?
   createdAt         DateTime          @default(now())
 
@@ -616,6 +815,8 @@ model StockMutation {
   purchaseInvoice PurchaseInvoice? @relation(fields: [purchaseInvoiceId], references: [id], onDelete: SetNull)
   saleInvoice     SaleInvoice?     @relation(fields: [saleInvoiceId], references: [id], onDelete: SetNull)
   prescription    Prescription?    @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)
+  purchaseReturn  PurchaseReturn?  @relation(fields: [purchaseReturnId], references: [id], onDelete: SetNull)
+  saleReturn      SaleReturn?      @relation(fields: [saleReturnId], references: [id], onDelete: SetNull)
 
   @@index([apotekId, productId, createdAt])
   @@index([saleInvoiceId])
@@ -833,6 +1034,7 @@ model SaleInvoice {
   payments      SalePayment[]
   mutations     StockMutation[]
   ledgerEntries LedgerEntry[]
+  saleReturns   SaleReturn[]
 
   @@unique([apotekId, sysInvoiceCode])
   @@index([apotekId, userCreatedAt])
@@ -868,6 +1070,7 @@ model SaleItem {
   prescription           Prescription?           @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)
   prescriptionConcoction PrescriptionConcoction? @relation(fields: [prescriptionConcoctionId], references: [id], onDelete: SetNull)
   tax                    Tax?                    @relation(fields: [taxId], references: [id], onDelete: SetNull)
+  saleReturnItems        SaleReturnItem[]
 
   @@index([saleInvoiceId])
   @@index([prescriptionId])
@@ -910,4 +1113,368 @@ model LedgerEntry {
   saleInvoice     SaleInvoice?     @relation(fields: [saleInvoiceId], references: [id], onDelete: Cascade)
 
   @@index([apotekId, accountPath, userCreatedAt])
+}
+
+// ============================================================================
+// PENGENDALIAN PERSEDIAAN (PEMUSNAHAN ED, OPNAME, PENYESUAIAN, MUTASI GUDANG)
+// ============================================================================
+
+model ExpiredDisposal {
+  id              String   @id @default(cuid())
+  apotekId        String
+  code            String
+  warehouseId     String
+  productId       String
+  stockLotId      String
+  batchCode       String
+  expireDate      DateTime @db.Date
+  qtyDisposed     Decimal  @db.Decimal(18, 4)
+  unitCost        Decimal  @db.Decimal(18, 4)
+  totalLossValue  Decimal  @db.Decimal(18, 2)
+  method          String
+  witnessName     String?
+  notes           String?
+  disposedAt      DateTime @default(now())
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  apotek    Apotek    @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockLot  StockLot  @relation(fields: [stockLotId], references: [id], onDelete: Restrict)
+
+  @@unique([apotekId, code])
+  @@index([apotekId, disposedAt])
+}
+
+model StockOpname {
+  id                String            @id @default(cuid())
+  apotekId          String
+  code              String
+  warehouseId       String
+  rackLocationId    String?
+  status            StockOpnameStatus @default(DRAFT)
+  totalDiffValue    Decimal           @default(0) @db.Decimal(18, 2)
+  notes             String?
+  createdByUserId   String
+  completedByUserId String?
+  completedAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  apotek       Apotek            @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  warehouse    Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  rackLocation RackLocation?     @relation(fields: [rackLocationId], references: [id], onDelete: SetNull)
+  items        StockOpnameItem[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, status, createdAt])
+}
+
+model StockOpnameItem {
+  id            String   @id @default(cuid())
+  stockOpnameId String
+  productId     String
+  stockLotId    String
+  batchCode     String
+  expireDate    DateTime @db.Date
+  unitLabel     String
+  unitCost      Decimal  @db.Decimal(18, 4)
+  systemQty     Decimal  @db.Decimal(18, 4)
+  physicalQty   Decimal  @db.Decimal(18, 4)
+  diffQty       Decimal  @db.Decimal(18, 4)
+  diffValue     Decimal  @db.Decimal(18, 2)
+  notes         String?
+
+  stockOpname StockOpname @relation(fields: [stockOpnameId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockLot    StockLot    @relation(fields: [stockLotId], references: [id], onDelete: Restrict)
+
+  @@index([stockOpnameId])
+}
+
+model StockAdjustment {
+  id              String                @id @default(cuid())
+  apotekId        String
+  code            String
+  warehouseId     String
+  reason          StockAdjustmentReason
+  adjustmentDate  DateTime
+  totalDiffValue  Decimal               @db.Decimal(18, 2)
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime              @default(now())
+
+  apotek    Apotek                @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  warehouse Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  items     StockAdjustmentItem[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, adjustmentDate])
+}
+
+model StockAdjustmentItem {
+  id                String   @id @default(cuid())
+  stockAdjustmentId String
+  productId         String
+  stockLotId        String
+  batchCode         String
+  expireDate        DateTime @db.Date
+  unitLabel         String
+  unitCost          Decimal  @db.Decimal(18, 4)
+  qtyBefore         Decimal  @db.Decimal(18, 4)
+  qtyDelta          Decimal  @db.Decimal(18, 4)
+  qtyAfter          Decimal  @db.Decimal(18, 4)
+  diffValue         Decimal  @db.Decimal(18, 2)
+  notes             String?
+
+  stockAdjustment StockAdjustment @relation(fields: [stockAdjustmentId], references: [id], onDelete: Cascade)
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockLot        StockLot        @relation(fields: [stockLotId], references: [id], onDelete: Restrict)
+
+  @@index([stockAdjustmentId])
+}
+
+model StockTransfer {
+  id              String              @id @default(cuid())
+  apotekId        String
+  code            String
+  fromWarehouseId String
+  toWarehouseId   String
+  status          StockTransferStatus @default(COMPLETED)
+  transferDate    DateTime
+  totalValue      Decimal             @db.Decimal(18, 2)
+  notes           String?
+  createdByUserId String
+  completedAt     DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  apotek        Apotek              @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  fromWarehouse Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse   Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  items         StockTransferItem[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, transferDate])
+}
+
+model StockTransferItem {
+  id                String   @id @default(cuid())
+  stockTransferId   String
+  productId         String
+  sourceStockLotId  String
+  targetStockLotId  String?
+  packagingUnitId   String
+  batchCode         String
+  expireDate        DateTime @db.Date
+  qty               Decimal  @db.Decimal(18, 4)
+  baseQty           Decimal  @db.Decimal(18, 4)
+  unitCost          Decimal  @db.Decimal(18, 4)
+  subtotalValue     Decimal  @db.Decimal(18, 2)
+
+  stockTransfer   StockTransfer @relation(fields: [stockTransferId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sourceStockLot  StockLot      @relation("TransferSourceLot", fields: [sourceStockLotId], references: [id], onDelete: Restrict)
+  targetStockLot  StockLot?     @relation("TransferTargetLot", fields: [targetStockLotId], references: [id], onDelete: SetNull)
+  packagingUnit   PackagingUnit @relation(fields: [packagingUnitId], references: [id], onDelete: Restrict)
+
+  @@index([stockTransferId])
+}
+
+
+// ============================================================================
+// TAHAP 7: SURAT PESANAN (PO/SP), RETUR PEMBELIAN/PENJUALAN, TUNDA KASIR & LOST SALES
+// ============================================================================
+
+model PurchaseOrder {
+  id             String              @id @default(cuid())
+  apotekId       String
+  poCode         String
+  poType         PurchaseOrderType   @default(REGULER)
+  status         PurchaseOrderStatus @default(DRAFT)
+  supplierId     String
+  warehouseId    String
+  orderDate      DateTime            @db.Date
+  expectedDate   DateTime?           @db.Date
+  estimatedTotal Decimal             @default(0) @db.Decimal(18, 2)
+  notes          String?
+  createdByUserId String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  apotek           Apotek              @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  supplier         Contact             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse        Warehouse           @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  items            PurchaseOrderItem[]
+  purchaseInvoices PurchaseInvoice[]
+
+  @@unique([apotekId, poCode])
+  @@index([apotekId, status, orderDate])
+}
+
+model PurchaseOrderItem {
+  id                 String  @id @default(cuid())
+  purchaseOrderId    String
+  productId          String
+  packagingUnitId    String
+  qtyOrdered         Decimal @db.Decimal(18, 4)
+  qtyReceived        Decimal @default(0) @db.Decimal(18, 4)
+  estimatedUnitPrice Decimal @default(0) @db.Decimal(18, 2)
+  estimatedSubtotal  Decimal @default(0) @db.Decimal(18, 2)
+  notes              String?
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  packagingUnit PackagingUnit @relation(fields: [packagingUnitId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId])
+}
+
+model PurchaseReturn {
+  id                String               @id @default(cuid())
+  apotekId          String
+  code              String
+  purchaseInvoiceId String
+  supplierId        String
+  warehouseId       String
+  returnDate        DateTime             @db.Date
+  settlementType    ReturnSettlementType @default(CREDIT_NOTE)
+  totalValue        Decimal              @db.Decimal(18, 2)
+  notes             String?
+  createdByUserId   String
+  createdAt         DateTime             @default(now())
+
+  apotek          Apotek               @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  purchaseInvoice PurchaseInvoice      @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  supplier        Contact              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse       Warehouse            @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  items           PurchaseReturnItem[]
+  mutations       StockMutation[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, returnDate])
+}
+
+model PurchaseReturnItem {
+  id                    String  @id @default(cuid())
+  purchaseReturnId      String
+  purchaseInvoiceItemId String
+  productId             String
+  stockLotId            String
+  packagingUnitId       String
+  qty                   Decimal @db.Decimal(18, 4)
+  baseQty               Decimal @db.Decimal(18, 4)
+  unitCost              Decimal @db.Decimal(18, 4)
+  subtotal              Decimal @db.Decimal(18, 2)
+  reason                String?
+
+  purchaseReturn      PurchaseReturn      @relation(fields: [purchaseReturnId], references: [id], onDelete: Cascade)
+  purchaseInvoiceItem PurchaseInvoiceItem @relation(fields: [purchaseInvoiceItemId], references: [id], onDelete: Restrict)
+  product             Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockLot            StockLot            @relation(fields: [stockLotId], references: [id], onDelete: Restrict)
+  packagingUnit       PackagingUnit       @relation(fields: [packagingUnitId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseReturnId])
+  @@index([purchaseInvoiceItemId])
+}
+
+model SaleReturn {
+  id              String               @id @default(cuid())
+  apotekId        String
+  code            String
+  saleInvoiceId   String
+  warehouseId     String
+  customerId      String?
+  returnDate      DateTime             @db.Date
+  settlementType  ReturnSettlementType @default(CASH)
+  totalRefund     Decimal              @db.Decimal(18, 2)
+  totalCogs       Decimal              @db.Decimal(18, 4)
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime             @default(now())
+
+  apotek      Apotek           @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  saleInvoice SaleInvoice      @relation(fields: [saleInvoiceId], references: [id], onDelete: Restrict)
+  warehouse   Warehouse        @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  customer    Contact?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items       SaleReturnItem[]
+  mutations   StockMutation[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, returnDate])
+}
+
+model SaleReturnItem {
+  id              String  @id @default(cuid())
+  saleReturnId    String
+  saleItemId      String
+  productId       String
+  stockLotId      String
+  packagingUnitId String
+  qty             Decimal @db.Decimal(18, 4)
+  baseQty         Decimal @db.Decimal(18, 4)
+  unitSellPrice   Decimal @db.Decimal(18, 2)
+  subtotalRefund  Decimal @db.Decimal(18, 2)
+  cogsTotal       Decimal @db.Decimal(18, 4)
+  reason          String?
+
+  saleReturn    SaleReturn    @relation(fields: [saleReturnId], references: [id], onDelete: Cascade)
+  saleItem      SaleItem      @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockLot      StockLot      @relation(fields: [stockLotId], references: [id], onDelete: Restrict)
+  packagingUnit PackagingUnit @relation(fields: [packagingUnitId], references: [id], onDelete: Restrict)
+
+  @@index([saleReturnId])
+  @@index([saleItemId])
+}
+
+model HeldSaleCart {
+  id                String   @id @default(cuid())
+  apotekId          String
+  warehouseId       String
+  sessionId         String?
+  code              String
+  label             String
+  customerId        String?
+  physicianId       String?
+  payload           Json
+  grandTotalPreview Decimal  @default(0) @db.Decimal(18, 2)
+  itemCount         Int      @default(0)
+  createdByUserId   String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  apotek    Apotek    @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  customer  Contact?  @relation("HeldCartCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+  physician Contact?  @relation("HeldCartPhysician", fields: [physicianId], references: [id], onDelete: SetNull)
+
+  @@unique([apotekId, code])
+  @@index([apotekId, createdAt])
+}
+
+model LostSale {
+  id                      String         @id @default(cuid())
+  apotekId                String
+  code                    String
+  productId               String?
+  productName             String
+  packagingLabel          String?
+  requestedQty            Decimal        @db.Decimal(18, 4)
+  estimatedUnitPrice      Decimal        @default(0) @db.Decimal(18, 2)
+  estimatedPotentialValue Decimal        @default(0) @db.Decimal(18, 2)
+  reason                  LostSaleReason @default(OUT_OF_STOCK)
+  customerId              String?
+  notes                   String?
+  occurredAt              DateTime       @default(now())
+  createdByUserId         String
+  createdAt               DateTime       @default(now())
+
+  apotek   Apotek   @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  product  Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customer Contact? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@unique([apotekId, code])
+  @@index([apotekId, occurredAt])
 }

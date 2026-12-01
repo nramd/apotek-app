@@ -1,4 +1,12 @@
-import { DiscountType, PaymentMethod, TaxType } from "@prisma/client";
+import {
+  DiscountType,
+  PaymentMethod,
+  PurchaseInvoiceStatus,
+  PurchaseOrderStatus,
+  PurchaseOrderType,
+  ReturnSettlementType,
+  TaxType,
+} from "@prisma/client";
 import { z } from "zod";
 import { D } from "@/lib/decimal";
 import {
@@ -29,6 +37,12 @@ const purchaseInvoiceRaw = z.object({
   invoiceCode: z.string().trim().min(1, "Nomor faktur wajib diisi").max(60),
   extInvoiceCode: zOptionalText(60),
   poCode: zOptionalText(60),
+  purchaseOrderId: z.string().cuid().nullable().optional(),
+  status: z.enum(PurchaseInvoiceStatus).default(PurchaseInvoiceStatus.POSTED),
+  invoiceImagesSrc: z
+    .array(z.string().trim().min(1).max(300))
+    .max(5)
+    .default([]),
   invoiceDate: zDateOnly,
   suppliedAt: zDateOnly,
   paymentMethod: z.enum(PaymentMethod),
@@ -79,10 +93,57 @@ export const voidPurchaseInput = z.object({
 export const purchaseListQuery = zPagination.extend({
   q: z.string().trim().max(100).optional(),
   paymentMethod: z.enum(PaymentMethod).optional(),
+  status: z.enum(PurchaseInvoiceStatus).optional(),
   includeVoided: z.coerce.boolean().default(true),
+});
+
+export const purchaseOrderItemInput = z.object({
+  productId: z.string().cuid("Produk wajib dipilih"),
+  packagingUnitId: z.string().cuid("Satuan wajib dipilih"),
+  qtyOrdered: zQty.refine((v) => D(v).gt(0), "Qty pesanan harus lebih dari 0"),
+  estimatedUnitPrice: zMoney.default("0"),
+  notes: zOptionalText(200),
+});
+
+export const purchaseOrderInput = z.object({
+  poType: z.enum(PurchaseOrderType).default(PurchaseOrderType.REGULER),
+  supplierId: z.string().cuid("Supplier wajib dipilih"),
+  warehouseId: z.string().cuid("Gudang wajib dipilih"),
+  orderDate: zDateOnly,
+  expectedDate: zDateOnly.nullable().optional(),
+  status: z.enum([PurchaseOrderStatus.DRAFT, PurchaseOrderStatus.SENT]).default(PurchaseOrderStatus.SENT),
+  notes: zOptionalText(500),
+  items: z
+    .array(purchaseOrderItemInput)
+    .min(1, "Surat Pesanan wajib memiliki minimal 1 item")
+    .max(100),
+});
+
+export const purchaseOrderStatusInput = z.object({
+  status: z.enum([PurchaseOrderStatus.SENT, PurchaseOrderStatus.CANCELLED]),
+});
+
+export const purchaseReturnItemInput = z.object({
+  purchaseInvoiceItemId: z.string().cuid("Item faktur pembelian wajib dipilih"),
+  qty: zQty.refine((v) => D(v).gt(0), "Qty retur harus lebih dari 0"),
+  reason: zOptionalText(200),
+});
+
+export const purchaseReturnInput = z.object({
+  purchaseInvoiceId: z.string().cuid("Faktur pembelian wajib dipilih"),
+  returnDate: zDateOnly,
+  settlementType: z.enum(ReturnSettlementType).default(ReturnSettlementType.CREDIT_NOTE),
+  notes: zOptionalText(500),
+  items: z
+    .array(purchaseReturnItemInput)
+    .min(1, "Retur pembelian wajib memiliki minimal 1 item")
+    .max(100),
 });
 
 export type PurchaseInvoiceFormValues = z.input<typeof purchaseInvoiceRaw>;
 export type PurchaseInvoiceInput = z.output<typeof purchaseInvoiceInput>;
 export type PurchaseListQuery = z.output<typeof purchaseListQuery>;
 export type VoidPurchaseInput = z.output<typeof voidPurchaseInput>;
+export type PurchaseOrderInput = z.output<typeof purchaseOrderInput>;
+export type PurchaseOrderStatusInput = z.output<typeof purchaseOrderStatusInput>;
+export type PurchaseReturnInput = z.output<typeof purchaseReturnInput>;

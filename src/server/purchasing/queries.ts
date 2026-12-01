@@ -19,6 +19,7 @@ export async function listPurchaseInvoices(
     apotekId: ctx.apotek.id,
     ...(!query.includeVoided ? { isVoided: false } : {}),
     ...(query.paymentMethod ? { paymentMethod: query.paymentMethod } : {}),
+    ...(query.status ? { status: query.status } : {}),
     ...(query.q
       ? {
           OR: [
@@ -55,6 +56,8 @@ export async function listPurchaseInvoices(
       id: inv.id,
       invoiceCode: inv.invoiceCode,
       poCode: inv.poCode,
+      purchaseOrderId: inv.purchaseOrderId,
+      status: inv.status,
       supplierId: inv.supplierId,
       supplierName: inv.supplier.name,
       warehouseName: inv.warehouse.name,
@@ -119,6 +122,9 @@ export async function getPurchaseInvoiceDetail(
     invoiceCode: invoice.invoiceCode,
     extInvoiceCode: invoice.extInvoiceCode,
     poCode: invoice.poCode,
+    purchaseOrderId: invoice.purchaseOrderId,
+    status: invoice.status,
+    invoiceImagesSrc: invoice.invoiceImagesSrc,
     supplierId: invoice.supplierId,
     supplierName: invoice.supplier.name,
     warehouseId: invoice.warehouseId,

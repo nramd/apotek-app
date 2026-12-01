@@ -95,4 +95,5 @@ export type ProductFormLookups = {
   racks: { id: string; name: string; warehouseName: string }[];
   taxes: { id: string; code: string; label: string; percentage: string }[];
   categories: { id: string; name: string }[];
+  unitCatalogs: { id: string; code: string; label: string }[];
 };

@@ -1,11 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import type { ContactTabKey } from "@/components/contacts/contact-filters";
 import { CustomerForm } from "@/components/contacts/customer-form";
 import { PhysicianForm } from "@/components/contacts/physician-form";
 import { SupplierForm } from "@/components/contacts/supplier-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { listCustomerCategories } from "@/server/master/queries";
 
 function parseTab(raw: string | string[] | undefined): ContactTabKey {
   if (raw === "pasien" || raw === "dokter") return raw;
@@ -23,8 +26,15 @@ async function NewContactFormLoader({
 }: {
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await connection();
   const sp = await searchParamsPromise;
   const tab = parseTab(sp.tab);
+  const customerCategories =
+    tab === "pasien"
+      ? (await listCustomerCategories(await getApotekContext())).filter(
+          (c) => c.isActive,
+        )
+      : [];
 
   return (
     <div className="space-y-4">
@@ -43,7 +53,9 @@ async function NewContactFormLoader({
       </div>
 
       {tab === "supplier" && <SupplierForm mode="create" />}
-      {tab === "pasien" && <CustomerForm mode="create" />}
+      {tab === "pasien" && (
+        <CustomerForm mode="create" customerCategories={customerCategories} />
+      )}
       {tab === "dokter" && <PhysicianForm mode="create" />}
     </div>
   );

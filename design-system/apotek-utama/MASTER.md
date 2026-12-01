@@ -15,20 +15,22 @@
 
 | Role | Hex | CSS Variable | Usage |
 |------|-----|--------------|-------|
-| **Chrome Primary (Cobalt)** | `#1E50B5` | `--color-chrome` | Sidebar rail, top header bar, POS bottom bar |
-| **Chrome Deep** | `#163E91` | `--color-chrome-deep` | Sidebar active hover/footer, subtle chrome borders |
-| **Chrome Soft** | `#2C62CE` | `--color-chrome-soft` | Subtle search field on blue top/sidebar |
-| **Action Primary (Teal)** | `#248A7C` | `--color-primary` | Primary CTA (`Bayar`, `Produk Baru`, `+ Tambah`), active teal accent |
-| **Action Primary Hover** | `#1C7064` | `--color-primary-hover` | Hover state primary CTA |
-| **Canvas Background** | `#F3F6FB` | `--color-background` | Main operational workspace background |
+| **Chrome Primary (Light Mint)** | `#E3F5EC` | `--color-chrome` | Sidebar rail, top header bar, POS bottom bar |
+| **Chrome Deep** | `#C7EAD9` | `--color-chrome-deep` | Hover / secondary surface on chrome |
+| **Chrome Border** | `#ADDCC4` | `--color-chrome-border` | Chrome hairline border |
+| **Chrome Ink** | `#104930` | `--color-chrome-ink` | Primary text on light mint chrome |
+| **Chrome Muted** | `#2E6D51` | `--color-chrome-muted` | Secondary text on light mint chrome |
+| **Action Primary (Pharmacy Green)** | `#177A52` | `--color-primary` | Primary CTA (`Bayar`, `Produk Baru`, `+ Tambah`) |
+| **Action Primary Hover** | `#126140` | `--color-primary-hover` | Hover state primary CTA |
+| **Canvas Background** | `#F5FBF8` | `--color-background` | Main operational workspace background |
 | **Surface / Card** | `#FFFFFF` | `--color-surface` | Cards, tables, modals, floating active sidebar group |
-| **Surface Subtle** | `#F8FAFC` | `--color-surface-subtle` | Table headers, zebra/hover rows, inset panels |
-| **Foreground Ink** | `#0F172A` | `--color-foreground` | Primary body & numerical values |
-| **Heading Cobalt** | `#18459E` | `--color-heading` | Page titles (`<h1>`) and dashboard section headings |
-| **Muted Text** | `#64748B` | `--color-muted-foreground` | Captions, table metadata, helper hints |
-| **Border Hairline** | `#E2E8F0` | `--color-border` | Card hairlines, table dividers, form inputs |
+| **Surface Subtle** | `#F1F9F5` | `--color-surface-subtle` | Table headers, hover rows, inset panels |
+| **Foreground Ink** | `#0F291E` | `--color-foreground` | Primary body & numerical values |
+| **Heading Forest Green** | `#125236` | `--color-heading` | Page titles (`<h1>`) and dashboard section headings |
+| **Muted Text** | `#4C6B5C` | `--color-muted-foreground` | Captions, table metadata, helper hints |
+| **Border Hairline** | `#DBECE3` | `--color-border` | Card hairlines, table dividers, form inputs |
 | **Destructive** | `#DC2626` | `--color-destructive` | Void badges, errors, expired warnings |
-| **Focus Ring** | `#248A7C` | `--color-ring` | `focus-visible:ring-2` for keyboard accessibility |
+| **Focus Ring** | `#177A52` | `--color-ring` | `focus-visible:ring-2` for keyboard accessibility |
 
 ### KPI Icon Pastel Tones
 - **Teal / Emerald:** `bg-emerald-50 text-emerald-700 border-emerald-100`

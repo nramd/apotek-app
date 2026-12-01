@@ -314,7 +314,7 @@ export async function getProductDetail(
 export async function getProductFormLookups(
   ctx: ApotekContext,
 ): Promise<ProductFormLookups> {
-  const [racks, taxes, categories] = await Promise.all([
+  const [racks, taxes, categories, unitCatalogs] = await Promise.all([
     prisma.rackLocation.findMany({
       where: {
         warehouse: {
@@ -348,6 +348,11 @@ export async function getProductFormLookups(
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    prisma.unitCatalog.findMany({
+      where: { apotekId: ctx.apotek.id, isActive: true },
+      orderBy: { label: "asc" },
+      select: { id: true, code: true, label: true },
+    }),
   ]);
 
   return {
@@ -363,6 +368,7 @@ export async function getProductFormLookups(
       percentage: t.percentage.toFixed(2),
     })),
     categories,
+    unitCatalogs,
   };
 }
 

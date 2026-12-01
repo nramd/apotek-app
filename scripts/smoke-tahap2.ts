@@ -3,6 +3,7 @@
  * Jalankan: BASE_URL=http://localhost:3000 npx tsx scripts/smoke-tahap2.ts
  */
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
+export {};
 
 async function api<T>(path: string, init?: RequestInit): Promise<{ status: number; body: T }> {
   const res = await fetch(`${BASE_URL}${path}`, {

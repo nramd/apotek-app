@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
     const query = purchaseListQuery.parse({
       q: sp.get("q") ?? undefined,
       paymentMethod: sp.get("paymentMethod") || undefined,
+      status: sp.get("status") || undefined,
       includeVoided: sp.get("includeVoided") ?? undefined,
       page: sp.get("page") ?? undefined,
       pageSize: sp.get("pageSize") ?? undefined,

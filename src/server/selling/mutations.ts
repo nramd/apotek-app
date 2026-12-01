@@ -2,6 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import {
   ContactType,
+  DiscountType,
   DrugClassification,
   LedgerReferenceType,
   PaymentChannelId,
@@ -366,7 +367,18 @@ export async function createSaleInvoice(
     }
 
     // 5. Hitung Grand Total & Validasi Split Payment (abaikan slot amount <= 0)
-    const priceDiscount = roundMoney(D(input.priceDiscount));
+    const rxTotalSum = loadedPrescriptions.reduce(
+      (acc, rx) => roundMoney(acc.add(D(rx.grandTotal))),
+      D(0),
+    );
+    const grossOrderSubtotal = roundMoney(itemsSubtotalSum.add(rxTotalSum));
+    const priceDiscount =
+      input.discountType === DiscountType.PERCENT
+        ? Prisma.Decimal.min(
+            grossOrderSubtotal,
+            roundMoney(grossOrderSubtotal.mul(D(input.discountPercentage)).div(100)),
+          )
+        : roundMoney(D(input.priceDiscount));
     const priceDiscountPoint = roundMoney(D(input.priceDiscountPoint));
     const additionalCost = roundMoney(D(input.additionalCost));
     const roundingCost = roundMoney(D(input.roundingCost));
@@ -374,14 +386,8 @@ export async function createSaleInvoice(
     const priceEmbalase = roundMoney(D(input.priceEmbalase));
     const priceService = roundMoney(D(input.priceService));
 
-    const rxTotalSum = loadedPrescriptions.reduce(
-      (acc, rx) => roundMoney(acc.add(D(rx.grandTotal))),
-      D(0),
-    );
-
     const grandTotal = roundMoney(
-      itemsSubtotalSum
-        .add(rxTotalSum)
+      grossOrderSubtotal
         .sub(priceDiscount)
         .sub(priceDiscountPoint)
         .add(additionalCost)

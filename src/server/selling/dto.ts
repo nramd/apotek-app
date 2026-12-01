@@ -1,8 +1,10 @@
 import type {
   DrugClassification,
+  LostSaleReason,
   PaymentChannelId,
   PriceChannel,
   PriceSellType,
+  ReturnSettlementType,
 } from "@prisma/client";
 
 export type SaleInvoiceListItem = {
@@ -41,6 +43,7 @@ export type SaleInvoiceItemDto = {
 
 export type SaleMutationDto = {
   id: string;
+  productId: string;
   productName: string;
   batchCode: string;
   expireDate: string;
@@ -156,4 +159,69 @@ export type KasirPosLookups = {
     grandTotal: string;
     summaryText: string;
   }[];
+  heldCarts: HeldSaleCartDto[];
+};
+
+export type SaleReturnListItem = {
+  id: string;
+  code: string;
+  saleInvoiceId: string;
+  sysInvoiceCode: string;
+  customerName: string | null;
+  warehouseName: string;
+  returnDate: string;
+  settlementType: ReturnSettlementType;
+  totalRefund: string;
+  totalCogs: string;
+  itemCount: number;
+  notes: string | null;
+};
+
+export type ReturnableSaleInvoiceDto = {
+  id: string;
+  sysInvoiceCode: string;
+  customerName: string | null;
+  warehouseName: string;
+  userCreatedAt: string;
+  items: {
+    saleItemId: string;
+    productId: string;
+    productName: string;
+    packagingUnitId: string;
+    packagingUnitLabel: string;
+    qtySold: string;
+    qtyReturned: string;
+    qtyReturnable: string;
+    netUnitPrice: string;
+  }[];
+};
+
+export type HeldSaleCartDto = {
+  id: string;
+  code: string;
+  label: string;
+  warehouseId: string;
+  customerId: string | null;
+  customerName: string | null;
+  physicianId: string | null;
+  payload: Record<string, unknown>;
+  grandTotalPreview: string;
+  itemCount: number;
+  createdAt: string;
+};
+
+export type LostSaleDto = {
+  id: string;
+  code: string;
+  productId: string | null;
+  productName: string;
+  packagingLabel: string | null;
+  requestedQty: string;
+  estimatedUnitPrice: string;
+  estimatedPotentialValue: string;
+  reason: LostSaleReason;
+  customerId: string | null;
+  customerName: string | null;
+  notes: string | null;
+  occurredAt: string;
 };

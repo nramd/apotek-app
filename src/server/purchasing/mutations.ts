@@ -4,6 +4,8 @@ import {
   LedgerReferenceType,
   PaymentMethod,
   Prisma,
+  PurchaseInvoiceStatus,
+  PurchaseOrderStatus,
   StockMutationType,
   TaxType,
 } from "@prisma/client";
@@ -33,6 +35,214 @@ function addDays(date: Date, days: number): Date {
   const copy = new Date(date.getTime());
   copy.setUTCDate(copy.getUTCDate() + days);
   return copy;
+}
+
+async function applyPurchaseOrderReceipt(
+  tx: Prisma.TransactionClient,
+  apotekId: string,
+  purchaseOrderId: string,
+  items: { productId: string; packagingUnitId: string; qty: Prisma.Decimal }[],
+) {
+  const lockedPos = await tx.$queryRaw<{ id: string; status: PurchaseOrderStatus }[]>`
+    SELECT "id", "status"
+    FROM "PurchaseOrder"
+    WHERE "id" = ${purchaseOrderId} AND "apotekId" = ${apotekId}
+    FOR UPDATE
+  `;
+  const po = lockedPos[0];
+  if (!po) {
+    throw new AppError(404, "PO_NOT_FOUND", "Surat Pesanan (PO) tidak ditemukan.");
+  }
+  if (po.status === PurchaseOrderStatus.CANCELLED) {
+    throw new AppError(409, "PO_CANCELLED", "Surat Pesanan ini sudah dibatalkan.");
+  }
+
+  const poItems = await tx.purchaseOrderItem.findMany({
+    where: { purchaseOrderId: po.id },
+    orderBy: { id: "asc" },
+  });
+
+  for (const invItem of items) {
+    const matched =
+      poItems.find(
+        (p) =>
+          p.productId === invItem.productId &&
+          p.packagingUnitId === invItem.packagingUnitId,
+      ) ?? poItems.find((p) => p.productId === invItem.productId);
+    if (matched) {
+      const nextReceived = roundQty(D(matched.qtyReceived).add(invItem.qty));
+      matched.qtyReceived = nextReceived;
+      await tx.purchaseOrderItem.update({
+        where: { id: matched.id },
+        data: { qtyReceived: nextReceived },
+      });
+    }
+  }
+
+  const allReceived =
+    poItems.length > 0 &&
+    poItems.every((p) => D(p.qtyReceived).gte(D(p.qtyOrdered)));
+  const anyReceived = poItems.some((p) => D(p.qtyReceived).gt(0));
+
+  const nextStatus = allReceived
+    ? PurchaseOrderStatus.RECEIVED
+    : anyReceived
+      ? PurchaseOrderStatus.PARTIAL_RECEIVED
+      : po.status;
+
+  if (nextStatus !== po.status) {
+    await tx.purchaseOrder.update({
+      where: { id: po.id },
+      data: { status: nextStatus },
+    });
+  }
+}
+
+async function postPurchaseInvoiceEffects(
+  tx: Prisma.TransactionClient,
+  ctx: ApotekContext,
+  params: {
+    invoiceId: string;
+    invoiceCode: string;
+    purchaseOrderId: string | null;
+    supplierId: string;
+    supplierName: string;
+    warehouseId: string;
+    suppliedAt: Date;
+    paymentMethod: PaymentMethod;
+    enablePkpCalculation: boolean;
+    grandTotal: Prisma.Decimal;
+    items: {
+      id: string;
+      productId: string;
+      packagingUnitId: string;
+      qty: Prisma.Decimal;
+      baseQty: Prisma.Decimal;
+      cogsValue: Prisma.Decimal;
+      batchCode: string;
+      expireDate: Date;
+    }[];
+    taxes: { taxValue: Prisma.Decimal }[];
+  },
+) {
+  for (const item of params.items) {
+    const createdLot = await tx.stockLot.create({
+      data: {
+        apotekId: ctx.apotek.id,
+        productId: item.productId,
+        warehouseId: params.warehouseId,
+        supplierId: params.supplierId,
+        ownerId: "-",
+        purchaseInvoiceItemId: item.id,
+        batchCode: item.batchCode,
+        expireDate: item.expireDate,
+        unitCost: item.cogsValue,
+        qtyInitial: item.baseQty,
+        qtyRemaining: item.baseQty,
+        suppliedAt: params.suppliedAt,
+      },
+      select: { id: true },
+    });
+
+    await tx.stockMutation.create({
+      data: {
+        apotekId: ctx.apotek.id,
+        productId: item.productId,
+        warehouseId: params.warehouseId,
+        stockLotId: createdLot.id,
+        mutationType: StockMutationType.PURCHASE_IN,
+        qtyDelta: item.baseQty,
+        unitCost: item.cogsValue,
+        purchaseInvoiceId: params.invoiceId,
+        notes: `Penerimaan Faktur ${params.invoiceCode} (${params.supplierName})`,
+      },
+    });
+
+    const unitBuyRounded = roundMoney(item.cogsValue);
+    await tx.priceBuyHistory.create({
+      data: {
+        productId: item.productId,
+        supplierId: params.supplierId,
+        value: unitBuyRounded,
+        suppliedAt: params.suppliedAt,
+      },
+    });
+
+    await tx.product.update({
+      where: { id: item.productId },
+      data: { priceBuyRef: unitBuyRounded },
+    });
+  }
+
+  const totalTaxCredit = params.enablePkpCalculation
+    ? Prisma.Decimal.min(
+        params.grandTotal,
+        roundMoney(params.taxes.reduce((acc, t) => acc.add(t.taxValue), D(0))),
+      )
+    : D(0);
+
+  const inventoryDebit = roundMoney(params.grandTotal.sub(totalTaxCredit));
+  const creditAccountPath =
+    params.paymentMethod === PaymentMethod.KREDIT
+      ? `liability/payableAccount/suppliers/${params.supplierId}`
+      : params.paymentMethod === PaymentMethod.TUNAI
+        ? "asset/cash/pettycash"
+        : `asset/bank/${params.paymentMethod.toLowerCase()}`;
+
+  const ledgerRows: Prisma.LedgerEntryCreateManyInput[] = [];
+  if (inventoryDebit.gt(0)) {
+    ledgerRows.push({
+      apotekId: ctx.apotek.id,
+      referenceType: LedgerReferenceType.PURCHASE_INVOICE,
+      purchaseInvoiceId: params.invoiceId,
+      accountPath: `asset/inventory/warehouse/${params.warehouseId}`,
+      debit: inventoryDebit,
+      credit: D(0),
+      notes: `Persediaan masuk Faktur ${params.invoiceCode}`,
+      userCreatedAt: params.suppliedAt,
+    });
+  }
+  if (totalTaxCredit.gt(0)) {
+    ledgerRows.push({
+      apotekId: ctx.apotek.id,
+      referenceType: LedgerReferenceType.PURCHASE_INVOICE,
+      purchaseInvoiceId: params.invoiceId,
+      accountPath: "asset/tax-receivable/ppn-masukan",
+      debit: totalTaxCredit,
+      credit: D(0),
+      notes: `PPN Masukan Faktur ${params.invoiceCode}`,
+      userCreatedAt: params.suppliedAt,
+    });
+  }
+  if (params.grandTotal.gt(0)) {
+    ledgerRows.push({
+      apotekId: ctx.apotek.id,
+      referenceType: LedgerReferenceType.PURCHASE_INVOICE,
+      purchaseInvoiceId: params.invoiceId,
+      accountPath: creditAccountPath,
+      debit: D(0),
+      credit: params.grandTotal,
+      notes: `Pembelian ${params.paymentMethod} - ${params.supplierName}`,
+      userCreatedAt: params.suppliedAt,
+    });
+  }
+
+  if (ledgerRows.length > 0) {
+    await tx.ledgerEntry.createMany({ data: ledgerRows });
+  }
+
+  if (params.purchaseOrderId) {
+    await applyPurchaseOrderReceipt(
+      tx,
+      ctx.apotek.id,
+      params.purchaseOrderId,
+      params.items.map((it) => ({
+        productId: it.productId,
+        packagingUnitId: it.packagingUnitId,
+        qty: it.qty,
+      })),
+    );
+  }
 }
 
 export async function createPurchaseInvoice(
@@ -329,7 +539,22 @@ export async function createPurchaseInvoice(
       taxValue: roundQty(b.taxFromProduct.mul(headerRatio)),
     }));
 
-    // 4. Simpan faktur, item, lot stok, mutasi, riwayat harga beli, & jurnal double-entry
+    let resolvedPoCode = input.poCode ?? null;
+    if (input.purchaseOrderId) {
+      const po = await tx.purchaseOrder.findFirst({
+        where: { id: input.purchaseOrderId, apotekId: ctx.apotek.id },
+        select: { id: true, poCode: true, status: true },
+      });
+      if (!po) {
+        throw new AppError(404, "PO_NOT_FOUND", "Surat Pesanan (PO) tidak ditemukan.");
+      }
+      if (po.status === PurchaseOrderStatus.CANCELLED) {
+        throw new AppError(409, "PO_CANCELLED", "Surat Pesanan sudah dibatalkan.");
+      }
+      if (!resolvedPoCode) resolvedPoCode = po.poCode;
+    }
+
+    // 4. Simpan faktur & item; efek stok/jurnal hanya bila status POSTED
     const invoice = await tx.purchaseInvoice.create({
       data: {
         apotekId: ctx.apotek.id,
@@ -338,7 +563,9 @@ export async function createPurchaseInvoice(
         sessionId: ctx.cashierSession?.id ?? null,
         invoiceCode: input.invoiceCode,
         extInvoiceCode: input.extInvoiceCode ?? null,
-        poCode: input.poCode ?? null,
+        poCode: resolvedPoCode,
+        purchaseOrderId: input.purchaseOrderId ?? null,
+        status: input.status,
         invoiceDate,
         suppliedAt,
         paymentMethod: input.paymentMethod,
@@ -357,7 +584,7 @@ export async function createPurchaseInvoice(
         productTotalValue,
         grandTotal,
         notes: input.notes ?? null,
-        invoiceImagesSrc: [],
+        invoiceImagesSrc: input.invoiceImagesSrc ?? [],
         createdByUserId: ctx.userId,
         taxes: {
           create: preparedTaxes,
@@ -365,6 +592,17 @@ export async function createPurchaseInvoice(
       },
       select: { id: true },
     });
+
+    const createdItems: {
+      id: string;
+      productId: string;
+      packagingUnitId: string;
+      qty: Prisma.Decimal;
+      baseQty: Prisma.Decimal;
+      cogsValue: Prisma.Decimal;
+      batchCode: string;
+      expireDate: Date;
+    }[] = [];
 
     for (const item of preparedItems) {
       const createdItem = await tx.purchaseInvoiceItem.create({
@@ -393,118 +631,105 @@ export async function createPurchaseInvoice(
         select: { id: true },
       });
 
-      const createdLot = await tx.stockLot.create({
-        data: {
-          apotekId: ctx.apotek.id,
-          productId: item.productId,
-          warehouseId: warehouse.id,
-          supplierId: supplier.id,
-          ownerId: "-",
-          purchaseInvoiceItemId: createdItem.id,
-          batchCode: item.batchCode,
-          expireDate: item.expireDate,
-          unitCost: item.cogsValue,
-          qtyInitial: item.baseQty,
-          qtyRemaining: item.baseQty,
-          suppliedAt,
-        },
-        select: { id: true },
-      });
-
-      await tx.stockMutation.create({
-        data: {
-          apotekId: ctx.apotek.id,
-          productId: item.productId,
-          warehouseId: warehouse.id,
-          stockLotId: createdLot.id,
-          mutationType: StockMutationType.PURCHASE_IN,
-          qtyDelta: item.baseQty,
-          unitCost: item.cogsValue,
-          purchaseInvoiceId: invoice.id,
-          notes: `Penerimaan Faktur ${input.invoiceCode} (${supplier.name})`,
-        },
-      });
-
-      const unitBuyRounded = roundMoney(item.cogsValue);
-      await tx.priceBuyHistory.create({
-        data: {
-          productId: item.productId,
-          supplierId: supplier.id,
-          value: unitBuyRounded,
-          suppliedAt,
-        },
-      });
-
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { priceBuyRef: unitBuyRounded },
+      createdItems.push({
+        id: createdItem.id,
+        productId: item.productId,
+        packagingUnitId: item.packagingUnitId,
+        qty: item.qty,
+        baseQty: item.baseQty,
+        cogsValue: item.cogsValue,
+        batchCode: item.batchCode,
+        expireDate: item.expireDate,
       });
     }
 
-    // 5. Posting jurnal double-entry seimbang
-    const totalTaxCredit = input.enablePkpCalculation
-      ? Prisma.Decimal.min(
-          grandTotal,
-          roundMoney(
-            preparedTaxes.reduce((acc, t) => acc.add(t.taxValue), D(0)),
-          ),
-        )
-      : D(0);
-
-    const inventoryDebit = roundMoney(grandTotal.sub(totalTaxCredit));
-    const creditAccountPath =
-      input.paymentMethod === PaymentMethod.KREDIT
-        ? `liability/payableAccount/suppliers/${supplier.id}`
-        : input.paymentMethod === PaymentMethod.TUNAI
-          ? "asset/cash/pettycash"
-          : `asset/bank/${input.paymentMethod.toLowerCase()}`;
-
-    const ledgerRows: Prisma.LedgerEntryCreateManyInput[] = [];
-    if (inventoryDebit.gt(0)) {
-      ledgerRows.push({
-        apotekId: ctx.apotek.id,
-        referenceType: LedgerReferenceType.PURCHASE_INVOICE,
-        purchaseInvoiceId: invoice.id,
-        accountPath: `asset/inventory/warehouse/${warehouse.id}`,
-        debit: inventoryDebit,
-        credit: D(0),
-        notes: `Persediaan masuk Faktur ${input.invoiceCode}`,
-        userCreatedAt: suppliedAt,
+    if (input.status === PurchaseInvoiceStatus.POSTED) {
+      await postPurchaseInvoiceEffects(tx, ctx, {
+        invoiceId: invoice.id,
+        invoiceCode: input.invoiceCode,
+        purchaseOrderId: input.purchaseOrderId ?? null,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        warehouseId: warehouse.id,
+        suppliedAt,
+        paymentMethod: input.paymentMethod,
+        enablePkpCalculation: input.enablePkpCalculation,
+        grandTotal,
+        items: createdItems,
+        taxes: preparedTaxes,
       });
-    }
-    if (totalTaxCredit.gt(0)) {
-      ledgerRows.push({
-        apotekId: ctx.apotek.id,
-        referenceType: LedgerReferenceType.PURCHASE_INVOICE,
-        purchaseInvoiceId: invoice.id,
-        accountPath: "asset/tax-receivable/ppn-masukan",
-        debit: totalTaxCredit,
-        credit: D(0),
-        notes: `PPN Masukan Faktur ${input.invoiceCode}`,
-        userCreatedAt: suppliedAt,
-      });
-    }
-    if (grandTotal.gt(0)) {
-      ledgerRows.push({
-        apotekId: ctx.apotek.id,
-        referenceType: LedgerReferenceType.PURCHASE_INVOICE,
-        purchaseInvoiceId: invoice.id,
-        accountPath: creditAccountPath,
-        debit: D(0),
-        credit: grandTotal,
-        notes: `Pembelian ${input.paymentMethod} - ${supplier.name}`,
-        userCreatedAt: suppliedAt,
-      });
-    }
-
-    if (ledgerRows.length > 0) {
-      await tx.ledgerEntry.createMany({ data: ledgerRows });
     }
 
     return invoice.id;
   });
 
   return getPurchaseInvoiceDetail(ctx, invoiceId);
+}
+
+export async function postDraftPurchaseInvoice(
+  ctx: ApotekContext,
+  id: string,
+): Promise<PurchaseInvoiceDetail> {
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<
+      { id: string; status: PurchaseInvoiceStatus; isVoided: boolean }[]
+    >`
+      SELECT "id", "status", "isVoided"
+      FROM "PurchaseInvoice"
+      WHERE "id" = ${id} AND "apotekId" = ${ctx.apotek.id}
+      FOR UPDATE
+    `;
+    const row = locked[0];
+    if (!row) {
+      throw new AppError(404, "PURCHASE_NOT_FOUND", "Faktur pembelian tidak ditemukan.");
+    }
+    if (row.isVoided) {
+      throw new AppError(409, "ALREADY_VOIDED", "Faktur pembelian sudah dibatalkan.");
+    }
+    if (row.status !== PurchaseInvoiceStatus.DRAFT) {
+      throw new AppError(409, "ALREADY_POSTED", "Faktur pembelian ini sudah berstatus POSTED.");
+    }
+
+    const invoice = await tx.purchaseInvoice.findUniqueOrThrow({
+      where: { id },
+      include: {
+        supplier: { select: { name: true } },
+        items: true,
+        taxes: { select: { taxValue: true } },
+      },
+    });
+
+    await postPurchaseInvoiceEffects(tx, ctx, {
+      invoiceId: invoice.id,
+      invoiceCode: invoice.invoiceCode,
+      purchaseOrderId: invoice.purchaseOrderId,
+      supplierId: invoice.supplierId,
+      supplierName: invoice.supplier.name,
+      warehouseId: invoice.warehouseId,
+      suppliedAt: invoice.suppliedAt,
+      paymentMethod: invoice.paymentMethod,
+      enablePkpCalculation: invoice.enablePkpCalculation,
+      grandTotal: invoice.grandTotal,
+      items: invoice.items.map((it) => ({
+        id: it.id,
+        productId: it.productId,
+        packagingUnitId: it.packagingUnitId,
+        qty: it.qty,
+        baseQty: it.baseQty,
+        cogsValue: it.cogsValue,
+        batchCode: it.batchCode,
+        expireDate: it.expireDate,
+      })),
+      taxes: invoice.taxes.map((t) => ({ taxValue: t.taxValue })),
+    });
+
+    await tx.purchaseInvoice.update({
+      where: { id },
+      data: { status: PurchaseInvoiceStatus.POSTED },
+    });
+  });
+
+  return getPurchaseInvoiceDetail(ctx, id);
 }
 
 export async function voidPurchaseInvoice(
@@ -514,9 +739,14 @@ export async function voidPurchaseInvoice(
 ): Promise<PurchaseInvoiceDetail> {
   await prisma.$transaction(async (tx) => {
     const lockedInvoices = await tx.$queryRaw<
-      { id: string; isVoided: boolean; invoiceCode: string }[]
+      {
+        id: string;
+        isVoided: boolean;
+        invoiceCode: string;
+        status: PurchaseInvoiceStatus;
+      }[]
     >`
-      SELECT "id", "isVoided", "invoiceCode"
+      SELECT "id", "isVoided", "invoiceCode", "status"
       FROM "PurchaseInvoice"
       WHERE "id" = ${id} AND "apotekId" = ${ctx.apotek.id}
       FOR UPDATE
@@ -537,6 +767,19 @@ export async function voidPurchaseInvoice(
         "ALREADY_VOIDED",
         "Faktur pembelian ini sudah dibatalkan sebelumnya.",
       );
+    }
+
+    if (invoice.status === PurchaseInvoiceStatus.DRAFT) {
+      await tx.purchaseInvoice.update({
+        where: { id },
+        data: {
+          isVoided: true,
+          voidedByUserId: ctx.userId,
+          voidedAt: new Date(),
+          voidedNotes: input.voidedNotes,
+        },
+      });
+      return;
     }
 
     // Kunci seluruh StockLot milik item faktur ini

@@ -190,6 +190,7 @@ export async function getSaleInvoiceDetail(
     })),
     mutations: inv.mutations.map((m) => ({
       id: m.id,
+      productId: m.productId,
       productName: m.product.name,
       batchCode: m.stockLot.batchCode,
       expireDate: m.stockLot.expireDate.toISOString().slice(0, 10),
@@ -211,7 +212,7 @@ export async function getSaleInvoiceDetail(
 export async function getKasirPosLookups(
   ctx: ApotekContext,
 ): Promise<KasirPosLookups> {
-  const [products, stockAggs, customers, physicians, openPrescriptions] =
+  const [products, stockAggs, customers, physicians, openPrescriptions, heldCarts] =
     await Promise.all([
       prisma.product.findMany({
         where: {
@@ -269,6 +270,12 @@ export async function getKasirPosLookups(
           items: { include: { product: { select: { name: true } } } },
           concoctions: { select: { name: true, qty: true, packagingUnitLabel: true } },
         },
+      }),
+      prisma.heldSaleCart.findMany({
+        where: { apotekId: ctx.apotek.id },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+        include: { customer: { select: { name: true } } },
       }),
     ]);
 
@@ -352,5 +359,21 @@ export async function getKasirPosLookups(
         summaryText: parts.join(", ") || "-",
       };
     }),
+    heldCarts: heldCarts.map((h) => ({
+      id: h.id,
+      code: h.code,
+      label: h.label,
+      warehouseId: h.warehouseId,
+      customerId: h.customerId,
+      customerName: h.customer?.name ?? null,
+      physicianId: h.physicianId,
+      payload:
+        typeof h.payload === "object" && h.payload !== null
+          ? (h.payload as Record<string, unknown>)
+          : {},
+      grandTotalPreview: h.grandTotalPreview.toFixed(2),
+      itemCount: h.itemCount,
+      createdAt: h.createdAt.toISOString(),
+    })),
   };
 }

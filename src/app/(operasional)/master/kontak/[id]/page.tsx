@@ -12,6 +12,7 @@ import { TableSkeleton } from "@/components/ui/table-shell";
 import { getApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { getContactDetail } from "@/server/contacts/queries";
+import { listCustomerCategories } from "@/server/master/queries";
 
 const TYPE_TO_TAB: Record<ContactType, ContactTabKey> = {
   SUPPLIER: "supplier",
@@ -39,6 +40,10 @@ async function EditContactLoader({
   }
 
   const tab = TYPE_TO_TAB[contact.contactType];
+  const customerCategories =
+    contact.contactType === ContactType.CUSTOMER
+      ? (await listCustomerCategories(ctx)).filter((c) => c.isActive)
+      : [];
 
   return (
     <div className="space-y-4">
@@ -63,7 +68,11 @@ async function EditContactLoader({
         <SupplierForm mode="edit" contact={contact} />
       )}
       {contact.contactType === ContactType.CUSTOMER && (
-        <CustomerForm mode="edit" contact={contact} />
+        <CustomerForm
+          mode="edit"
+          contact={contact}
+          customerCategories={customerCategories}
+        />
       )}
       {contact.contactType === ContactType.PHYSICIAN && (
         <PhysicianForm mode="edit" contact={contact} />

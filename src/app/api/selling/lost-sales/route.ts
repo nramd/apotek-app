@@ -1,0 +1,27 @@
+import type { NextRequest } from "next/server";
+import { getApotekContext } from "@/lib/apotek-context";
+import { handleRouteError, ok } from "@/lib/api/response";
+import { lostSaleInput } from "@/lib/validation/selling";
+import { createLostSale, listLostSales } from "@/server/selling/lost-sales";
+
+export async function GET() {
+  try {
+    const ctx = await getApotekContext();
+    const data = await listLostSales(ctx);
+    return ok(data);
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const ctx = await getApotekContext();
+    const body = await req.json();
+    const input = lostSaleInput.parse(body);
+    const created = await createLostSale(ctx, input);
+    return ok(created, { status: 201 });
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}

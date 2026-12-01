@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Boxes,
   ChevronDown,
   ChevronRight,
   Database,
@@ -10,6 +11,7 @@ import {
   Menu,
   Pill,
   Search,
+  Settings,
   ShoppingCart,
   Store,
   X,
@@ -48,7 +50,11 @@ const NAV_GROUPS: NavGroup[] = [
     matchPrefixes: ["/kasir", "/penjualan"],
     items: [
       { label: "Kasir POS FEFO", href: "/kasir", badge: "F2" },
+      { label: "Sesi / Shift Kasir", href: "/kasir/sesi" },
       { label: "Riwayat Penjualan", href: "/penjualan" },
+      { label: "Faktur Penjualan B2B", href: "/penjualan/faktur/baru" },
+      { label: "Retur Penjualan", href: "/penjualan/retur" },
+      { label: "Penjualan Tertolak", href: "/penjualan/tertolak" },
     ],
   },
   {
@@ -58,8 +64,22 @@ const NAV_GROUPS: NavGroup[] = [
     matchPrefixes: ["/resep"],
     items: [
       { label: "Antrean Resep", href: "/resep" },
+      { label: "Penerimaan & Iter Resep", href: "/resep/penerimaan" },
       { label: "Buat Resep Baru", href: "/resep/baru" },
       { label: "Template Racikan", href: "/resep/racikan" },
+    ],
+  },
+  {
+    id: "persediaan",
+    title: "Persediaan",
+    icon: Boxes,
+    matchPrefixes: ["/persediaan", "/master/produk/barcode"],
+    items: [
+      { label: "Stok Kadaluarsa", href: "/persediaan/kadaluarsa" },
+      { label: "Stok Opname", href: "/persediaan/opname" },
+      { label: "Penyesuaian Stok", href: "/persediaan/penyesuaian" },
+      { label: "Perpindahan Stok", href: "/persediaan/mutasi" },
+      { label: "Cetak Barcode", href: "/master/produk/barcode" },
     ],
   },
   {
@@ -69,7 +89,9 @@ const NAV_GROUPS: NavGroup[] = [
     matchPrefixes: ["/pembelian"],
     items: [
       { label: "Daftar Faktur Beli", href: "/pembelian" },
+      { label: "Pesanan Pembelian (PO/SP)", href: "/pembelian/pesanan" },
       { label: "Terima Faktur Baru", href: "/pembelian/baru" },
+      { label: "Retur Pembelian", href: "/pembelian/retur" },
     ],
   },
   {
@@ -80,9 +102,13 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Master Produk", href: "/master/produk" },
       { label: "Tambah Produk", href: "/master/produk/baru" },
-      { label: "Supplier / PBF", href: "/master/kontak?tab=supplier" },
-      { label: "Pasien (EMR)", href: "/master/kontak?tab=pasien" },
-      { label: "Dokter (SIP)", href: "/master/kontak?tab=dokter" },
+      { label: "Master Kontak", href: "/master/kontak" },
+      { label: "Master Kategori", href: "/master/kategori" },
+      { label: "Master Satuan", href: "/master/satuan" },
+      { label: "Master Rak", href: "/master/rak" },
+      { label: "Master Gudang", href: "/master/gudang" },
+      { label: "Kategori Pelanggan", href: "/master/kategori-pelanggan" },
+      { label: "Master Pajak", href: "/master/pajak" },
     ],
   },
   {
@@ -94,6 +120,16 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Omzet & Laba Kotor", href: "/laporan?tab=laba-rugi" },
       { label: "Stok Minimum & ED", href: "/laporan?tab=stok-ed" },
       { label: "Pelaporan SIPNAP", href: "/laporan?tab=sipnap" },
+    ],
+  },
+  {
+    id: "pengaturan",
+    title: "Pengaturan",
+    icon: Settings,
+    matchPrefixes: ["/pengaturan"],
+    items: [
+      { label: "Profil & Legalitas", href: "/pengaturan/profil" },
+      { label: "Konfigurasi Sistem", href: "/pengaturan/konfigurasi" },
     ],
   },
 ];
@@ -122,11 +158,13 @@ function isSubItemActive(
   }
 
   if (hrefPath === "/") return pathname === "/";
+  if (hrefPath === "/kasir") return pathname === "/kasir";
   if (hrefPath === "/master/produk") {
     return (
       pathname === "/master/produk" ||
       (pathname.startsWith("/master/produk/") &&
-        pathname !== "/master/produk/baru")
+        pathname !== "/master/produk/baru" &&
+        pathname !== "/master/produk/barcode")
     );
   }
   if (hrefPath === "/resep") {
@@ -134,13 +172,26 @@ function isSubItemActive(
       pathname === "/resep" ||
       (pathname.startsWith("/resep/") &&
         pathname !== "/resep/baru" &&
-        pathname !== "/resep/racikan")
+        pathname !== "/resep/racikan" &&
+        !pathname.startsWith("/resep/penerimaan"))
     );
   }
   if (hrefPath === "/pembelian") {
     return (
       pathname === "/pembelian" ||
-      (pathname.startsWith("/pembelian/") && pathname !== "/pembelian/baru")
+      (pathname.startsWith("/pembelian/") &&
+        pathname !== "/pembelian/baru" &&
+        !pathname.startsWith("/pembelian/pesanan") &&
+        !pathname.startsWith("/pembelian/retur"))
+    );
+  }
+  if (hrefPath === "/penjualan") {
+    return (
+      pathname === "/penjualan" ||
+      (pathname.startsWith("/penjualan/") &&
+        !pathname.startsWith("/penjualan/faktur") &&
+        !pathname.startsWith("/penjualan/retur") &&
+        !pathname.startsWith("/penjualan/tertolak"))
     );
   }
   return pathname === hrefPath || pathname.startsWith(`${hrefPath}/`);
@@ -180,22 +231,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }, [menuQuery]);
 
   return (
-    <div className="flex h-full flex-col bg-chrome text-white">
+    <div className="flex h-full flex-col bg-chrome text-chrome-ink">
       {/* Brand header */}
       <div className="px-3.5 pt-3.5 pb-3">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 rounded-lg px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="flex items-center gap-2.5 rounded-lg px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
-            <Store className="h-4 w-4 text-emerald-200" aria-hidden="true" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-xs">
+            <Store className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight text-white">
+            <p className="truncate text-sm font-bold leading-tight text-chrome-ink">
               Apotek Utama
             </p>
-            <p className="truncate font-mono text-[11px] text-blue-100/85">
+            <p className="truncate font-mono text-[11px] text-chrome-muted">
               ID APT-001 · FEFO POS
             </p>
           </div>
@@ -204,7 +255,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         {/* Quick menu search */}
         <div className="relative mt-3">
           <Search
-            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400"
+            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-chrome-muted"
             aria-hidden="true"
           />
           <input
@@ -213,7 +264,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onChange={(e) => setMenuQuery(e.target.value)}
             placeholder="Cari fitur disini..."
             aria-label="Cari fitur menu"
-            className="h-8.5 w-full rounded-full border-2 border-amber-400/90 bg-white pl-8 pr-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
+            className="h-8.5 w-full rounded-full border border-chrome-border bg-white pl-8 pr-3 text-xs font-medium text-foreground placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
       </div>
@@ -227,7 +278,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             pathname,
             group.matchPrefixes,
           );
-          const isExpanded = Boolean(menuQuery.trim()) || expandedGroupId === group.id;
+          const isExpanded =
+            Boolean(menuQuery.trim()) || expandedGroupId === group.id;
 
           if (!hasChildren && group.href) {
             const active = isGroupMatched;
@@ -236,15 +288,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 key={group.id}
                 href={group.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   active
-                    ? "bg-white text-heading shadow-sm"
-                    : "text-white/95 hover:bg-white/12"
+                    ? "bg-white text-heading shadow-sm ring-1 ring-chrome-border/70"
+                    : "text-chrome-ink hover:bg-chrome-deep/70"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-primary" : "text-blue-100"
+                    active ? "text-primary" : "text-chrome-muted"
                   }`}
                   aria-hidden="true"
                 />
@@ -257,7 +309,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <div
                 key={group.id}
-                className="rounded-xl bg-white p-2 text-slate-800 shadow-[0_4px_14px_rgba(12,35,90,0.16)]"
+                className="rounded-xl bg-white p-2 text-foreground shadow-[0_4px_14px_rgba(16,73,48,0.08)] ring-1 ring-chrome-border/70"
               >
                 <button
                   type="button"
@@ -266,7 +318,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       expandedGroupId === group.id ? "__none__" : group.id,
                     )
                   }
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs font-bold text-heading hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
@@ -276,7 +328,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                     <span>{group.title}</span>
                   </span>
                   <ChevronDown
-                    className="h-3.5 w-3.5 text-slate-400"
+                    className="h-3.5 w-3.5 text-chrome-muted"
                     aria-hidden="true"
                   />
                 </button>
@@ -296,7 +348,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                           className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             active
                               ? "bg-primary-soft font-semibold text-primary"
-                              : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                              : "font-medium text-slate-600 hover:bg-surface-subtle hover:text-heading"
                           }`}
                         >
                           <span className="truncate">{item.label}</span>
@@ -305,7 +357,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 active
                                   ? "bg-primary text-white"
-                                  : "bg-slate-100 text-slate-500"
+                                  : "bg-muted text-chrome-muted"
                               }`}
                             >
                               {item.badge}
@@ -325,17 +377,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               key={group.id}
               type="button"
               onClick={() => setToggledGroupId(group.id)}
-              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-white/95 transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-chrome-ink transition-colors hover:bg-chrome-deep/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-2.5">
                 <Icon
-                  className="h-4 w-4 shrink-0 text-blue-100"
+                  className="h-4 w-4 shrink-0 text-chrome-muted"
                   aria-hidden="true"
                 />
                 <span className="truncate">{group.title}</span>
               </span>
               <ChevronRight
-                className="h-3.5 w-3.5 text-blue-200/80"
+                className="h-3.5 w-3.5 text-chrome-muted"
                 aria-hidden="true"
               />
             </button>
@@ -343,7 +395,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         })}
 
         {filteredGroups.length === 0 && (
-          <p className="px-3 py-4 text-center text-xs text-blue-100/80">
+          <p className="px-3 py-4 text-center text-xs text-chrome-muted">
             Menu tidak ditemukan.
           </p>
         )}
@@ -357,12 +409,12 @@ export function AppSidebar() {
 
   return (
     <>
-      <div className="fixed bottom-4 right-4 z-40 lg:hidden">
+      <div className="fixed bottom-4 right-4 z-40 lg:hidden print:hidden">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Buka navigasi"
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-chrome text-white shadow-lg ring-2 ring-white/30"
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-lg ring-2 ring-white"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -379,7 +431,7 @@ export function AppSidebar() {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup navigasi"
-              className="absolute right-2.5 top-3 rounded-md p-1 text-blue-100 hover:bg-white/10 hover:text-white"
+              className="absolute right-2.5 top-3 rounded-md p-1 text-chrome-muted hover:bg-chrome-deep hover:text-chrome-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -388,7 +440,7 @@ export function AppSidebar() {
         </div>
       )}
 
-      <aside className="hidden w-[248px] shrink-0 border-r border-chrome-deep/40 lg:block">
+      <aside className="hidden w-[248px] shrink-0 border-r border-chrome-border lg:block print:hidden">
         <div className="sticky top-0 h-dvh">
           <SidebarContent />
         </div>

@@ -2,6 +2,7 @@ import "server-only";
 import {
   ContactType,
   DrugClassification,
+  PrescriptionFileHandlingStatus,
   PrescriptionHandlingStatus,
 } from "@prisma/client";
 import type { ApotekContext } from "@/lib/apotek-context";
@@ -339,26 +340,104 @@ export async function cancelPrescription(
   ctx: ApotekContext,
   id: string,
 ): Promise<PrescriptionDetail> {
-  const rx = await prisma.prescription.findFirst({
-    where: { id, apotekId: ctx.apotek.id },
-    select: { id: true, handlingStatus: true },
-  });
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<
+      {
+        id: string;
+        handlingStatus: PrescriptionHandlingStatus;
+        prescriptionFileId: string | null;
+      }[]
+    >`
+      SELECT "id", "handlingStatus", "prescriptionFileId"
+      FROM "Prescription"
+      WHERE "id" = ${id} AND "apotekId" = ${ctx.apotek.id}
+      FOR UPDATE
+    `;
 
-  if (!rx) {
-    throw new AppError(404, "PRESCRIPTION_NOT_FOUND", "Resep tidak ditemukan.");
-  }
+    const rx = locked[0];
+    if (!rx) {
+      throw new AppError(404, "PRESCRIPTION_NOT_FOUND", "Resep tidak ditemukan.");
+    }
 
-  if (rx.handlingStatus !== PrescriptionHandlingStatus.OPEN) {
-    throw new AppError(
-      409,
-      "PRESCRIPTION_LOCKED",
-      "Hanya resep berstatus OPEN yang dapat dibatalkan.",
-    );
-  }
+    if (rx.handlingStatus !== PrescriptionHandlingStatus.OPEN) {
+      throw new AppError(
+        409,
+        "PRESCRIPTION_LOCKED",
+        "Hanya resep berstatus OPEN yang dapat dibatalkan.",
+      );
+    }
 
-  await prisma.prescription.update({
-    where: { id },
-    data: { handlingStatus: PrescriptionHandlingStatus.CANCELLED },
+    await tx.prescription.update({
+      where: { id },
+      data: { handlingStatus: PrescriptionHandlingStatus.CANCELLED },
+    });
+
+    if (rx.prescriptionFileId) {
+      await tx.$queryRaw`
+        SELECT "id" FROM "PrescriptionFile"
+        WHERE "id" = ${rx.prescriptionFileId} AND "apotekId" = ${ctx.apotek.id}
+        FOR UPDATE
+      `;
+
+      const [rxFile, rxItems] = await Promise.all([
+        tx.prescriptionFile.findUniqueOrThrow({
+          where: { id: rx.prescriptionFileId },
+          include: { items: true },
+        }),
+        tx.prescriptionItem.findMany({
+          where: { prescriptionId: id },
+          select: { productId: true, packagingUnitId: true, qty: true },
+        }),
+      ]);
+
+      const updatedRedeemedMap = new Map<string, ReturnType<typeof D>>();
+      for (const fItem of rxFile.items) {
+        updatedRedeemedMap.set(fItem.id, D(fItem.redeemedQty));
+      }
+
+      for (const rItem of rxItems) {
+        const match = rxFile.items.find(
+          (fi) =>
+            fi.productId === rItem.productId &&
+            fi.packagingUnitId === rItem.packagingUnitId,
+        );
+        if (match) {
+          const prev = updatedRedeemedMap.get(match.id) ?? D(0);
+          const next = prev.sub(D(rItem.qty));
+          const clamped = next.lt(0) ? D(0) : roundQty(next);
+          updatedRedeemedMap.set(match.id, clamped);
+          await tx.prescriptionFileItem.update({
+            where: { id: match.id },
+            data: { redeemedQty: clamped },
+          });
+        }
+      }
+
+      const anyRedeemed = rxFile.items.some((fi) =>
+        (updatedRedeemedMap.get(fi.id) ?? D(0)).gt(0),
+      );
+      const allRedeemed =
+        rxFile.items.length > 0 &&
+        rxFile.items.every((fi) =>
+          (updatedRedeemedMap.get(fi.id) ?? D(0)).gte(
+            D(fi.qty).mul(rxFile.iterRx),
+          ),
+        );
+
+      const nextStatus = allRedeemed
+        ? PrescriptionFileHandlingStatus.FULLY_REDEEMED
+        : anyRedeemed
+          ? PrescriptionFileHandlingStatus.PARTIALLY_REDEEMED
+          : PrescriptionFileHandlingStatus.NOT_YET_REDEEMED;
+
+      await tx.prescriptionFile.update({
+        where: { id: rxFile.id },
+        data: {
+          handlingStatus: nextStatus,
+          isPartiallyRedeemed: anyRedeemed && !allRedeemed,
+        },
+      });
+    }
   });
 
   return getPrescriptionDetail(ctx, id);

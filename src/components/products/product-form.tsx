@@ -609,6 +609,7 @@ export function ProductForm({
           errors={errors}
           hasStockLots={product?.hasStockLots ?? false}
           lockedUnitIds={lockedUnitIds}
+          unitCatalogs={lookups.unitCatalogs}
         />
       </section>
 

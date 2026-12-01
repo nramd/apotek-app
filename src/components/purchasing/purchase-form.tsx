@@ -1,8 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DiscountType, PaymentMethod, TaxType } from "@prisma/client";
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import {
+  DiscountType,
+  PaymentMethod,
+  PurchaseInvoiceStatus,
+  TaxType,
+} from "@prisma/client";
+import { AlertTriangle, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,6 +44,7 @@ import {
 import type {
   PurchaseFormLookups,
   PurchaseInvoiceDetail,
+  PurchaseOrderDetail,
 } from "@/server/purchasing/dto";
 
 function addDaysToIso(dateStr: string, days: number): string {
@@ -51,18 +57,27 @@ function addDaysToIso(dateStr: string, days: number): string {
 export function PurchaseForm({
   lookups,
   todayStr,
+  initialPo,
 }: {
   lookups: PurchaseFormLookups;
   todayStr: string;
+  initialPo?: PurchaseOrderDetail | null;
 }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const defaultWarehouseId =
+    initialPo?.warehouseId ??
     lookups.warehouses.find((w) => w.isDefault)?.id ??
     lookups.warehouses[0]?.id ??
     "";
+  const initialSupplierId =
+    initialPo?.supplierId ?? lookups.suppliers[0]?.id ?? "";
+  const initialSupplier = lookups.suppliers.find(
+    (s) => s.id === initialSupplierId,
+  );
   const firstProduct = lookups.products[0];
   const firstUnit =
     firstProduct?.units.find((u) => !u.isDefault) ?? firstProduct?.units[0];
@@ -72,39 +87,35 @@ export function PurchaseForm({
       ? pricePerPackage(firstProduct.priceBuyRef, firstUnit).toFixed(2)
       : "0";
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    setValue,
-    setError,
-    formState: { errors },
-  } = useForm<PurchaseInvoiceFormValues>({
-    resolver: zodResolver(purchaseInvoiceInput),
-    defaultValues: {
-      supplierId: lookups.suppliers[0]?.id ?? "",
-      warehouseId: defaultWarehouseId,
-      invoiceCode: "",
-      extInvoiceCode: "",
-      poCode: "",
-      invoiceDate: todayStr,
-      suppliedAt: todayStr,
-      paymentMethod: PaymentMethod.KREDIT,
-      paymentDayTerm: lookups.suppliers[0]?.creditPaymentDueInDays ?? 30,
-      paymentDueDate: addDaysToIso(
-        todayStr,
-        lookups.suppliers[0]?.creditPaymentDueInDays ?? 30,
-      ),
-      taxType: TaxType.TAX_INCLUDED,
-      enablePkpCalculation: false,
-      discountType: DiscountType.PERCENT,
-      discountPercentage: "0",
-      discountValue: "0",
-      additionalCostValue: "0",
-      cashbackValue: "0",
-      notes: "",
-      ignoreClosedSessionId: false,
-      items: firstProduct
+  const initialItems =
+    initialPo && initialPo.items.length > 0
+      ? initialPo.items.map((it) => {
+          const prod = lookups.products.find((p) => p.id === it.productId);
+          const remainingQty = D(it.qtyOrdered).sub(D(it.qtyReceived));
+          const qtyToUse = remainingQty.gt(0)
+            ? remainingQty.toFixed(2)
+            : D(it.qtyOrdered).toFixed(2);
+          return {
+            productId: it.productId,
+            packagingUnitId: it.packagingUnitId,
+            qty: qtyToUse,
+            baseValue: D(it.estimatedUnitPrice).gt(0)
+              ? it.estimatedUnitPrice
+              : prod && prod.units.find((u) => u.id === it.packagingUnitId)
+                ? pricePerPackage(
+                    prod.priceBuyRef,
+                    prod.units.find((u) => u.id === it.packagingUnitId)!,
+                  ).toFixed(2)
+                : "0",
+            discountType: DiscountType.PERCENT,
+            discountPercentage: "0",
+            discountValue: "0",
+            taxId: prod?.taxId ?? null,
+            batchCode: "",
+            expireDate: addDaysToIso(todayStr, 730),
+          };
+        })
+      : firstProduct
         ? [
             {
               productId: firstProduct.id,
@@ -119,7 +130,44 @@ export function PurchaseForm({
               expireDate: addDaysToIso(todayStr, 730),
             },
           ]
-        : [],
+        : [];
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm<PurchaseInvoiceFormValues>({
+    resolver: zodResolver(purchaseInvoiceInput),
+    defaultValues: {
+      supplierId: initialSupplierId,
+      warehouseId: defaultWarehouseId,
+      invoiceCode: "",
+      extInvoiceCode: "",
+      poCode: initialPo?.poCode ?? "",
+      purchaseOrderId: initialPo?.id ?? null,
+      status: PurchaseInvoiceStatus.POSTED,
+      invoiceImagesSrc: [],
+      invoiceDate: todayStr,
+      suppliedAt: todayStr,
+      paymentMethod: PaymentMethod.KREDIT,
+      paymentDayTerm: initialSupplier?.creditPaymentDueInDays ?? 30,
+      paymentDueDate: addDaysToIso(
+        todayStr,
+        initialSupplier?.creditPaymentDueInDays ?? 30,
+      ),
+      taxType: TaxType.TAX_INCLUDED,
+      enablePkpCalculation: false,
+      discountType: DiscountType.PERCENT,
+      discountPercentage: "0",
+      discountValue: "0",
+      additionalCostValue: "0",
+      cashbackValue: "0",
+      notes: initialPo?.notes ?? "",
+      ignoreClosedSessionId: false,
+      items: initialItems,
     },
   });
 
@@ -141,6 +189,40 @@ export function PurchaseForm({
   const watchedDiscVal = useWatch({ control, name: "discountValue" }) ?? "0";
   const watchedAddCost = useWatch({ control, name: "additionalCostValue" }) ?? "0";
   const watchedCashback = useWatch({ control, name: "cashbackValue" }) ?? "0";
+  const watchedImages = useWatch({ control, name: "invoiceImagesSrc" }) ?? [];
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (watchedImages.length >= 5) {
+      setServerError("Maksimal 5 foto faktur yang dapat dilampirkan.");
+      return;
+    }
+    setUploadingImage(true);
+    setServerError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/uploads/invoice-image", {
+        method: "POST",
+        body: fd,
+      });
+      const json = (await res.json()) as {
+        data?: { url: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setServerError(json.error?.message ?? "Gagal mengunggah foto faktur.");
+        return;
+      }
+      setValue("invoiceImagesSrc", [...watchedImages, json.data.url]);
+    } catch {
+      setServerError("Gagal mengunggah foto faktur.");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   const productMap = new Map(lookups.products.map((p) => [p.id, p]));
   const taxMap = new Map(lookups.taxes.map((t) => [t.id, t]));
@@ -869,6 +951,55 @@ export function PurchaseForm({
           <Field label="Catatan Faktur" error={errors.notes?.message}>
             <Textarea rows={2} {...register("notes")} />
           </Field>
+
+          <div className="space-y-2 border-t border-slate-100 pt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-700">
+                Lampiran Foto Faktur ({watchedImages.length}/5)
+              </span>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50">
+                <ImagePlus className="h-3.5 w-3.5 text-primary" />
+                {uploadingImage ? "Mengunggah..." : "Unggah Foto"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage || watchedImages.length >= 5}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+            {watchedImages.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {watchedImages.map((src, idx) => (
+                  <div
+                    key={src}
+                    className="relative h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Faktur ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setValue(
+                          "invoiceImagesSrc",
+                          watchedImages.filter((_, i) => i !== idx),
+                        )
+                      }
+                      aria-label="Hapus foto"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-slate-900/70 p-0.5 text-white hover:bg-slate-900"
+                    >
+                      <X className="h-2.5 w-2.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col justify-between erp-card p-4">
@@ -908,14 +1039,29 @@ export function PurchaseForm({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-end gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
             <Button
               variant="secondary"
               onClick={() => router.push("/pembelian")}
             >
               Batal
             </Button>
-            <Button type="submit" disabled={submitting}>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={submitting}
+              onClick={() => {
+                setValue("status", PurchaseInvoiceStatus.DRAFT);
+                void handleSubmit(onSubmit)();
+              }}
+            >
+              {submitting ? "Memproses..." : "Simpan sebagai Draft"}
+            </Button>
+            <Button
+              type="submit"
+              disabled={submitting}
+              onClick={() => setValue("status", PurchaseInvoiceStatus.POSTED)}
+            >
               {submitting ? "Memproses Faktur..." : "Simpan & Terima Stok"}
             </Button>
           </div>

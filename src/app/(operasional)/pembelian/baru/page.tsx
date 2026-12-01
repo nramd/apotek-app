@@ -5,20 +5,33 @@ import { Suspense } from "react";
 import { PurchaseForm } from "@/components/purchasing/purchase-form";
 import { TableSkeleton } from "@/components/ui/table-shell";
 import { getApotekContext } from "@/lib/apotek-context";
+import { getPurchaseOrderDetail } from "@/server/purchasing/orders";
 import { getPurchaseFormLookups } from "@/server/purchasing/queries";
 
-async function NewPurchaseLoader() {
+async function NewPurchaseLoader({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   await connection();
-  const ctx = await getApotekContext();
-  const lookups = await getPurchaseFormLookups(ctx);
+  const [ctx, sp] = await Promise.all([getApotekContext(), searchParamsPromise]);
+  const poId = typeof sp.poId === "string" && sp.poId ? sp.poId : null;
+  const [lookups, initialPo] = await Promise.all([
+    getPurchaseFormLookups(ctx),
+    poId ? getPurchaseOrderDetail(ctx, poId).catch(() => null) : Promise.resolve(null),
+  ]);
   const todayStr = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
   }).format(new Date());
 
-  return <PurchaseForm lookups={lookups} todayStr={todayStr} />;
+  return (
+    <PurchaseForm lookups={lookups} todayStr={todayStr} initialPo={initialPo} />
+  );
 }
 
-export default function TambahPembelianPage() {
+export default function TambahPembelianPage(
+  props: PageProps<"/pembelian/baru">,
+) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
@@ -33,13 +46,13 @@ export default function TambahPembelianPage() {
             Penerimaan Faktur Pembelian Baru
           </h1>
           <p className="text-xs text-slate-500">
-            Input faktur dari supplier/PBF untuk membentuk batch stok FEFO baru.
+            Input faktur dari supplier/PBF untuk membentuk batch stok FEFO baru atau simpan sebagai Draft.
           </p>
         </div>
       </div>
 
       <Suspense fallback={<TableSkeleton rows={6} />}>
-        <NewPurchaseLoader />
+        <NewPurchaseLoader searchParamsPromise={props.searchParams} />
       </Suspense>
     </div>
   );

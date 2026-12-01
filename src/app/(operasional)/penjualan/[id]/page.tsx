@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pill, Printer, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -66,10 +66,33 @@ async function SaleDetailLoader({
             </p>
           </div>
           {!sale.isVoided && (
-            <VoidSaleAction
-              saleId={sale.id}
-              sysInvoiceCode={sale.sysInvoiceCode}
-            />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Link
+                href={`/penjualan/${sale.id}/struk`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Cetak Struk
+              </Link>
+              <Link
+                href={`/penjualan/${sale.id}/etiket`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Pill className="h-3.5 w-3.5" />
+                Cetak Etiket
+              </Link>
+              <Link
+                href={`/penjualan/retur?saleId=${sale.id}`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Buat Retur
+              </Link>
+              <VoidSaleAction
+                saleId={sale.id}
+                sysInvoiceCode={sale.sysInvoiceCode}
+              />
+            </div>
           )}
         </div>
       </div>

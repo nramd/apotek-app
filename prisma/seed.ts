@@ -238,7 +238,7 @@ async function upsertProductWithInitialLot(
 
 async function main() {
   const result = await prisma.$transaction(async (tx) => {
-    // 1. Apotek Default
+    // 1. Apotek Default & Profil Legalitas
     const apotek = await tx.apotek.upsert({
       where: { code: "APT-001" },
       update: {
@@ -251,6 +251,100 @@ async function main() {
         timezone: "+07:00",
       },
     });
+
+    await tx.apotekProfile.upsert({
+      where: { apotekId: apotek.id },
+      update: {},
+      create: {
+        apotekId: apotek.id,
+        phone: "021-5550101",
+        email: "apotek.utama@contoh.id",
+        address: "Jl. Kesehatan Raya No. 10",
+        province: "DKI Jakarta",
+        regency: "Jakarta Selatan",
+        operatingHours: "Senin - Minggu, 08:00 - 21:00 WIB",
+        apjName: "apt. Nugrah Ramadhani, S.Farm",
+        apjSipaNumber: "SIPA-1992/APT-001/2026",
+        siaNumber: "SIA-001/APT-JKT/2026",
+        saleCodePrefix: "SIN",
+        purchaseCodePrefix: "PIN",
+        receiptHeader: "APOTEK UTAMA\nJl. Kesehatan Raya No. 10",
+        receiptFooter: "Terima kasih. Semoga lekas sembuh.\nBarang yang sudah dibeli tidak dapat ditukar kecuali ada kesalahan penyerahan.",
+        receiptPaperSize: "80mm",
+        etiquetteFooter: "Harap diminum sesuai anjuran dokter/apoteker.",
+      },
+    });
+
+    const defaultUnits = [
+      { code: "key_strip", label: "Strip" },
+      { code: "key_box", label: "Box" },
+      { code: "key_tablet", label: "Tablet" },
+      { code: "key_kapsul", label: "Kapsul" },
+      { code: "key_kaplet", label: "Kaplet" },
+      { code: "key_botol", label: "Botol" },
+      { code: "key_tube", label: "Tube" },
+      { code: "key_sachet", label: "Sachet" },
+      { code: "key_pcs", label: "Pcs" },
+      { code: "key_vial", label: "Vial" },
+      { code: "key_ampul", label: "Ampul" },
+      { code: "key_pot", label: "Pot" },
+    ];
+    for (const unit of defaultUnits) {
+      await tx.unitCatalog.upsert({
+        where: {
+          apotekId_code: { apotekId: apotek.id, code: unit.code },
+        },
+        update: { label: unit.label, isActive: true },
+        create: {
+          apotekId: apotek.id,
+          code: unit.code,
+          label: unit.label,
+          isActive: true,
+        },
+      });
+    }
+
+    const defaultCustomerCategories = [
+      {
+        code: "UMUM",
+        name: "Pasien Umum",
+        defaultDiscountPercent: "0.00",
+        notes: "Kategori pelanggan reguler tanpa diskon otomatis",
+      },
+      {
+        code: "MEMBER",
+        name: "Member Apotek",
+        defaultDiscountPercent: "5.00",
+        notes: "Member reguler apotek",
+      },
+      {
+        code: "VIP",
+        name: "Member VIP",
+        defaultDiscountPercent: "10.00",
+        notes: "Pelanggan prioritas / klinik rekanan",
+      },
+    ];
+    for (const cc of defaultCustomerCategories) {
+      await tx.customerCategory.upsert({
+        where: {
+          apotekId_code: { apotekId: apotek.id, code: cc.code },
+        },
+        update: {
+          name: cc.name,
+          defaultDiscountPercent: new Prisma.Decimal(cc.defaultDiscountPercent),
+          notes: cc.notes,
+          isActive: true,
+        },
+        create: {
+          apotekId: apotek.id,
+          code: cc.code,
+          name: cc.name,
+          defaultDiscountPercent: new Prisma.Decimal(cc.defaultDiscountPercent),
+          notes: cc.notes,
+          isActive: true,
+        },
+      });
+    }
 
     // 2. Gudang Utama & 2 Rak
     const warehouse = await tx.warehouse.upsert({

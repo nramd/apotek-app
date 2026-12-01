@@ -1,4 +1,4 @@
-import { PaymentMethod } from "@prisma/client";
+import { PaymentMethod, PurchaseInvoiceStatus } from "@prisma/client";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -72,6 +72,9 @@ export async function PurchaseTable({ query }: { query: PurchaseListQuery }) {
                     >
                       {item.invoiceCode}
                     </Link>
+                    {item.status === PurchaseInvoiceStatus.DRAFT && (
+                      <Badge tone="amber">DRAFT</Badge>
+                    )}
                     {item.isVoided && <Badge tone="rose">VOID</Badge>}
                   </div>
                   {item.poCode && (

@@ -1,9 +1,19 @@
-import type { DiscountType, PaymentMethod, TaxType } from "@prisma/client";
+import type {
+  DiscountType,
+  PaymentMethod,
+  PurchaseInvoiceStatus,
+  PurchaseOrderStatus,
+  PurchaseOrderType,
+  ReturnSettlementType,
+  TaxType,
+} from "@prisma/client";
 
 export type PurchaseInvoiceListItem = {
   id: string;
   invoiceCode: string;
   poCode: string | null;
+  purchaseOrderId: string | null;
+  status: PurchaseInvoiceStatus;
   supplierId: string;
   supplierName: string;
   warehouseName: string;
@@ -50,6 +60,9 @@ export type PurchaseInvoiceDetail = {
   invoiceCode: string;
   extInvoiceCode: string | null;
   poCode: string | null;
+  purchaseOrderId: string | null;
+  status: PurchaseInvoiceStatus;
+  invoiceImagesSrc: string[];
   supplierId: string;
   supplierName: string;
   warehouseId: string;
@@ -123,5 +136,87 @@ export type PurchaseFormLookups = {
       dividend: string;
       divisor: string;
     }[];
+  }[];
+};
+
+export type PurchaseOrderListItem = {
+  id: string;
+  poCode: string;
+  poType: PurchaseOrderType;
+  status: PurchaseOrderStatus;
+  supplierId: string;
+  supplierName: string;
+  warehouseName: string;
+  orderDate: string;
+  expectedDate: string | null;
+  estimatedTotal: string;
+  itemCount: number;
+};
+
+export type PurchaseOrderDetail = {
+  id: string;
+  poCode: string;
+  poType: PurchaseOrderType;
+  status: PurchaseOrderStatus;
+  supplierId: string;
+  supplierName: string;
+  supplierAddress: string | null;
+  supplierPhone: string | null;
+  warehouseId: string;
+  warehouseName: string;
+  orderDate: string;
+  expectedDate: string | null;
+  estimatedTotal: string;
+  notes: string | null;
+  items: {
+    id: string;
+    productId: string;
+    productName: string;
+    sku: string | null;
+    zatAktif: string | null;
+    sediaan: string | null;
+    packagingUnitId: string;
+    packagingUnitLabel: string;
+    qtyOrdered: string;
+    qtyReceived: string;
+    estimatedUnitPrice: string;
+    estimatedSubtotal: string;
+    notes: string | null;
+  }[];
+};
+
+export type PurchaseReturnListItem = {
+  id: string;
+  code: string;
+  purchaseInvoiceId: string;
+  invoiceCode: string;
+  supplierName: string;
+  warehouseName: string;
+  returnDate: string;
+  settlementType: ReturnSettlementType;
+  totalValue: string;
+  itemCount: number;
+  notes: string | null;
+};
+
+export type PurchaseReturnableInvoiceDto = {
+  id: string;
+  invoiceCode: string;
+  supplierName: string;
+  warehouseName: string;
+  invoiceDate: string;
+  items: {
+    purchaseInvoiceItemId: string;
+    productId: string;
+    productName: string;
+    packagingUnitId: string;
+    packagingUnitLabel: string;
+    batchCode: string;
+    expireDate: string;
+    qtyPurchased: string;
+    qtyReturned: string;
+    qtyReturnable: string;
+    lotQtyRemaining: string;
+    netUnitValue: string;
   }[];
 };

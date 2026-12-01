@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  DiscountType,
   DrugClassification,
+  LostSaleReason,
   PaymentChannelId,
   PriceSellType,
 } from "@prisma/client";
@@ -10,10 +12,13 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   FileText,
   Minus,
+  PauseCircle,
   Pill,
   Plus,
+  Printer,
   Search,
   ShoppingCart,
   Stethoscope,
@@ -31,7 +36,11 @@ import { DecimalInput, MoneyInput } from "@/components/ui/money-input";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D, roundMoney, toBaseQty } from "@/lib/decimal";
 import { resolveSellTierPrice } from "@/lib/selling-pricing";
-import type { KasirPosLookups, SaleInvoiceDetail } from "@/server/selling/dto";
+import type {
+  HeldSaleCartDto,
+  KasirPosLookups,
+  SaleInvoiceDetail,
+} from "@/server/selling/dto";
 
 type CartLine = {
   key: string;
@@ -62,10 +71,22 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   const [selectedRxIds, setSelectedRxIds] = useState<string[]>([]);
   const [customerId, setCustomerId] = useState("");
   const [physicianId, setPhysicianId] = useState("");
+  const [discountType, setDiscountType] = useState<DiscountType>(
+    DiscountType.FIXED,
+  );
+  const [discountPercentage, setDiscountPercentage] = useState("0");
   const [priceDiscount, setPriceDiscount] = useState("0");
+  const [priceShipping, setPriceShipping] = useState("0");
   const [priceEmbalase, setPriceEmbalase] = useState("0");
   const [priceService, setPriceService] = useState("0");
   const [notes, setNotes] = useState("");
+
+  const [heldCarts, setHeldCarts] = useState<HeldSaleCartDto[]>(
+    lookups.heldCarts ?? [],
+  );
+  const [showHeldDrawer, setShowHeldDrawer] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Split payment channels
   const [payCash, setPayCash] = useState("0");
@@ -200,10 +221,19 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     (sum, rx) => roundMoney(sum.add(D(rx.grandTotal))),
     D(0),
   );
+  const grossSubtotal = roundMoney(itemsSubtotal.add(rxSubtotal));
+  const computedDiscountAmount =
+    discountType === DiscountType.PERCENT
+      ? roundMoney(grossSubtotal.mul(D(discountPercentage || "0")).div(100))
+      : roundMoney(D(priceDiscount || "0"));
+  const effectiveDiscountAmount = computedDiscountAmount.gt(grossSubtotal)
+    ? grossSubtotal
+    : computedDiscountAmount;
+
   const grandTotal = roundMoney(
-    itemsSubtotal
-      .add(rxSubtotal)
-      .sub(D(priceDiscount || "0"))
+    grossSubtotal
+      .sub(effectiveDiscountAmount)
+      .add(D(priceShipping || "0"))
       .add(D(priceEmbalase || "0"))
       .add(D(priceService || "0")),
   );
@@ -247,7 +277,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           sessionId: lookups.cashierSession?.id,
           customerId: customerId || null,
           physicianId: physicianId || null,
-          priceDiscount,
+          discountType,
+          discountPercentage:
+            discountType === DiscountType.PERCENT ? discountPercentage : "0",
+          priceDiscount:
+            discountType === DiscountType.FIXED ? priceDiscount : "0",
+          priceShipping,
           priceEmbalase,
           priceService,
           ignoreMinimumEdWarning: ignoreEd,
@@ -317,7 +352,10 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         setPayTransfer("0");
         setPayEdc("0");
         setPayCredit("0");
+        setDiscountType(DiscountType.FIXED);
+        setDiscountPercentage("0");
         setPriceDiscount("0");
+        setPriceShipping("0");
         setPriceEmbalase("0");
         setPriceService("0");
         setNotes("");
@@ -338,12 +376,144 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     setPayTransfer("0");
     setPayEdc("0");
     setPayCredit("0");
+    setDiscountType(DiscountType.FIXED);
+    setDiscountPercentage("0");
     setPriceDiscount("0");
+    setPriceShipping("0");
     setPriceEmbalase("0");
     setPriceService("0");
     setNotes("");
     setErrorMsg(null);
     setEdWarningMsg(null);
+  }
+
+  async function handleHoldCart() {
+    if (cart.length === 0 && selectedRxIds.length === 0) return;
+    setHolding(true);
+    setErrorMsg(null);
+    try {
+      const custName = selectedCustomer?.name;
+      const defaultLabel = custName
+        ? `Antrean ${custName}`
+        : `Antrean ${cart.length + selectedRxIds.length} item`;
+      const res = await fetch("/api/selling/held", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          label: defaultLabel,
+          warehouseId: lookups.warehouse.id,
+          customerId: customerId || null,
+          physicianId: physicianId || null,
+          grandTotalPreview: grandTotal.toFixed(2),
+          itemCount: cart.length + selectedRxIds.length,
+          payload: {
+            cart,
+            selectedRxIds,
+            discountType,
+            discountPercentage,
+            priceDiscount,
+            priceShipping,
+            priceEmbalase,
+            priceService,
+            notes,
+          },
+        }),
+      });
+      const json = (await res.json()) as {
+        data?: HeldSaleCartDto;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setErrorMsg(json.error?.message ?? "Gagal menunda transaksi.");
+        return;
+      }
+      setHeldCarts((prev) => [json.data!, ...prev]);
+      resetDraft();
+      setCustomerId("");
+      setPhysicianId("");
+      setToastMsg(`Transaksi ditunda sebagai ${json.data.code}.`);
+      setShowHeldDrawer(true);
+    } catch {
+      setErrorMsg("Gagal terhubung ke server saat menunda transaksi.");
+    } finally {
+      setHolding(false);
+    }
+  }
+
+  async function handleRecallHeld(held: HeldSaleCartDto) {
+    const p = held.payload;
+    if (Array.isArray(p.cart)) setCart(p.cart as CartLine[]);
+    if (Array.isArray(p.selectedRxIds)) {
+      setSelectedRxIds(p.selectedRxIds as string[]);
+    }
+    if (
+      p.discountType === DiscountType.PERCENT ||
+      p.discountType === DiscountType.FIXED
+    ) {
+      setDiscountType(p.discountType);
+    }
+    if (typeof p.discountPercentage === "string") {
+      setDiscountPercentage(p.discountPercentage);
+    }
+    if (typeof p.priceDiscount === "string") setPriceDiscount(p.priceDiscount);
+    if (typeof p.priceShipping === "string") setPriceShipping(p.priceShipping);
+    if (typeof p.priceEmbalase === "string") setPriceEmbalase(p.priceEmbalase);
+    if (typeof p.priceService === "string") setPriceService(p.priceService);
+    if (typeof p.notes === "string") setNotes(p.notes);
+    setCustomerId(held.customerId ?? "");
+    setPhysicianId(held.physicianId ?? "");
+
+    await fetch(`/api/selling/held/${held.id}`, { method: "DELETE" }).catch(
+      () => undefined,
+    );
+    setHeldCarts((prev) => prev.filter((h) => h.id !== held.id));
+    setToastMsg(`Antrean ${held.code} dipanggil kembali ke keranjang.`);
+  }
+
+  async function handleDeleteHeld(heldId: string) {
+    await fetch(`/api/selling/held/${heldId}`, { method: "DELETE" }).catch(
+      () => undefined,
+    );
+    setHeldCarts((prev) => prev.filter((h) => h.id !== heldId));
+  }
+
+  async function handleQuickLostSale(opts: {
+    productId?: string | null;
+    productName: string;
+    packagingLabel?: string | null;
+    estimatedUnitPrice?: string;
+    reason: LostSaleReason;
+  }) {
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/selling/lost-sales", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: opts.productId ?? null,
+          productName: opts.productName,
+          packagingLabel: opts.packagingLabel ?? null,
+          requestedQty: "1",
+          estimatedUnitPrice: opts.estimatedUnitPrice ?? "0",
+          reason: opts.reason,
+          customerId: customerId || null,
+          notes: "Dicatat cepat dari Kasir POS",
+        }),
+      });
+      const json = (await res.json()) as {
+        data?: { code: string };
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setErrorMsg(json.error?.message ?? "Gagal mencatat penjualan tertolak.");
+        return;
+      }
+      setToastMsg(
+        `Penjualan tertolak ${json.data?.code ?? ""} (${opts.productName}) tercatat.`,
+      );
+    } catch {
+      setErrorMsg("Gagal terhubung ke server.");
+    }
   }
 
   // Keyboard shortcuts matching POS workflow: Shift+Enter (focus search), F2 (pay), F6 (doctor), F7 (customer), Ctrl+D (Tebus Resep)
@@ -374,18 +544,36 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         if (canCheckout) {
           void submitCheckout(false);
         }
+        return;
+      }
+      if (e.key === "F4") {
+        e.preventDefault();
+        void handleHoldCart();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canCheckout, cart, selectedRxIds, payCash, payQris, payTransfer, payEdc, payCredit, customerId, physicianId, priceDiscount, priceEmbalase, priceService, notes]);
+  }, [canCheckout, cart, selectedRxIds, payCash, payQris, payTransfer, payEdc, payCredit, customerId, physicianId, discountType, discountPercentage, priceDiscount, priceShipping, priceEmbalase, priceService, notes]);
 
   return (
     <div className="space-y-3">
       {!lookups.cashierSession && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
           Tidak ada sesi kasir aktif. Transaksi POS akan ditolak sampai sesi kasir dibuka.
+        </div>
+      )}
+
+      {toastMsg && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
+          <span>{toastMsg}</span>
+          <button
+            type="button"
+            onClick={() => setToastMsg(null)}
+            className="text-[11px] font-semibold text-emerald-700 hover:underline"
+          >
+            Tutup
+          </button>
         </div>
       )}
 
@@ -425,12 +613,26 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/penjualan/${completedSale.id}/struk`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Cetak Struk
+              </Link>
+              <Link
+                href={`/penjualan/${completedSale.id}/etiket`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                <Pill className="h-3.5 w-3.5" />
+                Cetak Etiket
+              </Link>
               <Link
                 href={`/penjualan/${completedSale.id}`}
-                className="inline-flex h-8 items-center rounded-lg border border-emerald-300 bg-white px-3 font-semibold text-emerald-800 hover:bg-emerald-100"
+                className="inline-flex h-8 items-center rounded-lg border border-emerald-300 bg-white px-2.5 font-semibold text-emerald-800 hover:bg-emerald-100"
               >
-                Lihat Detail Struk
+                Detail
               </Link>
               <Button size="sm" onClick={() => setCompletedSale(null)}>
                 Transaksi Baru
@@ -483,16 +685,16 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </button>
         </form>
 
-        <div className="flex items-center justify-between rounded-xl bg-chrome px-4 py-2.5 text-white shadow-[0_4px_14px_rgba(30,80,181,0.28)]">
+        <div className="flex items-center justify-between rounded-xl border border-chrome-border bg-chrome px-4 py-2.5 text-chrome-ink shadow-[0_2px_10px_rgba(16,73,48,0.08)]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-chrome-muted">
               Grand Total Tagihan
             </p>
-            <p className="text-[11px] text-blue-100/85">
+            <p className="text-[11px] text-chrome-muted">
               {cart.length} item · {selectedRxIds.length} resep
             </p>
           </div>
-          <p className="text-2xl font-extrabold tracking-tight tabular-nums text-white">
+          <p className="text-2xl font-extrabold tracking-tight tabular-nums text-heading">
             {formatRupiah(grandTotal.toFixed(2))}
           </p>
         </div>
@@ -513,6 +715,26 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 </span>
               </div>
               <div className="grid max-h-36 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredProducts.length === 0 && search.trim().length >= 2 && (
+                  <div className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+                    <span>
+                      Produk &quot;{search.trim()}&quot; tidak ditemukan di katalog aktif.
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        handleQuickLostSale({
+                          productName: search.trim(),
+                          reason: LostSaleReason.NOT_AVAILABLE,
+                        })
+                      }
+                    >
+                      Catat Penjualan Tertolak
+                    </Button>
+                  </div>
+                )}
                 {filteredProducts.map((product) => {
                   const stock = D(product.stockTotalBase);
                   const defaultUnit =
@@ -529,14 +751,20 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                     : D(0);
 
                   return (
-                    <button
+                    <div
                       key={product.id}
-                      type="button"
-                      disabled={stock.lte(0)}
-                      onClick={() => addProductToCart(product.id)}
-                      className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-white p-2 text-left transition-all hover:border-primary hover:bg-primary-soft/50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-55"
+                      className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-left transition-all ${
+                        stock.lte(0)
+                          ? "border-slate-200 bg-slate-50/80"
+                          : "border-slate-200/90 bg-white hover:border-primary hover:bg-primary-soft/50"
+                      }`}
                     >
-                      <div className="min-w-0">
+                      <button
+                        type="button"
+                        disabled={stock.lte(0)}
+                        onClick={() => addProductToCart(product.id)}
+                        className="min-w-0 flex-1 cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-65"
+                      >
                         <div className="flex items-center gap-1.5">
                           <span className="truncate text-xs font-semibold text-slate-900">
                             {product.name}
@@ -551,17 +779,39 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                             {defaultUnit?.label ?? "Unit"}
                           </span>
                         </div>
-                      </div>
+                      </button>
 
                       <div className="shrink-0 text-right">
                         <p className="text-xs font-bold tabular-nums text-primary">
                           {formatRupiah(basePrice.toFixed(2))}
                         </p>
-                        <span className="text-[10px] font-semibold text-heading">
-                          + Tambah
-                        </span>
+                        {stock.lte(0) ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleQuickLostSale({
+                                productId: product.id,
+                                productName: product.name,
+                                packagingLabel: defaultUnit?.label ?? null,
+                                estimatedUnitPrice: basePrice.toFixed(2),
+                                reason: LostSaleReason.OUT_OF_STOCK,
+                              })
+                            }
+                            className="cursor-pointer text-[10px] font-semibold text-amber-700 hover:underline"
+                          >
+                            Catat Tertolak
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addProductToCart(product.id)}
+                            className="cursor-pointer text-[10px] font-semibold text-heading"
+                          >
+                            + Tambah
+                          </button>
+                        )}
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -785,6 +1035,66 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             )}
           </div>
 
+          {/* Drawer Daftar Antrean Tunda (F4) */}
+          {showHeldDrawer && (
+            <section className="erp-card p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-heading">
+                    Daftar Antrean Tunda Kasir ({heldCarts.length})
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowHeldDrawer(false)}
+                  className="text-xs font-medium text-slate-500 hover:text-slate-800"
+                >
+                  Tutup
+                </button>
+              </div>
+              {heldCarts.length === 0 ? (
+                <p className="rounded-lg bg-surface-subtle px-3 py-3 text-center text-xs text-slate-500">
+                  Belum ada antrean tunda. Tekan <b>Tunda (F4)</b> untuk menyimpan transaksi sementara.
+                </p>
+              ) : (
+                <div className="grid max-h-40 gap-2 overflow-y-auto sm:grid-cols-2">
+                  {heldCarts.map((h) => (
+                    <div
+                      key={h.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-surface-subtle/60 p-2.5 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-slate-900">
+                          {h.code} · {h.label}
+                        </p>
+                        <p className="text-[11px] tabular-nums text-slate-500">
+                          {h.itemCount} item · {formatRupiah(h.grandTotalPreview)}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button
+                          size="sm"
+                          onClick={() => void handleRecallHeld(h)}
+                        >
+                          Panggil
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => void handleDeleteHeld(h.id)}
+                          aria-label="Hapus tunda"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Drawer Tebus Resep Terbuka (Ctrl + D) */}
           {showRxDrawer && (
             <section className="erp-card p-3.5 space-y-2.5">
@@ -903,18 +1213,57 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             </div>
           )}
 
-          {/* Ringkasan Biaya & Tombol Aksi Utama (Bayar F2 / Reset) */}
+          {/* Ringkasan Biaya & Tombol Aksi Utama (Bayar F2 / Tunda F4 / Reset) */}
           <section className="erp-card p-3.5 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-slate-600">Sub-total Item</span>
               <span className="font-bold tabular-nums text-slate-900">
-                {formatRupiah(itemsSubtotal.add(rxSubtotal).toFixed(2))}
+                {formatRupiah(grossSubtotal.toFixed(2))}
               </span>
             </div>
 
             <div className="grid grid-cols-[120px_1fr] items-center gap-2 text-xs">
-              <span className="font-semibold text-slate-600">Diskon Faktur</span>
-              <MoneyInput value={priceDiscount} onChange={setPriceDiscount} />
+              <div className="flex items-center gap-1">
+                <span className="font-semibold text-slate-600">Diskon</span>
+                <div className="inline-flex overflow-hidden rounded border border-slate-200 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setDiscountType(DiscountType.FIXED)}
+                    className={`cursor-pointer px-1.5 py-0.5 font-semibold ${
+                      discountType === DiscountType.FIXED
+                        ? "bg-primary text-white"
+                        : "bg-white text-slate-600"
+                    }`}
+                  >
+                    Rp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDiscountType(DiscountType.PERCENT)}
+                    className={`cursor-pointer px-1.5 py-0.5 font-semibold ${
+                      discountType === DiscountType.PERCENT
+                        ? "bg-primary text-white"
+                        : "bg-white text-slate-600"
+                    }`}
+                  >
+                    %
+                  </button>
+                </div>
+              </div>
+              {discountType === DiscountType.PERCENT ? (
+                <DecimalInput
+                  dp={2}
+                  value={discountPercentage}
+                  onChange={setDiscountPercentage}
+                />
+              ) : (
+                <MoneyInput value={priceDiscount} onChange={setPriceDiscount} />
+              )}
+            </div>
+
+            <div className="grid grid-cols-[120px_1fr] items-center gap-2 text-xs">
+              <span className="font-semibold text-slate-600">Ongkos Kirim</span>
+              <MoneyInput value={priceShipping} onChange={setPriceShipping} />
             </div>
 
             <div className="grid grid-cols-[120px_1fr] items-center gap-2 text-xs">
@@ -927,13 +1276,27 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               <MoneyInput value={priceEmbalase} onChange={setPriceEmbalase} />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-3 gap-2 pt-1">
               <Button
-                className="h-10 text-xs font-bold"
+                className="col-span-3 h-10 text-xs font-bold sm:col-span-1"
                 disabled={!canCheckout}
                 onClick={() => submitCheckout(false)}
               >
-                {submitting ? "Memproses..." : "Bayar (F2)"}
+                {submitting ? "Proses..." : "Bayar (F2)"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-10 text-xs font-bold"
+                disabled={
+                  holding ||
+                  submitting ||
+                  (cart.length === 0 && selectedRxIds.length === 0)
+                }
+                onClick={() => void handleHoldCart()}
+              >
+                <PauseCircle className="h-3.5 w-3.5" />
+                Tunda (F4)
               </Button>
               <Button
                 variant="cobalt"
@@ -941,7 +1304,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 onClick={resetDraft}
                 disabled={submitting}
               >
-                Reset Draft
+                Reset
               </Button>
             </div>
           </section>
@@ -1067,39 +1430,51 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         </div>
       </div>
 
-      {/* Bottom POS Utility Bar matching reference */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-chrome px-4 py-2 text-xs text-white shadow-sm">
+      {/* Bottom POS Utility Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-chrome-border bg-chrome px-4 py-2 text-xs text-chrome-ink shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowRxDrawer((v) => !v)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#78B856] px-3 py-1.5 text-xs font-bold text-slate-950 shadow-xs transition-colors hover:bg-[#87c765]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-primary-hover"
           >
             <Pill className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tebus Resep ({lookups.openPrescriptions.length})</span>
-            <kbd className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-900">
+            <kbd className="rounded bg-white/90 px-1.5 py-0.5 font-mono text-[10px] text-heading">
               Ctrl + D
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowHeldDrawer((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-chrome-border bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-chrome-ink hover:bg-white"
+          >
+            <Clock className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            <span>Tunda ({heldCarts.length})</span>
+            <kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+              F4
             </kbd>
           </button>
 
           <Link
             href="/resep/baru"
-            className="rounded-lg bg-white/12 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            className="rounded-lg border border-chrome-border bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-chrome-ink hover:bg-white"
           >
             + Resep Baru
           </Link>
 
-          <span className="hidden rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-slate-950 sm:inline-block">
+          <span className="hidden rounded-md bg-amber-300/90 px-2 py-0.5 text-[11px] font-bold text-slate-950 sm:inline-block">
             FEFO Otomatis
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-blue-100">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-chrome-muted">
           <span className="hidden md:inline">
-            Shortcut: <b>Shift+↵</b> Cari · <b>F7</b> Pasien · <b>F6</b> Dokter · <b>F2</b> Bayar
+            Shortcut: <b>Shift+↵</b> Cari · <b>F4</b> Tunda · <b>F7</b> Pasien · <b>F6</b> Dokter · <b>F2</b> Bayar
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-semibold text-slate-800">
-            <Warehouse className="h-3.5 w-3.5 text-heading" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-chrome-border bg-white px-2.5 py-1 font-semibold text-chrome-ink">
+            <Warehouse className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {lookups.warehouse.name}
           </span>
         </div>

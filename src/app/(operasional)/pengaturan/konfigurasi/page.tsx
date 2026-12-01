@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { SystemConfigForm } from "@/components/settings/system-config-form";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { getApotekSettings } from "@/server/settings/queries";
+
+async function ConfigLoader() {
+  await connection();
+  const ctx = await getApotekContext();
+  const initial = await getApotekSettings(ctx);
+  return <SystemConfigForm initial={initial} />;
+}
+
+export default function PengaturanKonfigurasiPage() {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-heading">
+            Konfigurasi Sistem &amp; Struk
+          </h1>
+          <p className="text-xs text-slate-500">
+            Atur status PKP, tanggal tutup buku, prefiks penomoran dokumen, serta format header/footer struk &amp; etiket.
+          </p>
+        </div>
+
+        <Link
+          href="/pengaturan/profil"
+          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+        >
+          ← Profil &amp; Legalitas
+        </Link>
+      </div>
+
+      <Suspense fallback={<TableSkeleton rows={6} />}>
+        <ConfigLoader />
+      </Suspense>
+    </div>
+  );
+}

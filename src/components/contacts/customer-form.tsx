@@ -19,9 +19,15 @@ import type { ContactDetail } from "@/server/contacts/dto";
 export function CustomerForm({
   mode,
   contact,
+  customerCategories = [],
 }: {
   mode: "create" | "edit";
   contact?: ContactDetail;
+  customerCategories?: {
+    code: string;
+    name: string;
+    defaultDiscountPercent: string;
+  }[];
 }) {
   const router = useRouter();
   const c = contact?.customer;
@@ -223,7 +229,21 @@ export function CustomerForm({
             label="Kode Tier Member"
             error={errors.customer?.membershipCode?.message}
           >
-            <Input {...register("customer.membershipCode")} />
+            <Input
+              list="customer-category-options"
+              placeholder="Mis. MEMBER / VIP"
+              className="uppercase"
+              {...register("customer.membershipCode")}
+            />
+            {customerCategories.length > 0 && (
+              <datalist id="customer-category-options">
+                {customerCategories.map((cat) => (
+                  <option key={cat.code} value={cat.code}>
+                    {cat.name} (Diskon {cat.defaultDiscountPercent}%)
+                  </option>
+                ))}
+              </datalist>
+            )}
           </Field>
         </div>
       </section>

@@ -1,8 +1,10 @@
-import { ArrowLeft } from "lucide-react";
+import { PurchaseInvoiceStatus } from "@prisma/client";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PostDraftPurchaseAction } from "@/components/purchasing/post-draft-purchase-action";
 import { VoidPurchaseAction } from "@/components/purchasing/void-purchase-action";
 import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
@@ -40,8 +42,10 @@ async function PurchaseDetailLoader({
             </span>
             {invoice.isVoided ? (
               <Badge tone="rose">VOID</Badge>
+            ) : invoice.status === PurchaseInvoiceStatus.DRAFT ? (
+              <Badge tone="amber">DRAFT (BELUM MASUK STOK)</Badge>
             ) : (
-              <Badge tone="emerald">AKTIF</Badge>
+              <Badge tone="emerald">POSTED / AKTIF</Badge>
             )}
             <Badge tone="slate">{invoice.paymentMethod}</Badge>
           </div>
@@ -69,13 +73,55 @@ async function PurchaseDetailLoader({
             </p>
           </div>
           {!invoice.isVoided && (
-            <VoidPurchaseAction
-              invoiceId={invoice.id}
-              invoiceCode={invoice.invoiceCode}
-            />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {invoice.status === PurchaseInvoiceStatus.DRAFT ? (
+                <PostDraftPurchaseAction
+                  invoiceId={invoice.id}
+                  invoiceCode={invoice.invoiceCode}
+                />
+              ) : (
+                <Link
+                  href={`/pembelian/retur?invoiceId=${invoice.id}`}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Buat Retur
+                </Link>
+              )}
+              <VoidPurchaseAction
+                invoiceId={invoice.id}
+                invoiceCode={invoice.invoiceCode}
+              />
+            </div>
           )}
         </div>
       </div>
+
+      {invoice.invoiceImagesSrc.length > 0 && (
+        <section className="erp-card p-4">
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">
+            Lampiran Foto Faktur
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            {invoice.invoiceImagesSrc.map((src, idx) => (
+              <a
+                key={src}
+                href={src}
+                target="_blank"
+                rel="noreferrer"
+                className="block h-24 w-24 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 hover:opacity-90"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={`Foto Faktur ${idx + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Item Faktur */}
       <section className="erp-card p-4">
