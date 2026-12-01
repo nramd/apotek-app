@@ -1,6 +1,10 @@
-import { CashTransactionCategory, CashTransactionType } from "@prisma/client";
+import { ApotekRole, CashTransactionCategory, CashTransactionType } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requireRole,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { manualCashTransactionSchema } from "@/lib/validation/finance";
 import {
@@ -36,6 +40,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requireRole(ctx, [ApotekRole.OWNER]);
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = manualCashTransactionSchema.parse(body);
     const created = await createManualCashTransaction(ctx, input);

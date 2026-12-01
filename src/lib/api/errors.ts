@@ -1,4 +1,4 @@
-export type ApiErrorStatus = 400 | 404 | 409 | 422 | 500;
+export type ApiErrorStatus = 400 | 401 | 402 | 403 | 404 | 409 | 422 | 500;
 
 /**
  * Error terstruktur untuk service layer dan API Route Handler.

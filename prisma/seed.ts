@@ -1,5 +1,6 @@
 import "dotenv/config";
 import {
+  ApotekRole,
   DrugClassification,
   PriceChannel,
   PriceSellType,
@@ -7,6 +8,7 @@ import {
   PrismaClient,
   StockMutationType,
 } from "@prisma/client";
+import { hashPassword } from "../src/lib/auth/password";
 
 const prisma = new PrismaClient();
 
@@ -640,6 +642,66 @@ async function main() {
       );
     }
 
+    const demoUsers: {
+      email: string;
+      fullName: string;
+      role: ApotekRole;
+      isPlatformAdmin: boolean;
+    }[] = [
+      {
+        email: "admin@apotek.local",
+        fullName: "Pemilik & Admin Platform",
+        role: ApotekRole.OWNER,
+        isPlatformAdmin: true,
+      },
+      {
+        email: "apoteker@apotek.local",
+        fullName: "Apoteker Penanggung Jawab",
+        role: ApotekRole.APOTEKER,
+        isPlatformAdmin: false,
+      },
+      {
+        email: "kasir@apotek.local",
+        fullName: "Staf Kasir Shift",
+        role: ApotekRole.KASIR,
+        isPlatformAdmin: false,
+      },
+    ];
+
+    const defaultPasswordHash = hashPassword("Apotek123!");
+    for (const u of demoUsers) {
+      const user = await tx.user.upsert({
+        where: { email: u.email },
+        update: {
+          fullName: u.fullName,
+          isPlatformAdmin: u.isPlatformAdmin,
+          isActive: true,
+        },
+        create: {
+          email: u.email,
+          fullName: u.fullName,
+          passwordHash: defaultPasswordHash,
+          isPlatformAdmin: u.isPlatformAdmin,
+          isActive: true,
+        },
+      });
+      await tx.apotekMembership.upsert({
+        where: {
+          userId_apotekId: { userId: user.id, apotekId: apotek.id },
+        },
+        update: {
+          role: u.role,
+          isActive: true,
+        },
+        create: {
+          userId: user.id,
+          apotekId: apotek.id,
+          role: u.role,
+          isActive: true,
+        },
+      });
+    }
+
     return {
       apotekCode: apotek.code,
       warehouseName: warehouse.name,
@@ -647,6 +709,7 @@ async function main() {
       taxes: [taxPpn.label, taxNone.label],
       cashierSession: cashierSession.code,
       products: seededProducts.map((p) => `${p.name} (${p.sku})`),
+      users: demoUsers.map((u) => `${u.email} (${u.role})`),
     };
   });
 

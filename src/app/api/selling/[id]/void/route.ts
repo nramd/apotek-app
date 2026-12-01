@@ -1,5 +1,10 @@
+import { ApotekRole } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+  requireRole,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok } from "@/lib/api/response";
 import { voidSaleInput } from "@/lib/validation/selling";
 import { voidSaleInvoice } from "@/server/selling/mutations";
@@ -11,6 +16,8 @@ export async function POST(
   try {
     const { id } = await ctxRoute.params;
     const ctx = await getApotekContext();
+    requireRole(ctx, [ApotekRole.OWNER, ApotekRole.APOTEKER]);
+    requireActiveSubscriptionWrite(ctx);
     const input = voidSaleInput.parse(await req.json());
     const updated = await voidSaleInvoice(ctx, id, input);
     return ok(updated);

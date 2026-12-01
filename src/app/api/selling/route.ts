@@ -1,5 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requireActiveSubscriptionWrite,
+} from "@/lib/apotek-context";
 import { handleRouteError, ok, okPage } from "@/lib/api/response";
 import { saleInvoiceInput, saleListQuery } from "@/lib/validation/selling";
 import { createSaleInvoice } from "@/server/selling/mutations";
@@ -25,6 +28,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const ctx = await getApotekContext();
+    requireActiveSubscriptionWrite(ctx);
     const body = await req.json();
     const input = saleInvoiceInput.parse(body);
     const created = await createSaleInvoice(ctx, input);

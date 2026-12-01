@@ -194,17 +194,40 @@ enum LostSaleReason {
   OTHER
 }
 
+enum ApotekRole {
+  OWNER
+  APOTEKER
+  KASIR
+}
+
+enum SubscriptionPlan {
+  FREE_INTERNAL
+  STARTER
+  PRO
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+}
+
 // ============================================================================
 // TENANT, GUDANG, RAK, PAJAK & SESI KASIR
 // ============================================================================
 
 model Apotek {
-  id        String   @id @default(cuid())
-  code      String   @unique // Contoh: "APT-001"
-  name      String
-  timezone  String   @default("+07:00")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String             @id @default(cuid())
+  code               String             @unique // Contoh: "APT-001"
+  name               String
+  timezone           String             @default("+07:00")
+  planCode           SubscriptionPlan   @default(FREE_INTERNAL)
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  subscriptionEndsAt DateTime?
+  maxUsers           Int                @default(10)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
   warehouses          Warehouse[]
   cashierSessions     CashierSession[]
@@ -239,10 +262,12 @@ model Apotek {
   cashTransactions     CashTransaction[]
   payablePayments      PayablePayment[]
   receivablePayments   ReceivablePayment[]
-  productBundles       ProductBundle[]
+  productBundles        ProductBundle[]
   productPromoDiscounts ProductPromoDiscount[]
-  vouchers             Voucher[]
-  voucherRedemptions   VoucherRedemption[]
+  vouchers              Voucher[]
+  voucherRedemptions    VoucherRedemption[]
+  memberships           ApotekMembership[]
+  authSessions          AuthSession[]
 }
 
 model ApotekProfile {
@@ -1782,4 +1807,57 @@ model VoucherRedemption {
 
   @@index([voucherId, customerId])
   @@index([saleInvoiceId])
+}
+
+
+// ============================================================================
+// AUTENTIKASI MULTI-TENANT, RBAC & SESI PENGGUNA (TAHAP 11)
+// ============================================================================
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  fullName        String
+  passwordHash    String
+  isPlatformAdmin Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberships ApotekMembership[]
+  sessions    AuthSession[]
+}
+
+model ApotekMembership {
+  id        String     @id @default(cuid())
+  userId    String
+  apotekId  String
+  role      ApotekRole @default(KASIR)
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apotek Apotek @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, apotekId])
+  @@index([apotekId, isActive])
+}
+
+model AuthSession {
+  id             String    @id @default(cuid())
+  tokenHash      String    @unique
+  userId         String
+  activeApotekId String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeApotek Apotek @relation(fields: [activeApotekId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([activeApotekId])
 }

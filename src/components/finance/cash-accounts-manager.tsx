@@ -226,6 +226,38 @@ export function CashAccountsManager({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {(() => {
+            const qrisAcc = activeAccounts.find(
+              (a) =>
+                a.accountType === CashAccountType.EWALLET ||
+                a.code === "EWALLET-QRIS",
+            );
+            const bankAcc = activeAccounts.find(
+              (a) => a.accountType === CashAccountType.BANK,
+            );
+            if (!qrisAcc || !bankAcc || qrisAcc.id === bankAcc.id) return null;
+            return (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setFromAccountId(qrisAcc.id);
+                  setToAccountId(bankAcc.id);
+                  setTransferAmount(
+                    D(qrisAcc.currentBalance).gt(0)
+                      ? qrisAcc.currentBalance
+                      : "0",
+                  );
+                  setTransferNotes("Settlement saldo QRIS ke Rekening Bank");
+                  setShowTransferForm(true);
+                  setShowAccountForm(false);
+                }}
+              >
+                <Landmark className="h-4 w-4 text-primary" aria-hidden="true" />
+                Settlement QRIS &rarr; Bank
+              </Button>
+            );
+          })()}
           <Button
             type="button"
             variant="secondary"

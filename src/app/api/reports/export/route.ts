@@ -7,6 +7,8 @@ import {
   getDefectaAnalysis,
   getParetoAnalysis,
 } from "@/server/analytics/queries";
+import { listCashAccounts } from "@/server/finance/accounts";
+import { listCashTransactions } from "@/server/finance/cashbook";
 import {
   getFinancialProfitLossReport,
   getPurchaseReport,
@@ -22,7 +24,8 @@ type ExportType =
   | "kartu-stok"
   | "stok-ed"
   | "pareto"
-  | "defecta";
+  | "defecta"
+  | "buku-kas";
 
 function respondExport(
   filenameBase: string,
@@ -255,6 +258,56 @@ export async function GET(req: NextRequest) {
             Number(r.suggestedOrderQty),
             r.defaultUnitLabel,
             Number(r.lastBuyPrice),
+          ]),
+        );
+      }
+      case "buku-kas": {
+        const accountTypeParam = sp.get("accountType");
+        const [accounts, cashbook] = await Promise.all([
+          listCashAccounts(ctx),
+          listCashTransactions(ctx),
+        ]);
+        const allowedAccIds = accountTypeParam
+          ? new Set(
+              accounts
+                .filter((a) => a.accountType === accountTypeParam)
+                .map((a) => a.id),
+            )
+          : null;
+        const rows = allowedAccIds
+          ? cashbook.items.filter((it) => allowedAccIds.has(it.cashAccountId))
+          : cashbook.items;
+        const label = accountTypeParam ? accountTypeParam.toLowerCase() : "semua";
+
+        return respondExport(
+          `buku-kas-${label}-${todayStr}`,
+          `Buku Kas ${label}`,
+          format,
+          [
+            "Kode",
+            "Tanggal",
+            "Akun Kas",
+            "Tipe",
+            "Kategori",
+            "Bruto",
+            "MDR",
+            "Netto",
+            "Saldo Akhir",
+            "Keterangan",
+            "Referensi",
+          ],
+          rows.map((r) => [
+            r.code,
+            r.transactionDate,
+            r.cashAccountName,
+            r.transactionType,
+            r.category,
+            Number(r.amount),
+            Number(r.mdrFee),
+            Number(r.netAmount),
+            Number(r.balanceAfter),
+            r.description,
+            r.referenceCode ?? "-",
           ]),
         );
       }

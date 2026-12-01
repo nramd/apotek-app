@@ -104,6 +104,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   // Split payment channels
   const [payCash, setPayCash] = useState("0");
   const [payQris, setPayQris] = useState("0");
+  const [qrisRef, setQrisRef] = useState("");
   const [payTransfer, setPayTransfer] = useState("0");
   const [payEdc, setPayEdc] = useState("0");
   const [payCredit, setPayCredit] = useState("0");
@@ -452,6 +453,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               channelId: PaymentChannelId.QRIS,
               label: "QRIS",
               amount: payQris || "0",
+              ...(qrisRef.trim() ? { qrisRef: qrisRef.trim() } : {}),
             },
             {
               channelId: PaymentChannelId.BANK_TRANSFER,
@@ -498,6 +500,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         setVoucherError(null);
         setPayCash("0");
         setPayQris("0");
+        setQrisRef("");
         setPayTransfer("0");
         setPayEdc("0");
         setPayCredit("0");
@@ -526,6 +529,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     setVoucherError(null);
     setPayCash("0");
     setPayQris("0");
+    setQrisRef("");
     setPayTransfer("0");
     setPayEdc("0");
     setPayCredit("0");
@@ -1807,6 +1811,15 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 <MoneyInput value={payCredit} onChange={setPayCredit} />
               </Field>
             </div>
+            {D(payQris || "0").gt(0) && (
+              <Field label="Nomor Referensi / Approval QRIS (Opsional)">
+                <Input
+                  value={qrisRef}
+                  onChange={(e) => setQrisRef(e.target.value)}
+                  placeholder="Mis. QRIS-RRN / ID transaksi merchant"
+                />
+              </Field>
+            )}
 
             <div className="space-y-1 border-t border-slate-100 pt-2 text-xs">
               <div className="flex justify-between text-slate-600">

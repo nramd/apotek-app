@@ -1,7 +1,11 @@
 "use client";
 
-import { CashTransactionCategory, CashTransactionType } from "@prisma/client";
-import { Plus } from "lucide-react";
+import {
+  CashAccountType,
+  CashTransactionCategory,
+  CashTransactionType,
+} from "@prisma/client";
+import { Download, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form-controls";
 import { MoneyInput } from "@/components/ui/money-input";
 import { formatRupiah } from "@/lib/currency";
+import { D, roundMoney } from "@/lib/decimal";
 import type {
   CashAccountDto,
   CashbookSummaryDto,
@@ -50,6 +55,9 @@ export function CashbookManager({
   todayStr: string;
 }) {
   const router = useRouter();
+  const [accountTypeTab, setAccountTypeTab] = useState<
+    "ALL" | CashAccountType
+  >("ALL");
   const [filterAccountId, setFilterAccountId] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
@@ -76,14 +84,60 @@ export function CashbookManager({
   const [description, setDescription] = useState("");
   const [referenceCode, setReferenceCode] = useState("");
 
+  const accountTypeMap = useMemo(
+    () => new Map(accounts.map((a) => [a.id, a.accountType])),
+    [accounts],
+  );
+
   const filteredItems = useMemo(() => {
     return initialItems.filter((it) => {
+      if (
+        accountTypeTab !== "ALL" &&
+        accountTypeMap.get(it.cashAccountId) !== accountTypeTab
+      ) {
+        return false;
+      }
       if (filterAccountId && it.cashAccountId !== filterAccountId) return false;
       if (filterType && it.transactionType !== filterType) return false;
       if (filterCategory && it.category !== filterCategory) return false;
       return true;
     });
-  }, [initialItems, filterAccountId, filterType, filterCategory]);
+  }, [
+    initialItems,
+    accountTypeTab,
+    accountTypeMap,
+    filterAccountId,
+    filterType,
+    filterCategory,
+  ]);
+
+  const tabSummary = useMemo(() => {
+    if (accountTypeTab === "ALL") return initialSummary;
+    let totalIn = D(0);
+    let totalOut = D(0);
+    let totalOperatingExpense = D(0);
+    let totalMdrFee = D(0);
+    for (const it of filteredItems) {
+      totalMdrFee = roundMoney(totalMdrFee.add(D(it.mdrFee)));
+      if (it.transactionType === CashTransactionType.IN) {
+        totalIn = roundMoney(totalIn.add(D(it.netAmount)));
+      } else {
+        totalOut = roundMoney(totalOut.add(D(it.netAmount)));
+        if (it.category === CashTransactionCategory.OPERATING_EXPENSE) {
+          totalOperatingExpense = roundMoney(
+            totalOperatingExpense.add(D(it.amount)),
+          );
+        }
+      }
+    }
+    return {
+      totalIn: totalIn.toFixed(2),
+      totalOut: totalOut.toFixed(2),
+      netFlow: roundMoney(totalIn.sub(totalOut)).toFixed(2),
+      totalOperatingExpense: totalOperatingExpense.toFixed(2),
+      totalMdrFee: totalMdrFee.toFixed(2),
+    };
+  }, [accountTypeTab, initialSummary, filteredItems]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -136,13 +190,50 @@ export function CashbookManager({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { key: "ALL" as const, label: "Semua Akun" },
+            { key: CashAccountType.CASH, label: "Kas Tunai (Laci)" },
+            { key: CashAccountType.EWALLET, label: "QRIS / E-Wallet" },
+            { key: CashAccountType.BANK, label: "Rekening Bank" },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setAccountTypeTab(tab.key);
+                setFilterAccountId("");
+              }}
+              className={`h-8 cursor-pointer rounded-lg px-3 text-xs font-semibold transition-colors ${
+                accountTypeTab === tab.key
+                  ? "bg-primary text-white shadow-2xs"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <a
+          href={`/api/reports/export?type=buku-kas${
+            accountTypeTab !== "ALL" ? `&accountType=${accountTypeTab}` : ""
+          }&format=csv`}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          Export CSV
+        </a>
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="erp-card p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Total Kas Masuk (Netto)
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
-            {formatRupiah(initialSummary.totalIn)}
+            {formatRupiah(tabSummary.totalIn)}
           </p>
         </div>
         <div className="erp-card p-3.5">
@@ -150,7 +241,7 @@ export function CashbookManager({
             Total Kas Keluar
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
-            {formatRupiah(initialSummary.totalOut)}
+            {formatRupiah(tabSummary.totalOut)}
           </p>
         </div>
         <div className="erp-card p-3.5">
@@ -158,15 +249,19 @@ export function CashbookManager({
             Arus Kas Bersih
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-primary">
-            {formatRupiah(initialSummary.netFlow)}
+            {formatRupiah(tabSummary.netFlow)}
           </p>
         </div>
         <div className="erp-card p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Beban Operasional
+            Beban Ops / MDR
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-amber-700">
-            {formatRupiah(initialSummary.totalOperatingExpense)}
+            {formatRupiah(
+              D(tabSummary.totalOperatingExpense)
+                .add(D(tabSummary.totalMdrFee))
+                .toFixed(2),
+            )}
           </p>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   Clock,
   PanelLeft,
   Pill,
@@ -7,7 +8,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getApotekContext } from "@/lib/apotek-context";
+import { UserMenu } from "@/components/layout/user-menu";
+import { getPageApotekContext } from "@/lib/apotek-context";
 
 function formatSessionTime(date: Date): string {
   return new Intl.DateTimeFormat("id-ID", {
@@ -19,7 +21,7 @@ function formatSessionTime(date: Date): string {
 
 export async function HeaderStatus() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
 
   return (
     <div className="flex h-full items-center justify-between gap-3 px-4 text-xs text-chrome-ink">
@@ -58,6 +60,13 @@ export async function HeaderStatus() {
       </div>
 
       <div className="flex items-center gap-2">
+        {ctx.isReadOnly && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-800 ring-1 ring-rose-300">
+            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+            Mode Read-Only
+          </span>
+        )}
+
         <Link
           href="/kasir"
           className="hidden items-center gap-1.5 rounded-lg border border-chrome-border bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-chrome-ink transition-colors hover:bg-white sm:inline-flex"
@@ -95,10 +104,16 @@ export async function HeaderStatus() {
           </Link>
         )}
 
-        <div className="hidden items-center gap-1 text-[11px] text-chrome-muted xl:flex">
+        <div className="hidden items-center gap-1 text-[11px] text-chrome-muted 2xl:flex">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="tabular-nums">WIB ({ctx.apotek.timezone})</span>
         </div>
+
+        <UserMenu
+          user={ctx.user}
+          activeApotekId={ctx.apotek.id}
+          memberships={ctx.memberships}
+        />
       </div>
     </div>
   );

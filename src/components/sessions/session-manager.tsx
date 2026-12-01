@@ -172,29 +172,68 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
               </div>
             </div>
 
-            <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                Rincian Penerimaan per Kanal Bayar
-              </h3>
-              <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-                {active.channelTotals.map((ch) => (
-                  <div
-                    key={ch.channelId}
-                    className="flex items-center justify-between px-3 py-2 text-xs"
-                  >
-                    <span className="font-medium text-slate-700">{ch.label}</span>
-                    <span className="font-semibold tabular-nums text-slate-900">
-                      {formatRupiah(ch.amount)}
+            <div className="space-y-3">
+              <div>
+                <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  1. Kas Fisik Laci (Tunai)
+                </h3>
+                <div className="divide-y divide-slate-100 rounded-lg border border-emerald-200 bg-emerald-50/40">
+                  {active.channelTotals
+                    .filter((ch) => ch.channelId === "PETTYCASH")
+                    .map((ch) => (
+                      <div
+                        key={ch.channelId}
+                        className="flex items-center justify-between px-3 py-2 text-xs"
+                      >
+                        <span className="font-semibold text-slate-800">
+                          {ch.label}
+                        </span>
+                        <span className="font-bold tabular-nums text-emerald-800">
+                          {formatRupiah(ch.amount)}
+                        </span>
+                      </div>
+                    ))}
+                  <div className="flex items-center justify-between px-3 py-2 text-xs">
+                    <span className="font-medium text-slate-600">
+                      Total Kembalian Tunai Diberikan
+                    </span>
+                    <span className="font-semibold tabular-nums text-rose-700">
+                      - {formatRupiah(active.totalChange)}
                     </span>
                   </div>
-                ))}
-                <div className="flex items-center justify-between bg-surface-subtle px-3 py-2 text-xs">
-                  <span className="font-medium text-slate-600">
-                    Total Kembalian Tunai Diberikan
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                    2. Penerimaan Non-Tunai (QRIS, Bank, EDC, Kredit)
+                  </h3>
+                  <span className="text-xs font-bold tabular-nums text-sky-800">
+                    {formatRupiah(
+                      active.channelTotals
+                        .filter((ch) => ch.channelId !== "PETTYCASH")
+                        .reduce((acc, ch) => roundMoney(acc.add(D(ch.amount))), D(0))
+                        .toFixed(2),
+                    )}
                   </span>
-                  <span className="font-semibold tabular-nums text-rose-700">
-                    - {formatRupiah(active.totalChange)}
-                  </span>
+                </div>
+                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                  {active.channelTotals
+                    .filter((ch) => ch.channelId !== "PETTYCASH")
+                    .map((ch) => (
+                      <div
+                        key={ch.channelId}
+                        className="flex items-center justify-between px-3 py-2 text-xs"
+                      >
+                        <span className="font-medium text-slate-700">
+                          {ch.label}
+                        </span>
+                        <span className="font-semibold tabular-nums text-slate-900">
+                          {formatRupiah(ch.amount)}
+                        </span>
+                      </div>
+                    ))}
                 </div>
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ApotekRole } from "@prisma/client";
 import {
   BarChart3,
   Boxes,
@@ -12,6 +13,7 @@ import {
   Pill,
   Search,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   Store,
   Tag,
@@ -22,6 +24,7 @@ import {
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { canAccessNavGroup } from "@/lib/auth/permissions";
 
 type SubNavItem = {
   label: string;
@@ -176,7 +179,15 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Profil & Legalitas", href: "/pengaturan/profil" },
       { label: "Konfigurasi Sistem", href: "/pengaturan/konfigurasi" },
       { label: "Metode Pembayaran", href: "/pengaturan/metode-pembayaran" },
+      { label: "Pengguna & Role", href: "/pengaturan/pengguna" },
     ],
+  },
+  {
+    id: "admin",
+    title: "Platform SaaS",
+    icon: ShieldCheck,
+    matchPrefixes: ["/admin"],
+    items: [{ label: "Panel SaaS (Tenant)", href: "/admin/tenants" }],
   },
 ];
 
@@ -243,38 +254,61 @@ function isSubItemActive(
   return pathname === hrefPath || pathname.startsWith(`${hrefPath}/`);
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+export type SidebarUserProps = {
+  role?: ApotekRole;
+  isPlatformAdmin?: boolean;
+  apotekCode?: string;
+  apotekName?: string;
+};
+
+function SidebarContent({
+  onNavigate,
+  role = "OWNER",
+  isPlatformAdmin = false,
+  apotekCode = "APT-001",
+  apotekName = "Apotek Utama",
+}: SidebarUserProps & { onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
   const [menuQuery, setMenuQuery] = useState("");
   const [toggledGroupId, setToggledGroupId] = useState<string | null>(null);
 
+  const visibleGroups = useMemo(
+    () =>
+      NAV_GROUPS.filter((g) =>
+        canAccessNavGroup(g.id, role, isPlatformAdmin),
+      ),
+    [role, isPlatformAdmin],
+  );
+
   const activeGroupId = useMemo(() => {
-    const found = NAV_GROUPS.find((g) =>
+    const found = visibleGroups.find((g) =>
       isPathMatchingPrefix(pathname, g.matchPrefixes),
     );
     return found?.id ?? "beranda";
-  }, [pathname]);
+  }, [pathname, visibleGroups]);
 
   const expandedGroupId = toggledGroupId ?? activeGroupId;
 
   const filteredGroups = useMemo(() => {
     const q = menuQuery.trim().toLowerCase();
-    if (!q) return NAV_GROUPS;
-    return NAV_GROUPS.map((group) => {
-      const titleMatch = group.title.toLowerCase().includes(q);
-      if (!group.items) {
-        return titleMatch ? group : null;
-      }
-      const matchedItems = group.items.filter((it) =>
-        it.label.toLowerCase().includes(q),
-      );
-      if (titleMatch) return group;
-      if (matchedItems.length > 0) return { ...group, items: matchedItems };
-      return null;
-    }).filter((g): g is NavGroup => g !== null);
-  }, [menuQuery]);
+    if (!q) return visibleGroups;
+    return visibleGroups
+      .map((group) => {
+        const titleMatch = group.title.toLowerCase().includes(q);
+        if (!group.items) {
+          return titleMatch ? group : null;
+        }
+        const matchedItems = group.items.filter((it) =>
+          it.label.toLowerCase().includes(q),
+        );
+        if (titleMatch) return group;
+        if (matchedItems.length > 0) return { ...group, items: matchedItems };
+        return null;
+      })
+      .filter((g): g is NavGroup => g !== null);
+  }, [menuQuery, visibleGroups]);
 
   return (
     <div className="flex h-full flex-col bg-chrome text-chrome-ink">
@@ -290,10 +324,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold leading-tight text-chrome-ink">
-              Apotek Utama
+              {apotekName}
             </p>
             <p className="truncate font-mono text-[11px] text-chrome-muted">
-              ID APT-001 · FEFO POS
+              ID {apotekCode} · FEFO POS
             </p>
           </div>
         </Link>
@@ -450,7 +484,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function AppSidebar() {
+export function AppSidebar(props: SidebarUserProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -481,14 +515,14 @@ export function AppSidebar() {
             >
               <X className="h-4 w-4" />
             </button>
-            <SidebarContent onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent {...props} onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
       )}
 
       <aside className="hidden w-[248px] shrink-0 border-r border-chrome-border lg:block print:hidden">
         <div className="sticky top-0 h-dvh">
-          <SidebarContent />
+          <SidebarContent {...props} />
         </div>
       </aside>
     </>

@@ -1396,6 +1396,57 @@ export async function voidSaleInvoice(
       }
     }
 
+    // Pulihkan kuota paket bundling bila struk memuat item bundling
+    const bundleSaleItems = await tx.saleItem.findMany({
+      where: { saleInvoiceId: id, bundleId: { not: null } },
+      select: {
+        bundleId: true,
+        productId: true,
+        packagingUnitId: true,
+        qty: true,
+      },
+    });
+    const firstItemPerBundle = new Map<
+      string,
+      { productId: string; packagingUnitId: string; qty: Prisma.Decimal }
+    >();
+    for (const bi of bundleSaleItems) {
+      if (bi.bundleId && !firstItemPerBundle.has(bi.bundleId)) {
+        firstItemPerBundle.set(bi.bundleId, {
+          productId: bi.productId,
+          packagingUnitId: bi.packagingUnitId,
+          qty: bi.qty,
+        });
+      }
+    }
+    for (const [bundleId, sample] of firstItemPerBundle.entries()) {
+      const defComp = await tx.productBundleItem.findFirst({
+        where: {
+          bundleId,
+          productId: sample.productId,
+          packagingUnitId: sample.packagingUnitId,
+        },
+        select: { qty: true },
+      });
+      const bundleQtySold =
+        defComp && D(defComp.qty).gt(0)
+          ? Math.max(1, Math.round(D(sample.qty).div(D(defComp.qty)).toNumber()))
+          : 1;
+      const lockedB = await tx.$queryRaw<{ id: string; usedCount: number }[]>`
+        SELECT "id", "usedCount" FROM "ProductBundle"
+        WHERE "id" = ${bundleId} AND "apotekId" = ${ctx.apotek.id}
+        FOR UPDATE
+      `;
+      if (lockedB[0] && lockedB[0].usedCount > 0) {
+        await tx.productBundle.update({
+          where: { id: lockedB[0].id },
+          data: {
+            usedCount: Math.max(0, lockedB[0].usedCount - bundleQtySold),
+          },
+        });
+      }
+    }
+
     await tx.saleInvoice.update({
       where: { id },
       data: {
