@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrescriptionFileManager } from "@/components/prescriptions/prescription-file-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { listPrescriptionFiles } from "@/server/prescriptions/files";
 import { getPrescriptionFormLookups } from "@/server/prescriptions/queries";
 
 async function PrescriptionFilesLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const [files, lookups] = await Promise.all([
     listPrescriptionFiles(ctx),
     getPrescriptionFormLookups(ctx),

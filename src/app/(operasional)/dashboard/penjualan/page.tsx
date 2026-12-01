@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { getSalesDashboard } from "@/server/dashboards/queries";
 
@@ -34,7 +34,7 @@ async function SalesDashboardLoader({
       ? sp.to
       : todayStr;
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const data = await getSalesDashboard(ctx, from, to);
 
   const maxRev = Math.max(

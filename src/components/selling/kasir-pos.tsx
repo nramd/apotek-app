@@ -14,6 +14,7 @@ import {
   ChevronUp,
   Clock,
   FileText,
+  Keyboard,
   Minus,
   Package,
   PauseCircle,
@@ -98,6 +99,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     lookups.heldCarts ?? [],
   );
   const [showHeldDrawer, setShowHeldDrawer] = useState(false);
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const [holding, setHolding] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -697,12 +699,44 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     }
   }
 
-  // Keyboard shortcuts matching POS workflow: Shift+Enter (focus search), F2 (pay), F6 (doctor), F7 (customer), Ctrl+D (Tebus Resep)
+  // Keyboard shortcuts POS: F1 (Panduan), F3/Ctrl+K/Shift+Enter (Cari), F2/F8 (Bayar), F4/F9 (Tunda), F10 (Tunai Pas), F6/F7 (Dokter/Pasien), Ctrl+D (Resep), Esc
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (e.shiftKey && e.key === "Enter") {
+      if (e.key === "F1") {
+        e.preventDefault();
+        setShowShortcutHelp((v) => !v);
+        return;
+      }
+      if (e.key === "Escape") {
+        if (showShortcutHelp) {
+          e.preventDefault();
+          setShowShortcutHelp(false);
+          return;
+        }
+        if (edWarningMsg) {
+          e.preventDefault();
+          setEdWarningMsg(null);
+          return;
+        }
+        if (showHeldDrawer) {
+          e.preventDefault();
+          setShowHeldDrawer(false);
+          return;
+        }
+        if (document.activeElement === searchInputRef.current && search) {
+          e.preventDefault();
+          setSearch("");
+        }
+        return;
+      }
+      if (
+        (e.shiftKey && e.key === "Enter") ||
+        e.key === "F3" ||
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")
+      ) {
         e.preventDefault();
         searchInputRef.current?.focus();
+        searchInputRef.current?.select();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
@@ -720,14 +754,24 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         customerSelectRef.current?.focus();
         return;
       }
-      if (e.key === "F2") {
+      if (e.key === "F10") {
+        e.preventDefault();
+        setPayCash(grandTotal.toFixed(0));
+        setPayQris("0");
+        setPayTransfer("0");
+        setPayEdc("0");
+        setPayCredit("0");
+        setToastMsg("Nominal tunai diisi pas");
+        return;
+      }
+      if (e.key === "F2" || e.key === "F8") {
         e.preventDefault();
         if (canCheckout) {
           void submitCheckout(false);
         }
         return;
       }
-      if (e.key === "F4") {
+      if (e.key === "F4" || e.key === "F9") {
         e.preventDefault();
         void handleHoldCart();
       }
@@ -735,7 +779,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canCheckout, cart, selectedRxIds, payCash, payQris, payTransfer, payEdc, payCredit, customerId, physicianId, discountType, discountPercentage, priceDiscount, priceShipping, priceEmbalase, priceService, notes]);
+  }, [canCheckout, cart, selectedRxIds, payCash, payQris, payTransfer, payEdc, payCredit, customerId, physicianId, discountType, discountPercentage, priceDiscount, priceShipping, priceEmbalase, priceService, notes, grandTotal, showShortcutHelp, showHeldDrawer, edWarningMsg, search]);
 
   return (
     <div className="space-y-3">
@@ -1885,15 +1929,84 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-chrome-muted">
-          <span className="hidden md:inline">
-            Shortcut: <b>Shift+↵</b> Cari · <b>F4</b> Tunda · <b>F7</b> Pasien · <b>F6</b> Dokter · <b>F2</b> Bayar
+          <span className="hidden lg:inline">
+            Shortcut: <b>F3 / Ctrl+K</b> Cari · <b>F10</b> Tunai Pas · <b>F4 / F9</b> Tunda · <b>F2 / F8</b> Bayar
           </span>
+          <button
+            type="button"
+            onClick={() => setShowShortcutHelp(true)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-chrome-border bg-white px-2.5 py-1 font-semibold text-chrome-ink hover:bg-slate-50"
+          >
+            <Keyboard className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span>Shortcut (F1)</span>
+          </button>
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-chrome-border bg-white px-2.5 py-1 font-semibold text-chrome-ink">
             <Warehouse className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {lookups.warehouse.name}
           </span>
         </div>
       </div>
+
+      {showShortcutHelp && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pos-shortcut-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="erp-card w-full max-w-md space-y-4 p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Keyboard className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h2 id="pos-shortcut-title" className="text-sm font-bold text-heading">
+                  Panduan Shortcut Keyboard POS
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup panduan shortcut"
+                onClick={() => setShowShortcutHelp(false)}
+                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="divide-y divide-slate-100 text-xs">
+              {[
+                { key: "F3 / Ctrl+K / Shift+↵", desc: "Fokus & blok kolom pencarian / scan barcode" },
+                { key: "F2 / F8", desc: "Proses Bayar & cetak struk checkout" },
+                { key: "F10", desc: "Isi nominal Tunai pas sesuai Grand Total" },
+                { key: "F4 / F9", desc: "Tunda transaksi aktif ke antrean" },
+                { key: "F7 / F6", desc: "Fokus pilihan Pasien / Dokter" },
+                { key: "Ctrl + D", desc: "Buka / tutup panel Tebus Resep" },
+                { key: "F1", desc: "Buka / tutup panduan shortcut ini" },
+                { key: "Esc", desc: "Tutup modal/drawer atau bersihkan kolom cari" },
+              ].map((item) => (
+                <div
+                  key={item.key}
+                  className="flex items-center justify-between gap-3 py-2"
+                >
+                  <span className="text-slate-600">{item.desc}</span>
+                  <kbd className="shrink-0 rounded border border-slate-200 bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
+                    {item.key}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setShowShortcutHelp(false)}
+              >
+                Tutup (Esc)
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

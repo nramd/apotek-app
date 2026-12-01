@@ -4,12 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { KasirPos } from "@/components/selling/kasir-pos";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { getKasirPosLookups } from "@/server/selling/queries";
 
 async function KasirPosLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const lookups = await getKasirPosLookups(ctx);
   return <KasirPos lookups={lookups} />;
 }

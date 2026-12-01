@@ -1,6 +1,10 @@
 import { ApotekRole, AuditAction } from "@prisma/client";
 import type { NextRequest } from "next/server";
-import { getApotekContext, requireRole } from "@/lib/apotek-context";
+import {
+  getApotekContext,
+  requirePermission,
+  requireRole,
+} from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError } from "@/lib/api/response";
 import { toCsv, toExcelXml } from "@/lib/export-table";
@@ -76,6 +80,7 @@ export async function GET(req: NextRequest) {
 
     switch (type) {
       case "laba-rugi": {
+        requirePermission(ctx, "REPORTS_FINANCIAL");
         const pl = await getFinancialProfitLossReport(ctx, from, to);
         const rows: (string | number)[][] = [
           ["Periode", `${pl.from} s/d ${pl.to}`],
@@ -109,6 +114,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "penjualan": {
+        requirePermission(ctx, "REPORTS_FINANCIAL");
         const sales = await getSalesProfitReport(ctx, from, to);
         return respondExport(
           `laporan-penjualan-${from}_${to}`,
@@ -126,6 +132,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "pembelian": {
+        requirePermission(ctx, "REPORTS_FINANCIAL");
         const pur = await getPurchaseReport(ctx, from, to);
         return respondExport(
           `laporan-pembelian-${from}_${to}`,
@@ -154,6 +161,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "kartu-stok": {
+        requirePermission(ctx, "REPORTS_FINANCIAL");
         const warehouseId = sp.get("warehouseId") || null;
         const sc = await getStockCardReport(ctx, { from, to, warehouseId });
         return respondExport(
@@ -183,6 +191,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "stok-ed": {
+        requirePermission(ctx, "REPORTS_FINANCIAL");
         const stockEd = await getStockAndEdReport(ctx);
         return respondExport(
           `laporan-ed-${todayStr}`,
@@ -202,6 +211,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "pareto": {
+        requirePermission(ctx, "ANALYTICS_MANAGE");
         const metric = sp.get("metric") === "QTY" ? "QTY" : "REVENUE";
         const pareto = await getParetoAnalysis(ctx, { from, to, metric });
         return respondExport(
@@ -233,6 +243,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "defecta": {
+        requirePermission(ctx, "ANALYTICS_MANAGE");
         const defecta = await getDefectaAnalysis(ctx);
         return respondExport(
           `analisis-defecta-${todayStr}`,
@@ -265,6 +276,7 @@ export async function GET(req: NextRequest) {
         );
       }
       case "buku-kas": {
+        requirePermission(ctx, "FINANCE_MANAGE");
         const accountTypeParam = sp.get("accountType");
         const [accounts, cashbook] = await Promise.all([
           listCashAccounts(ctx),

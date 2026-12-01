@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LostSalesManager } from "@/components/selling/lost-sales-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { listLostSales } from "@/server/selling/lost-sales";
 import { getKasirPosLookups } from "@/server/selling/queries";
 
 async function LostSalesLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const [lostData, lookups] = await Promise.all([
     listLostSales(ctx),
     getKasirPosLookups(ctx),

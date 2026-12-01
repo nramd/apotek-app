@@ -15,7 +15,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { formatRupiah } from "@/lib/currency";
 import { getDashboardSummary } from "@/server/products/queries";
 
@@ -47,7 +47,7 @@ function buildDonutGradientStops(
 
 async function DashboardContent() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const summary = await getDashboardSummary(ctx);
 
   const topKpis = [

@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SaleReturnManager } from "@/components/selling/sale-return-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import {
   listReturnableSaleInvoices,
   listSaleReturns,
@@ -14,7 +14,7 @@ async function SaleReturnsLoader({
   searchParamsPromise: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await connection();
-  const [ctx, sp] = await Promise.all([getApotekContext(), searchParamsPromise]);
+  const [ctx, sp] = await Promise.all([getPageApotekContext(), searchParamsPromise]);
   const [returns, returnable] = await Promise.all([
     listSaleReturns(ctx),
     listReturnableSaleInvoices(ctx),

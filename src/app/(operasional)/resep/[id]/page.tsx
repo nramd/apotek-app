@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { CancelPrescriptionAction } from "@/components/prescriptions/cancel-prescription-action";
 import { Badge, DrugClassBadge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { getPrescriptionDetail } from "@/server/prescriptions/queries";
@@ -19,7 +19,7 @@ async function PrescriptionDetailLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
 
   let rx;
   try {

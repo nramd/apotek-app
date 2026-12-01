@@ -1,4 +1,4 @@
-import { Barcode, Plus } from "lucide-react";
+import { Barcode, FileSpreadsheet, Plus } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -124,6 +124,13 @@ export default function MasterProdukPage(props: PageProps<"/master/produk">) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/master/produk/import"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-primary" />
+            Import CSV/Excel
+          </Link>
           <Link
             href="/master/produk/barcode"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"

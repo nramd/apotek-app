@@ -9,6 +9,7 @@ import {
 } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { handleRouteError, ok } from "@/lib/api/response";
+import { detectImageMagicExt } from "@/lib/image-magic";
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const MIME_TO_EXT: Record<string, string> = {
@@ -46,12 +47,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const buffer = Buffer.from(await entry.arrayBuffer());
+    const detectedExt = detectImageMagicExt(buffer);
+    if (!detectedExt) {
+      throw new AppError(
+        400,
+        "INVALID_FILE_SIGNATURE",
+        "Isi file tidak cocok dengan format gambar JPG, PNG, atau WEBP yang valid.",
+      );
+    }
+
     const uploadDir = path.join(process.cwd(), "storage", "uploads", "invoices");
     await mkdir(uploadDir, { recursive: true });
 
-    const filename = `${ctx.apotek.id}_${randomUUID()}.${ext}`;
+    const filename = `${ctx.apotek.id}_${randomUUID()}.${detectedExt}`;
     const targetPath = path.join(uploadDir, filename);
-    const buffer = Buffer.from(await entry.arrayBuffer());
     await writeFile(targetPath, buffer);
 
     return ok({ url: `/api/uploads/invoice-image/${filename}`, filename }, { status: 201 });

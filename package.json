@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bootstrap:prod": "tsx scripts/bootstrap-prod.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

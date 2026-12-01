@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrescriptionFileDetailView } from "@/components/prescriptions/prescription-file-detail";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { getPrescriptionFileDetail } from "@/server/prescriptions/files";
 
@@ -16,7 +16,7 @@ async function RxFileDetailLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
 
   let file;
   try {

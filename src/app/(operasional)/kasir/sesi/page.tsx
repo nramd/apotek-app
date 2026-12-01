@@ -3,12 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SessionManager } from "@/components/sessions/session-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { getSessionDashboard } from "@/server/sessions/queries";
 
 async function SessionLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const initial = await getSessionDashboard(ctx);
   return <SessionManager initial={initial} />;
 }

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { VoidSaleAction } from "@/components/selling/void-sale-action";
 import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D } from "@/lib/decimal";
@@ -19,7 +19,7 @@ async function SaleDetailLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
 
   let sale;
   try {

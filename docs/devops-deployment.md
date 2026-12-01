@@ -19,10 +19,19 @@ Dokumen ini merangkum konfigurasi produksi untuk menjalankan ERP Apotek (`Next.j
    Container `app` secara otomatis menjalankan `scripts/docker-entrypoint.sh` (`npx prisma migrate deploy && exec node server.js`).
 
 3. Mengisi data awal (hanya sekali pada database baru):
-   ```bash
-   docker compose exec app npx tsx prisma/seed.ts
-   ```
-   *Catatan: setelah login pertama sebagai `admin@apotek.local`, segera ganti password default `Apotek123!` melalui menu **Pengaturan -> Pengguna & Role**.*
+   - **Untuk instalasi produksi apotek nyata (bersih tanpa data dummy):**
+     ```bash
+     docker compose exec \
+       -e BOOTSTRAP_OWNER_EMAIL="owner@apotekanda.id" \
+       -e BOOTSTRAP_OWNER_PASSWORD="PasswordKuatMinimal8Karakter!" \
+       -e BOOTSTRAP_APOTEK_NAME="Apotek Anda" \
+       app npx tsx scripts/bootstrap-prod.ts
+     ```
+   - **Untuk lingkungan uji/demo lokal (dengan data contoh obat & transaksi):**
+     ```bash
+     docker compose exec app npx tsx prisma/seed.ts
+     ```
+     *Catatan: setelah login uji sebagai `admin@apotek.local`, segera ganti password default `Apotek123!` melalui menu **Pengaturan -> Pengguna & Role**.*
 
 4. Memeriksa status kesehatan aplikasi:
    ```bash

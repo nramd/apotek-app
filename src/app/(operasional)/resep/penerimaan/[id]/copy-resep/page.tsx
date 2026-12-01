@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrintButton } from "@/components/ui/print-button";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber } from "@/lib/currency";
 import { getPrescriptionFileDetail } from "@/server/prescriptions/files";
@@ -18,7 +18,7 @@ async function CopyResepLoader({
 }) {
   await connection();
   const { id } = await paramsPromise;
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
 
   let file;
   try {

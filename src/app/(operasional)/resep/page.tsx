@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState, TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { formatRupiah } from "@/lib/currency";
 import { prescriptionListQuery } from "@/lib/validation/prescription";
 import { listPrescriptions } from "@/server/prescriptions/queries";
@@ -34,7 +34,7 @@ async function PrescriptionListLoader({
   });
   const query = parsed.success ? parsed.data : { page: 1, pageSize: 25 };
 
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const { items, meta } = await listPrescriptions(ctx, query);
 
   const statusTabs: { key: string; label: string }[] = [

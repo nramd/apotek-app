@@ -4,12 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ConcoctionTemplateManager } from "@/components/prescriptions/concoction-template-manager";
 import { TableSkeleton } from "@/components/ui/table-shell";
-import { getApotekContext } from "@/lib/apotek-context";
+import { getPageApotekContext } from "@/lib/apotek-context";
 import { getPrescriptionFormLookups } from "@/server/prescriptions/queries";
 
 async function RacikanLoader() {
   await connection();
-  const ctx = await getApotekContext();
+  const ctx = await getPageApotekContext();
   const lookups = await getPrescriptionFormLookups(ctx);
   return (
     <ConcoctionTemplateManager
