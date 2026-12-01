@@ -1,7 +1,10 @@
 import "server-only";
 import {
+  CashTransactionCategory,
+  CashTransactionType,
   ContactType,
   LedgerReferenceType,
+  PaymentChannelId,
   PaymentMethod,
   Prisma,
   PurchaseInvoiceStatus,
@@ -24,6 +27,8 @@ import type {
   PurchaseInvoiceInput,
   VoidPurchaseInput,
 } from "@/lib/validation/purchasing";
+import { resolveCashAccountForChannel } from "@/server/finance/accounts";
+import { recordCashMovement } from "@/server/finance/cashbook";
 import type { PurchaseInvoiceDetail } from "@/server/purchasing/dto";
 import { getPurchaseInvoiceDetail } from "@/server/purchasing/queries";
 
@@ -229,6 +234,38 @@ async function postPurchaseInvoiceEffects(
 
   if (ledgerRows.length > 0) {
     await tx.ledgerEntry.createMany({ data: ledgerRows });
+  }
+
+  if (params.paymentMethod !== PaymentMethod.KREDIT && params.grandTotal.gt(0)) {
+    const channelMap: Record<
+      Exclude<PaymentMethod, "KREDIT">,
+      PaymentChannelId
+    > = {
+      [PaymentMethod.TUNAI]: PaymentChannelId.PETTYCASH,
+      [PaymentMethod.QRIS]: PaymentChannelId.QRIS,
+      [PaymentMethod.TRANSFER]: PaymentChannelId.BANK_TRANSFER,
+      [PaymentMethod.DEBIT]: PaymentChannelId.EDC,
+    };
+    const channelId = channelMap[params.paymentMethod];
+    const resolvedAcc = await resolveCashAccountForChannel(
+      tx,
+      ctx.apotek.id,
+      channelId,
+    );
+    if (resolvedAcc) {
+      await recordCashMovement(tx, {
+        apotekId: ctx.apotek.id,
+        cashAccountId: resolvedAcc.cashAccountId,
+        transactionType: CashTransactionType.OUT,
+        category: CashTransactionCategory.PURCHASE_PAYMENT,
+        amount: params.grandTotal,
+        transactionDate: params.suppliedAt,
+        description: `Pembayaran Pembelian ${params.invoiceCode} (${params.supplierName})`,
+        referenceCode: params.invoiceCode,
+        purchaseInvoiceId: params.invoiceId,
+        createdByUserId: ctx.userId,
+      });
+    }
   }
 
   if (params.purchaseOrderId) {
@@ -852,6 +889,29 @@ export async function voidPurchaseInvoice(
           notes: `Pembalik Void Faktur ${invoice.invoiceCode}: ${input.voidedNotes}`,
           userCreatedAt: now,
         })),
+      });
+    }
+
+    // Balik mutasi kas pembelian tunai/non-kredit bila ada
+    const origCashRows = await tx.cashTransaction.findMany({
+      where: {
+        apotekId: ctx.apotek.id,
+        purchaseInvoiceId: id,
+        transactionType: CashTransactionType.OUT,
+      },
+    });
+    for (const cRow of origCashRows) {
+      await recordCashMovement(tx, {
+        apotekId: ctx.apotek.id,
+        cashAccountId: cRow.cashAccountId,
+        transactionType: CashTransactionType.IN,
+        category: CashTransactionCategory.PURCHASE_RETURN_REFUND,
+        amount: cRow.netAmount,
+        transactionDate: new Date(),
+        description: `Pembalik Void Pembelian ${invoice.invoiceCode}: ${input.voidedNotes}`,
+        referenceCode: invoice.invoiceCode,
+        purchaseInvoiceId: id,
+        createdByUserId: ctx.userId,
       });
     }
 

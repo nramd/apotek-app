@@ -1,6 +1,8 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import {
+  CashTransactionCategory,
+  CashTransactionType,
   ContactType,
   DiscountType,
   DrugClassification,
@@ -8,6 +10,7 @@ import {
   PaymentChannelId,
   PrescriptionHandlingStatus,
   Prisma,
+  ReturnSettlementType,
   StockMutationType,
 } from "@prisma/client";
 import type { ApotekContext } from "@/lib/apotek-context";
@@ -23,6 +26,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { resolveSellTierPrice } from "@/lib/selling-pricing";
 import type { SaleInvoiceInput, VoidSaleInput } from "@/lib/validation/selling";
+import { resolveCashAccountForChannel } from "@/server/finance/accounts";
+import { recordCashMovement } from "@/server/finance/cashbook";
 import { allocateFefoLots } from "@/server/selling/fefo";
 import type { SaleInvoiceDetail } from "@/server/selling/dto";
 import { getSaleInvoiceDetail } from "@/server/selling/queries";
@@ -460,19 +465,43 @@ export async function createSaleInvoice(
       }
 
       const limit = D(customer.customerProfile.totalReceivableLimit);
-      const existingCreditAgg = await tx.salePayment.aggregate({
-        where: {
-          channelId: PaymentChannelId.CREDIT,
-          saleInvoice: {
+      const [existingCreditAgg, paidArAgg, returnArAgg] = await Promise.all([
+        tx.salePayment.aggregate({
+          where: {
+            channelId: PaymentChannelId.CREDIT,
+            saleInvoice: {
+              apotekId: ctx.apotek.id,
+              customerId: customer.id,
+              isVoided: false,
+            },
+          },
+          _sum: { amount: true },
+        }),
+        tx.receivablePayment.aggregate({
+          where: {
             apotekId: ctx.apotek.id,
             customerId: customer.id,
-            isVoided: false,
+            saleInvoice: { isVoided: false },
           },
-        },
-        _sum: { amount: true },
-      });
-      const existingCredit = D(existingCreditAgg._sum.amount ?? 0);
-      if (existingCredit.add(creditTotal).gt(limit)) {
+          _sum: { amount: true },
+        }),
+        tx.saleReturn.aggregate({
+          where: {
+            apotekId: ctx.apotek.id,
+            customerId: customer.id,
+            settlementType: ReturnSettlementType.CREDIT_NOTE,
+            saleInvoice: { isVoided: false },
+          },
+          _sum: { totalRefund: true },
+        }),
+      ]);
+      const outstandingCredit = Prisma.Decimal.max(
+        D(0),
+        D(existingCreditAgg._sum.amount ?? 0)
+          .sub(D(paidArAgg._sum.amount ?? 0))
+          .sub(D(returnArAgg._sum.totalRefund ?? 0)),
+      );
+      if (outstandingCredit.add(creditTotal).gt(limit)) {
         throw new AppError(
           409,
           "RECEIVABLE_LIMIT_EXCEEDED",
@@ -689,6 +718,56 @@ export async function createSaleInvoice(
         notes: `Penerimaan ${p.label} Struk ${sysInvoiceCode}`,
         userCreatedAt: now,
       });
+
+      if (p.channelId !== PaymentChannelId.CREDIT) {
+        const resolvedAcc = await resolveCashAccountForChannel(
+          tx,
+          ctx.apotek.id,
+          p.channelId,
+        );
+        if (resolvedAcc) {
+          const mdrFee = roundMoney(
+            netAmount.mul(resolvedAcc.mdrPercent).div(100),
+          );
+          await recordCashMovement(tx, {
+            apotekId: ctx.apotek.id,
+            cashAccountId: resolvedAcc.cashAccountId,
+            transactionType: CashTransactionType.IN,
+            category: CashTransactionCategory.SALES_RECEIPT,
+            amount: netAmount,
+            mdrFee,
+            transactionDate: now,
+            description: `Penjualan ${sysInvoiceCode} (${p.label})`,
+            referenceCode: sysInvoiceCode,
+            saleInvoiceId: invoice.id,
+            createdByUserId: ctx.userId,
+          });
+          if (mdrFee.gt(0)) {
+            ledgerRows.push(
+              {
+                apotekId: ctx.apotek.id,
+                referenceType: LedgerReferenceType.SALE_INVOICE,
+                saleInvoiceId: invoice.id,
+                accountPath: "expense/mdr_fee",
+                debit: mdrFee,
+                credit: D(0),
+                notes: `Biaya MDR ${p.label} Struk ${sysInvoiceCode}`,
+                userCreatedAt: now,
+              },
+              {
+                apotekId: ctx.apotek.id,
+                referenceType: LedgerReferenceType.SALE_INVOICE,
+                saleInvoiceId: invoice.id,
+                accountPath: debitPath,
+                debit: D(0),
+                credit: mdrFee,
+                notes: `Potongan MDR ${p.label} Struk ${sysInvoiceCode}`,
+                userCreatedAt: now,
+              },
+            );
+          }
+        }
+      }
     }
 
     if (grandTotal.gt(0)) {
@@ -863,6 +942,29 @@ export async function voidSaleInvoice(
           notes: `Pembalik Void Struk ${invoice.sysInvoiceCode}: ${input.voidedNotes}`,
           userCreatedAt: now,
         })),
+      });
+    }
+
+    // Balik mutasi kas penjualan jika ada
+    const origCashRows = await tx.cashTransaction.findMany({
+      where: {
+        apotekId: ctx.apotek.id,
+        saleInvoiceId: id,
+        transactionType: CashTransactionType.IN,
+      },
+    });
+    for (const cRow of origCashRows) {
+      await recordCashMovement(tx, {
+        apotekId: ctx.apotek.id,
+        cashAccountId: cRow.cashAccountId,
+        transactionType: CashTransactionType.OUT,
+        category: CashTransactionCategory.SALE_RETURN_REFUND,
+        amount: cRow.netAmount,
+        transactionDate: new Date(),
+        description: `Pembalik Void Struk ${invoice.sysInvoiceCode}: ${input.voidedNotes}`,
+        referenceCode: invoice.sysInvoiceCode,
+        saleInvoiceId: id,
+        createdByUserId: ctx.userId,
       });
     }
 

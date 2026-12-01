@@ -1,6 +1,9 @@
 import "server-only";
 import {
+  CashTransactionCategory,
+  CashTransactionType,
   LedgerReferenceType,
+  PaymentChannelId,
   Prisma,
   PurchaseInvoiceStatus,
   ReturnSettlementType,
@@ -11,6 +14,8 @@ import { AppError } from "@/lib/api/errors";
 import { D, roundMoney, roundQty, toBaseQty } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 import type { PurchaseReturnInput } from "@/lib/validation/purchasing";
+import { resolveCashAccountForChannel } from "@/server/finance/accounts";
+import { recordCashMovement } from "@/server/finance/cashbook";
 import type {
   PurchaseReturnListItem,
   PurchaseReturnableInvoiceDto,
@@ -333,6 +338,28 @@ export async function createPurchaseReturn(
           },
         ],
       });
+
+      if (input.settlementType === ReturnSettlementType.CASH) {
+        const resolvedAcc = await resolveCashAccountForChannel(
+          tx,
+          ctx.apotek.id,
+          PaymentChannelId.PETTYCASH,
+        );
+        if (resolvedAcc) {
+          await recordCashMovement(tx, {
+            apotekId: ctx.apotek.id,
+            cashAccountId: resolvedAcc.cashAccountId,
+            transactionType: CashTransactionType.IN,
+            category: CashTransactionCategory.PURCHASE_RETURN_REFUND,
+            amount: totalValue,
+            transactionDate: returnDateObj,
+            description: `Refund Tunai Retur Pembelian ${code} (${invoice.invoiceCode})`,
+            referenceCode: code,
+            purchaseInvoiceId: invoice.id,
+            createdByUserId: ctx.userId,
+          });
+        }
+      }
     }
 
     return ret.id;

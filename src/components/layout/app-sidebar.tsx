@@ -14,6 +14,7 @@ import {
   Settings,
   ShoppingCart,
   Store,
+  Wallet,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -112,6 +113,18 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "keuangan",
+    title: "Keuangan",
+    icon: Wallet,
+    matchPrefixes: ["/keuangan"],
+    items: [
+      { label: "Akun Kas & Transfer", href: "/keuangan/akun-kas" },
+      { label: "Buku Kas & Beban", href: "/keuangan/buku-kas" },
+      { label: "Utang Usaha (PBF)", href: "/keuangan/utang" },
+      { label: "Piutang Usaha", href: "/keuangan/piutang" },
+    ],
+  },
+  {
     id: "laporan",
     title: "Laporan & SIPNAP",
     icon: BarChart3,
@@ -130,6 +143,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Profil & Legalitas", href: "/pengaturan/profil" },
       { label: "Konfigurasi Sistem", href: "/pengaturan/konfigurasi" },
+      { label: "Metode Pembayaran", href: "/pengaturan/metode-pembayaran" },
     ],
   },
 ];

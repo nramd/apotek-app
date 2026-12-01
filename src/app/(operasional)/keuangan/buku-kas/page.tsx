@@ -1,0 +1,47 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { CashbookManager } from "@/components/finance/cashbook-manager";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { listCashAccounts } from "@/server/finance/accounts";
+import { listCashTransactions } from "@/server/finance/cashbook";
+
+async function CashbookLoader() {
+  await connection();
+  const ctx = await getApotekContext();
+  const [cashbook, accounts] = await Promise.all([
+    listCashTransactions(ctx),
+    listCashAccounts(ctx),
+  ]);
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
+  return (
+    <CashbookManager
+      initialItems={cashbook.items}
+      initialSummary={cashbook.summary}
+      accounts={accounts}
+      todayStr={todayStr}
+    />
+  );
+}
+
+export default function BukuKasPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-heading">
+          Buku Kas &amp; Beban Operasional
+        </h1>
+        <p className="text-xs text-slate-500">
+          Catatan arus kas otomatis dari penjualan/pembelian/pelunasan serta input beban operasional harian apotek.
+        </p>
+      </div>
+
+      <Suspense fallback={<TableSkeleton rows={6} />}>
+        <CashbookLoader />
+      </Suspense>
+    </div>
+  );
+}

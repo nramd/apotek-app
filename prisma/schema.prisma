@@ -130,6 +130,35 @@ enum LedgerReferenceType {
   STOCK_ADJUSTMENT
   STOCK_TRANSFER
   EXPIRED_DISPOSAL
+  CASH_TRANSACTION
+  CASH_TRANSFER
+  PAYABLE_PAYMENT
+  RECEIVABLE_PAYMENT
+}
+
+enum CashAccountType {
+  CASH
+  BANK
+  EWALLET
+}
+
+enum CashTransactionType {
+  IN
+  OUT
+}
+
+enum CashTransactionCategory {
+  SALES_RECEIPT
+  PURCHASE_PAYMENT
+  PAYABLE_PAYMENT
+  RECEIVABLE_PAYMENT
+  SALE_RETURN_REFUND
+  PURCHASE_RETURN_REFUND
+  TRANSFER_IN
+  TRANSFER_OUT
+  OPERATING_EXPENSE
+  OTHER_INCOME
+  OPENING_BALANCE
 }
 
 enum PurchaseOrderType {
@@ -200,11 +229,16 @@ model Apotek {
   stockOpnames        StockOpname[]
   stockAdjustments    StockAdjustment[]
   stockTransfers      StockTransfer[]
-  purchaseOrders      PurchaseOrder[]
-  purchaseReturns     PurchaseReturn[]
-  saleReturns         SaleReturn[]
-  heldSaleCarts       HeldSaleCart[]
-  lostSales           LostSale[]
+  purchaseOrders       PurchaseOrder[]
+  purchaseReturns      PurchaseReturn[]
+  saleReturns          SaleReturn[]
+  heldSaleCarts        HeldSaleCart[]
+  lostSales            LostSale[]
+  cashAccounts         CashAccount[]
+  paymentMethodConfigs PaymentMethodConfig[]
+  cashTransactions     CashTransaction[]
+  payablePayments      PayablePayment[]
+  receivablePayments   ReceivablePayment[]
 }
 
 model ApotekProfile {
@@ -579,9 +613,11 @@ model Contact {
   purchaseOrders        PurchaseOrder[]
   purchaseReturns       PurchaseReturn[]
   saleReturns           SaleReturn[]
-  heldSaleCartsCustomer HeldSaleCart[]     @relation("HeldCartCustomer")
-  heldSaleCartsPhysician HeldSaleCart[]    @relation("HeldCartPhysician")
-  lostSales             LostSale[]
+  heldSaleCartsCustomer  HeldSaleCart[]      @relation("HeldCartCustomer")
+  heldSaleCartsPhysician HeldSaleCart[]      @relation("HeldCartPhysician")
+  lostSales              LostSale[]
+  payablePayments        PayablePayment[]    @relation("PayableSupplier")
+  receivablePayments     ReceivablePayment[] @relation("ReceivableCustomer")
 
   @@index([apotekId, contactType, name])
   @@index([apotekId, updatedAt])
@@ -689,11 +725,13 @@ model PurchaseInvoice {
   session       CashierSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   purchaseOrder PurchaseOrder?  @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
 
-  items           PurchaseInvoiceItem[]
-  taxes           PurchaseInvoiceTax[]
-  mutations       StockMutation[]
-  ledgerEntries   LedgerEntry[]
-  purchaseReturns PurchaseReturn[]
+  items            PurchaseInvoiceItem[]
+  taxes            PurchaseInvoiceTax[]
+  mutations        StockMutation[]
+  ledgerEntries    LedgerEntry[]
+  purchaseReturns  PurchaseReturn[]
+  payablePayments  PayablePayment[]
+  cashTransactions CashTransaction[]
 
   @@unique([apotekId, invoiceCode, supplierId])
   @@index([apotekId, invoiceDate])
@@ -1030,11 +1068,13 @@ model SaleInvoice {
   customer  Contact?       @relation("SaleCustomer", fields: [customerId], references: [id], onDelete: SetNull)
   physician Contact?       @relation("SalePhysician", fields: [physicianId], references: [id], onDelete: SetNull)
 
-  items         SaleItem[]
-  payments      SalePayment[]
-  mutations     StockMutation[]
-  ledgerEntries LedgerEntry[]
-  saleReturns   SaleReturn[]
+  items              SaleItem[]
+  payments           SalePayment[]
+  mutations          StockMutation[]
+  ledgerEntries      LedgerEntry[]
+  saleReturns        SaleReturn[]
+  receivablePayments ReceivablePayment[]
+  cashTransactions   CashTransaction[]
 
   @@unique([apotekId, sysInvoiceCode])
   @@index([apotekId, userCreatedAt])
@@ -1477,4 +1517,141 @@ model LostSale {
 
   @@unique([apotekId, code])
   @@index([apotekId, occurredAt])
+}
+
+
+// ============================================================================
+// TAHAP 8: KEUANGAN APOTEK (AKUN KAS, BUKU KAS, UTANG PBF & PIUTANG PELANGGAN)
+// ============================================================================
+
+model CashAccount {
+  id             String          @id @default(cuid())
+  apotekId       String
+  code           String
+  name           String
+  accountType    CashAccountType @default(CASH)
+  bankName       String?
+  accountNumber  String?
+  accountHolder  String?
+  openingBalance Decimal         @default(0) @db.Decimal(18, 2)
+  currentBalance Decimal         @default(0) @db.Decimal(18, 2)
+  isDefault      Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  notes          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  apotek               Apotek                @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  paymentMethodConfigs PaymentMethodConfig[]
+  cashTransactions     CashTransaction[]
+  payablePayments      PayablePayment[]
+  receivablePayments   ReceivablePayment[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, isActive])
+}
+
+model PaymentMethodConfig {
+  id            String           @id @default(cuid())
+  apotekId      String
+  channelId     PaymentChannelId
+  label         String
+  cashAccountId String?
+  mdrPercent    Decimal          @default(0) @db.Decimal(5, 2)
+  isActive      Boolean          @default(true)
+  notes         String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  apotek      Apotek       @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  cashAccount CashAccount? @relation(fields: [cashAccountId], references: [id], onDelete: SetNull)
+
+  @@unique([apotekId, channelId])
+}
+
+model CashTransaction {
+  id                  String                  @id @default(cuid())
+  apotekId            String
+  code                String
+  cashAccountId       String
+  transactionType     CashTransactionType
+  category            CashTransactionCategory
+  amount              Decimal                 @db.Decimal(18, 2)
+  mdrFee              Decimal                 @default(0) @db.Decimal(18, 2)
+  netAmount           Decimal                 @db.Decimal(18, 2)
+  balanceAfter        Decimal                 @db.Decimal(18, 2)
+  transactionDate     DateTime
+  description         String
+  expenseCategory     String?
+  referenceCode       String?
+  saleInvoiceId       String?
+  purchaseInvoiceId   String?
+  payablePaymentId    String?
+  receivablePaymentId String?
+  transferGroupId     String?
+  createdByUserId     String
+  createdAt           DateTime                @default(now())
+
+  apotek            Apotek             @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  cashAccount       CashAccount        @relation(fields: [cashAccountId], references: [id], onDelete: Restrict)
+  saleInvoice       SaleInvoice?       @relation(fields: [saleInvoiceId], references: [id], onDelete: SetNull)
+  purchaseInvoice   PurchaseInvoice?   @relation(fields: [purchaseInvoiceId], references: [id], onDelete: SetNull)
+  payablePayment    PayablePayment?    @relation(fields: [payablePaymentId], references: [id], onDelete: SetNull)
+  receivablePayment ReceivablePayment? @relation(fields: [receivablePaymentId], references: [id], onDelete: SetNull)
+
+  @@unique([apotekId, code])
+  @@index([apotekId, transactionDate])
+  @@index([apotekId, cashAccountId, transactionDate])
+}
+
+model PayablePayment {
+  id                String        @id @default(cuid())
+  apotekId          String
+  code              String
+  purchaseInvoiceId String
+  supplierId        String
+  cashAccountId     String
+  paymentDate       DateTime      @db.Date
+  amount            Decimal       @db.Decimal(18, 2)
+  paymentMethod     PaymentMethod @default(TRANSFER)
+  referenceNo       String?
+  notes             String?
+  createdByUserId   String
+  createdAt         DateTime      @default(now())
+
+  apotek           Apotek            @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  purchaseInvoice  PurchaseInvoice   @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  supplier         Contact           @relation("PayableSupplier", fields: [supplierId], references: [id], onDelete: Restrict)
+  cashAccount      CashAccount       @relation(fields: [cashAccountId], references: [id], onDelete: Restrict)
+  cashTransactions CashTransaction[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, purchaseInvoiceId])
+  @@index([apotekId, supplierId, paymentDate])
+}
+
+model ReceivablePayment {
+  id              String           @id @default(cuid())
+  apotekId        String
+  code            String
+  saleInvoiceId   String
+  customerId      String
+  cashAccountId   String
+  paymentDate     DateTime         @db.Date
+  amount          Decimal          @db.Decimal(18, 2)
+  channelId       PaymentChannelId @default(PETTYCASH)
+  referenceNo     String?
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime         @default(now())
+
+  apotek           Apotek            @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  saleInvoice      SaleInvoice       @relation(fields: [saleInvoiceId], references: [id], onDelete: Restrict)
+  customer         Contact           @relation("ReceivableCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  cashAccount      CashAccount       @relation(fields: [cashAccountId], references: [id], onDelete: Restrict)
+  cashTransactions CashTransaction[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, saleInvoiceId])
+  @@index([apotekId, customerId, paymentDate])
 }

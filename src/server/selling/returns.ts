@@ -1,6 +1,9 @@
 import "server-only";
 import {
+  CashTransactionCategory,
+  CashTransactionType,
   LedgerReferenceType,
+  PaymentChannelId,
   Prisma,
   ReturnSettlementType,
   StockMutationType,
@@ -10,6 +13,8 @@ import { AppError } from "@/lib/api/errors";
 import { D, roundMoney, roundQty, toBaseQty } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 import type { SaleReturnInput } from "@/lib/validation/selling";
+import { resolveCashAccountForChannel } from "@/server/finance/accounts";
+import { recordCashMovement } from "@/server/finance/cashbook";
 import type {
   ReturnableSaleInvoiceDto,
   SaleReturnListItem,
@@ -386,6 +391,31 @@ export async function createSaleReturn(
 
     if (ledgerEntries.length > 0) {
       await tx.ledgerEntry.createMany({ data: ledgerEntries });
+    }
+
+    if (
+      input.settlementType === ReturnSettlementType.CASH &&
+      totalRefund.gt(0)
+    ) {
+      const resolvedAcc = await resolveCashAccountForChannel(
+        tx,
+        ctx.apotek.id,
+        PaymentChannelId.PETTYCASH,
+      );
+      if (resolvedAcc) {
+        await recordCashMovement(tx, {
+          apotekId: ctx.apotek.id,
+          cashAccountId: resolvedAcc.cashAccountId,
+          transactionType: CashTransactionType.OUT,
+          category: CashTransactionCategory.SALE_RETURN_REFUND,
+          amount: totalRefund,
+          transactionDate: returnDateObj,
+          description: `Refund Tunai Retur Penjualan ${code} (${invoice.sysInvoiceCode})`,
+          referenceCode: code,
+          saleInvoiceId: invoice.id,
+          createdByUserId: ctx.userId,
+        });
+      }
     }
 
     return ret.id;

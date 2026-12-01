@@ -1,0 +1,48 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { PayablesManager } from "@/components/finance/payables-manager";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { listCashAccounts } from "@/server/finance/accounts";
+import { listPayables } from "@/server/finance/payables";
+
+async function PayablesLoader() {
+  await connection();
+  const ctx = await getApotekContext();
+  const [data, accounts] = await Promise.all([
+    listPayables(ctx),
+    listCashAccounts(ctx),
+  ]);
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
+  return (
+    <PayablesManager
+      invoices={data.invoices}
+      payments={data.payments}
+      summary={data.summary}
+      accounts={accounts}
+      todayStr={todayStr}
+    />
+  );
+}
+
+export default function UtangUsahaPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-heading">
+          Utang Usaha ke Supplier / PBF (Account Payable)
+        </h1>
+        <p className="text-xs text-slate-500">
+          Pantau faktur pembelian kredit jatuh tempo, catat cicilan/pelunasan, dan potong saldo akun kas secara atomik.
+        </p>
+      </div>
+
+      <Suspense fallback={<TableSkeleton rows={6} />}>
+        <PayablesLoader />
+      </Suspense>
+    </div>
+  );
+}

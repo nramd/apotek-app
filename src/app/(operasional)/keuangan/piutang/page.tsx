@@ -1,0 +1,48 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { ReceivablesManager } from "@/components/finance/receivables-manager";
+import { TableSkeleton } from "@/components/ui/table-shell";
+import { getApotekContext } from "@/lib/apotek-context";
+import { listCashAccounts } from "@/server/finance/accounts";
+import { listReceivables } from "@/server/finance/receivables";
+
+async function ReceivablesLoader() {
+  await connection();
+  const ctx = await getApotekContext();
+  const [data, accounts] = await Promise.all([
+    listReceivables(ctx),
+    listCashAccounts(ctx),
+  ]);
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
+  return (
+    <ReceivablesManager
+      invoices={data.invoices}
+      payments={data.payments}
+      summary={data.summary}
+      accounts={accounts}
+      todayStr={todayStr}
+    />
+  );
+}
+
+export default function PiutangUsahaPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-heading">
+          Piutang Usaha Pelanggan (Account Receivable)
+        </h1>
+        <p className="text-xs text-slate-500">
+          Pantau tagihan penjualan kredit, cetak Tanda Terima Penagihan (TTP), terima pelunasan, dan pulihkan limit piutang pelanggan.
+        </p>
+      </div>
+
+      <Suspense fallback={<TableSkeleton rows={6} />}>
+        <ReceivablesLoader />
+      </Suspense>
+    </div>
+  );
+}
