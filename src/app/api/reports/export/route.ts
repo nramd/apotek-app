@@ -1,0 +1,267 @@
+import type { NextRequest } from "next/server";
+import { getApotekContext } from "@/lib/apotek-context";
+import { AppError } from "@/lib/api/errors";
+import { handleRouteError } from "@/lib/api/response";
+import { toCsv, toExcelXml } from "@/lib/export-table";
+import {
+  getDefectaAnalysis,
+  getParetoAnalysis,
+} from "@/server/analytics/queries";
+import {
+  getFinancialProfitLossReport,
+  getPurchaseReport,
+  getSalesProfitReport,
+  getStockAndEdReport,
+  getStockCardReport,
+} from "@/server/reports/queries";
+
+type ExportType =
+  | "laba-rugi"
+  | "penjualan"
+  | "pembelian"
+  | "kartu-stok"
+  | "stok-ed"
+  | "pareto"
+  | "defecta";
+
+function respondExport(
+  filenameBase: string,
+  sheetName: string,
+  format: string,
+  headers: string[],
+  rows: (string | number | null | undefined)[][],
+) {
+  if (format === "xls") {
+    const body = toExcelXml(sheetName, headers, rows);
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/vnd.ms-excel; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filenameBase}.xls"`,
+      },
+    });
+  }
+
+  const body = toCsv(headers, rows);
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filenameBase}.csv"`,
+    },
+  });
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const ctx = await getApotekContext();
+    const sp = req.nextUrl.searchParams;
+    const type = (sp.get("type") ?? "laba-rugi") as ExportType;
+    const format = sp.get("format") === "xls" ? "xls" : "csv";
+
+    const todayStr = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+    }).format(new Date());
+    const monthStart = `${todayStr.slice(0, 7)}-01`;
+    const fromParam = sp.get("from") ?? "";
+    const toParam = sp.get("to") ?? "";
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(fromParam) ? fromParam : monthStart;
+    const to = /^\d{4}-\d{2}-\d{2}$/.test(toParam) ? toParam : todayStr;
+
+    switch (type) {
+      case "laba-rugi": {
+        const pl = await getFinancialProfitLossReport(ctx, from, to);
+        const rows: (string | number)[][] = [
+          ["Periode", `${pl.from} s/d ${pl.to}`],
+          ["Jumlah Transaksi Penjualan", pl.transactionCount],
+          ["Omzet Bruto Penjualan", Number(pl.grossSalesRevenue)],
+          ["Total Diskon & Voucher", Number(pl.invoiceAndVoucherDiscount)],
+          ["Retur Penjualan", Number(pl.salesReturnTotal)],
+          ["Pendapatan Bersih Penjualan", Number(pl.netSalesRevenue)],
+          ["HPP Aktual FEFO", Number(pl.totalCogs)],
+          ["Pemulihan HPP Retur", Number(pl.returnedCogs)],
+          ["HPP Bersih", Number(pl.netCogs)],
+          ["Laba Kotor", Number(pl.grossProfit)],
+          ["Margin Kotor (%)", Number(pl.grossMarginPercent)],
+          ["Pendapatan Lain-Lain (Buku Kas)", Number(pl.otherIncome)],
+          ["Beban Operasional (Buku Kas)", Number(pl.operatingExpenses)],
+          ["Biaya MDR Kanal Bayar", Number(pl.mdrFees)],
+          ["Kerugian Pemusnahan ED", Number(pl.expiredDisposalLoss)],
+          ["Laba Bersih", Number(pl.netProfit)],
+          ["Margin Bersih (%)", Number(pl.netMarginPercent)],
+          ...pl.expenseBreakdown.map((e) => [
+            `Beban: ${e.category} (${e.count}x)`,
+            Number(e.totalAmount),
+          ]),
+        ];
+        return respondExport(
+          `laporan-laba-rugi-${from}_${to}`,
+          "Laba Rugi",
+          format,
+          ["Komponen Keuangan", "Nilai (Rp / %)"],
+          rows,
+        );
+      }
+      case "penjualan": {
+        const sales = await getSalesProfitReport(ctx, from, to);
+        return respondExport(
+          `laporan-penjualan-${from}_${to}`,
+          "Penjualan",
+          format,
+          ["No. Struk", "Waktu (ISO)", "Pelanggan", "Grand Total", "HPP FEFO", "Laba Kotor"],
+          sales.rows.map((r) => [
+            r.sysInvoiceCode,
+            r.userCreatedAt,
+            r.customerName ?? "Umum",
+            Number(r.grandTotal),
+            Number(r.cogsTotal),
+            Number(r.grossProfit),
+          ]),
+        );
+      }
+      case "pembelian": {
+        const pur = await getPurchaseReport(ctx, from, to);
+        return respondExport(
+          `laporan-pembelian-${from}_${to}`,
+          "Pembelian",
+          format,
+          [
+            "No. Faktur",
+            "Tanggal",
+            "Supplier",
+            "Gudang",
+            "Metode Bayar",
+            "Jumlah Item",
+            "Pajak",
+            "Grand Total",
+          ],
+          pur.rows.map((r) => [
+            r.invoiceCode,
+            r.invoiceDate,
+            r.supplierName,
+            r.warehouseName,
+            r.paymentMethod,
+            r.itemCount,
+            Number(r.taxAmount),
+            Number(r.grandTotal),
+          ]),
+        );
+      }
+      case "kartu-stok": {
+        const warehouseId = sp.get("warehouseId") || null;
+        const sc = await getStockCardReport(ctx, { from, to, warehouseId });
+        return respondExport(
+          `kartu-stok-${from}_${to}`,
+          "Kartu Stok",
+          format,
+          [
+            "Kode SKU",
+            "Nama Produk",
+            "Satuan",
+            "Stok Awal",
+            "Masuk",
+            "Keluar",
+            "Stok Akhir",
+            "Stok Saat Ini",
+          ],
+          sc.summaryRows.map((r) => [
+            r.sku ?? "-",
+            r.productName,
+            r.unitLabel,
+            Number(r.openingQty),
+            Number(r.qtyIn),
+            Number(r.qtyOut),
+            Number(r.closingQty),
+            Number(r.currentStockQty),
+          ]),
+        );
+      }
+      case "stok-ed": {
+        const stockEd = await getStockAndEdReport(ctx);
+        return respondExport(
+          `laporan-ed-${todayStr}`,
+          "Batch Mendekati ED",
+          format,
+          ["Produk", "Batch", "Gudang", "Tanggal ED", "Sisa Hari", "Sisa Qty", "Satuan", "HPP/Unit"],
+          stockEd.expiringLots.map((l) => [
+            l.productName,
+            l.batchCode,
+            l.warehouseName,
+            l.expireDate,
+            l.daysLeft,
+            Number(l.qtyRemaining),
+            l.unitLabel,
+            Number(l.unitCost),
+          ]),
+        );
+      }
+      case "pareto": {
+        const metric = sp.get("metric") === "QTY" ? "QTY" : "REVENUE";
+        const pareto = await getParetoAnalysis(ctx, { from, to, metric });
+        return respondExport(
+          `analisis-pareto-${from}_${to}`,
+          "Analisis Pareto",
+          format,
+          [
+            "Kelas",
+            "SKU",
+            "Produk",
+            "Qty Terjual",
+            "Satuan",
+            "Omzet",
+            "Laba Kotor",
+            "Kontribusi (%)",
+            "Kumulatif (%)",
+          ],
+          pareto.rows.map((r) => [
+            r.paretoClass,
+            r.sku ?? "-",
+            r.productName,
+            Number(r.qtySoldBase),
+            r.unitLabel,
+            Number(r.revenue),
+            Number(r.grossProfit),
+            Number(r.sharePercent),
+            Number(r.cumulativePercent),
+          ]),
+        );
+      }
+      case "defecta": {
+        const defecta = await getDefectaAnalysis(ctx);
+        return respondExport(
+          `analisis-defecta-${todayStr}`,
+          "Analisis Defecta",
+          format,
+          [
+            "Status",
+            "SKU",
+            "Produk",
+            "Stok Saat Ini",
+            "Stok Min",
+            "Rata2 Jual/Hari",
+            "Days of Supply",
+            "Saran Order",
+            "Satuan",
+            "Harga Beli Terakhir",
+          ],
+          defecta.rows.map((r) => [
+            r.status,
+            r.sku ?? "-",
+            r.productName,
+            Number(r.currentStockBase),
+            r.stockMinimum,
+            Number(r.avgDailySales),
+            r.daysOfSupply ? Number(r.daysOfSupply) : "N/A",
+            Number(r.suggestedOrderQty),
+            r.defaultUnitLabel,
+            Number(r.lastBuyPrice),
+          ]),
+        );
+      }
+      default:
+        throw new AppError(400, "INVALID_EXPORT_TYPE", "Tipe export tidak dikenal.");
+    }
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}

@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   Store,
   Tag,
+  TrendingUp,
   Wallet,
   X,
 } from "lucide-react";
@@ -42,8 +43,13 @@ const NAV_GROUPS: NavGroup[] = [
     id: "beranda",
     title: "Dashboard",
     icon: Home,
-    href: "/",
-    matchPrefixes: ["/"],
+    matchPrefixes: ["/", "/dashboard"],
+    items: [
+      { label: "Dashboard Umum", href: "/" },
+      { label: "Dashboard Penjualan", href: "/dashboard/penjualan" },
+      { label: "Dashboard Pembelian", href: "/dashboard/pembelian" },
+      { label: "Dashboard Persediaan", href: "/dashboard/persediaan" },
+    ],
   },
   {
     id: "penjualan",
@@ -142,9 +148,23 @@ const NAV_GROUPS: NavGroup[] = [
     icon: BarChart3,
     matchPrefixes: ["/laporan"],
     items: [
-      { label: "Omzet & Laba Kotor", href: "/laporan?tab=laba-rugi" },
+      { label: "Laba-Rugi Keuangan", href: "/laporan?tab=laba-rugi" },
+      { label: "Laporan Penjualan", href: "/laporan?tab=penjualan" },
+      { label: "Laporan Pembelian", href: "/laporan?tab=pembelian" },
+      { label: "Kartu Stok", href: "/laporan?tab=kartu-stok" },
       { label: "Stok Minimum & ED", href: "/laporan?tab=stok-ed" },
       { label: "Pelaporan SIPNAP", href: "/laporan?tab=sipnap" },
+    ],
+  },
+  {
+    id: "analisis",
+    title: "Analisis Bisnis",
+    icon: TrendingUp,
+    matchPrefixes: ["/analisis"],
+    items: [
+      { label: "Analisis Pareto A-B-C", href: "/analisis/pareto" },
+      { label: "Defecta & Auto-PO", href: "/analisis/defecta" },
+      { label: "Analisis Harga & Margin", href: "/analisis/harga" },
     ],
   },
   {

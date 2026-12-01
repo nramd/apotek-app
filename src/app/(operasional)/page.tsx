@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { getApotekContext } from "@/lib/apotek-context";
 import { formatRupiah } from "@/lib/currency";
 import { getDashboardSummary } from "@/server/products/queries";
@@ -430,6 +431,8 @@ export default function OperasionalHomePage() {
           </Link>
         </div>
       </div>
+
+      <DashboardNav active="umum" />
 
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
