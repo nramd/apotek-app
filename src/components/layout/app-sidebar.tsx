@@ -14,6 +14,7 @@ import {
   Settings,
   ShoppingCart,
   Store,
+  Tag,
   Wallet,
   X,
 } from "lucide-react";
@@ -110,6 +111,17 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Master Gudang", href: "/master/gudang" },
       { label: "Kategori Pelanggan", href: "/master/kategori-pelanggan" },
       { label: "Master Pajak", href: "/master/pajak" },
+    ],
+  },
+  {
+    id: "promo",
+    title: "Program Promo",
+    icon: Tag,
+    matchPrefixes: ["/promo"],
+    items: [
+      { label: "Paket & Bundling", href: "/promo/paket" },
+      { label: "Diskon Produk", href: "/promo/diskon" },
+      { label: "Voucher Diskon", href: "/promo/voucher" },
     ],
   },
   {

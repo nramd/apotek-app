@@ -15,6 +15,7 @@ import {
   Clock,
   FileText,
   Minus,
+  Package,
   PauseCircle,
   Pill,
   Plus,
@@ -22,9 +23,12 @@ import {
   Search,
   ShoppingCart,
   Stethoscope,
+  Tag,
+  TicketPercent,
   Trash2,
   UserRound,
   Warehouse,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,6 +40,7 @@ import { DecimalInput, MoneyInput } from "@/components/ui/money-input";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D, roundMoney, toBaseQty } from "@/lib/decimal";
 import { resolveSellTierPrice } from "@/lib/selling-pricing";
+import type { VoucherValidationResultDto } from "@/server/promo/dto";
 import type {
   HeldSaleCartDto,
   KasirPosLookups,
@@ -68,7 +73,15 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     lookups.openPrescriptions.length > 0,
   );
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [selectedBundles, setSelectedBundles] = useState<
+    { bundleId: string; qty: number }[]
+  >([]);
   const [selectedRxIds, setSelectedRxIds] = useState<string[]>([]);
+  const [voucherInput, setVoucherInput] = useState("");
+  const [appliedVoucher, setAppliedVoucher] =
+    useState<VoucherValidationResultDto | null>(null);
+  const [voucherError, setVoucherError] = useState<string | null>(null);
+  const [validatingVoucher, setValidatingVoucher] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [physicianId, setPhysicianId] = useState("");
   const [discountType, setDiscountType] = useState<DiscountType>(
@@ -105,6 +118,10 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   const productMap = useMemo(
     () => new Map(lookups.products.map((p) => [p.id, p])),
     [lookups.products],
+  );
+  const bundleMap = useMemo(
+    () => new Map((lookups.activeBundles ?? []).map((b) => [b.id, b])),
+    [lookups.activeBundles],
   );
   const selectedCustomer = useMemo(
     () => lookups.customers.find((c) => c.id === customerId) ?? null,
@@ -164,6 +181,21 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     });
   }
 
+  function addBundleToCart(bundleId: string) {
+    const bundle = bundleMap.get(bundleId);
+    if (!bundle) return;
+    setCompletedSale(null);
+    setErrorMsg(null);
+    setEdWarningMsg(null);
+    setSelectedBundles((prev) => {
+      const idx = prev.findIndex((b) => b.bundleId === bundleId);
+      if (idx >= 0) {
+        return prev.map((b, i) => (i === idx ? { ...b, qty: b.qty + 1 } : b));
+      }
+      return [...prev, { bundleId, qty: 1 }];
+    });
+  }
+
   function handleBarcodeEnter(e: React.FormEvent) {
     e.preventDefault();
     const q = search.trim();
@@ -197,8 +229,36 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       membershipCode: selectedCustomer?.membershipCode ?? null,
     });
     const gross = roundMoney(resolved.priceSellPerPackage.mul(qtyDec));
-    const disc = roundMoney(D(line.discountPerPackage || "0").mul(qtyDec));
-    const subtotal = roundMoney(gross.sub(disc));
+    const manualDisc = roundMoney(D(line.discountPerPackage || "0"));
+    const matchingPromos = (lookups.activePromos ?? []).filter(
+      (pr) =>
+        pr.productId === line.productId &&
+        (pr.packagingUnitId === null || pr.packagingUnitId === unit.id) &&
+        qtyDec.gte(D(pr.minQty)),
+    );
+    let bestPromoDisc = D(0);
+    let appliedPromo: (typeof matchingPromos)[number] | null = null;
+    for (const pr of matchingPromos) {
+      const candidate =
+        pr.discountType === DiscountType.PERCENT
+          ? roundMoney(
+              resolved.priceSellPerPackage.mul(D(pr.discountValue)).div(100),
+            )
+          : roundMoney(D(pr.discountValue));
+      const clamped = candidate.gt(resolved.priceSellPerPackage)
+        ? resolved.priceSellPerPackage
+        : candidate;
+      if (clamped.gt(bestPromoDisc)) {
+        bestPromoDisc = clamped;
+        appliedPromo = pr;
+      }
+    }
+    const effectiveDiscPerPkg = bestPromoDisc.gt(manualDisc)
+      ? bestPromoDisc
+      : manualDisc;
+    const disc = roundMoney(effectiveDiscPerPkg.mul(qtyDec));
+    const subtotalRaw = roundMoney(gross.sub(disc));
+    const subtotal = subtotalRaw.lt(0) ? D(0) : subtotalRaw;
 
     return {
       line,
@@ -206,12 +266,29 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       unit,
       baseQty,
       resolved,
+      appliedPromo: bestPromoDisc.gt(manualDisc) ? appliedPromo : null,
+      bestPromoDisc,
       subtotal,
     };
   });
 
   const itemsSubtotal = computedCart.reduce(
     (sum, item) => roundMoney(sum.add(item.subtotal)),
+    D(0),
+  );
+  const computedBundles = selectedBundles
+    .map((sb) => {
+      const bundle = bundleMap.get(sb.bundleId);
+      if (!bundle) return null;
+      return {
+        ...sb,
+        bundle,
+        subtotal: roundMoney(D(bundle.bundlePrice).mul(sb.qty)),
+      };
+    })
+    .filter((b): b is NonNullable<typeof b> => b !== null);
+  const bundlesSubtotal = computedBundles.reduce(
+    (sum, b) => roundMoney(sum.add(b.subtotal)),
     D(0),
   );
   const selectedPrescriptions = lookups.openPrescriptions.filter((rx) =>
@@ -221,7 +298,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     (sum, rx) => roundMoney(sum.add(D(rx.grandTotal))),
     D(0),
   );
-  const grossSubtotal = roundMoney(itemsSubtotal.add(rxSubtotal));
+  const grossSubtotal = roundMoney(
+    itemsSubtotal.add(bundlesSubtotal).add(rxSubtotal),
+  );
   const computedDiscountAmount =
     discountType === DiscountType.PERCENT
       ? roundMoney(grossSubtotal.mul(D(discountPercentage || "0")).div(100))
@@ -230,9 +309,28 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
     ? grossSubtotal
     : computedDiscountAmount;
 
+  const afterHeaderDiscRaw = roundMoney(grossSubtotal.sub(effectiveDiscountAmount));
+  const afterHeaderDisc = afterHeaderDiscRaw.lt(0) ? D(0) : afterHeaderDiscRaw;
+  const effectiveVoucherDiscount = (() => {
+    if (!appliedVoucher || afterHeaderDisc.lte(0)) return D(0);
+    let disc =
+      appliedVoucher.discountType === DiscountType.PERCENT
+        ? roundMoney(
+            afterHeaderDisc.mul(D(appliedVoucher.discountValue)).div(100),
+          )
+        : roundMoney(D(appliedVoucher.discountValue));
+    if (
+      appliedVoucher.maxDiscountValue &&
+      disc.gt(D(appliedVoucher.maxDiscountValue))
+    ) {
+      disc = roundMoney(D(appliedVoucher.maxDiscountValue));
+    }
+    return disc.gt(afterHeaderDisc) ? afterHeaderDisc : disc;
+  })();
+
   const grandTotal = roundMoney(
-    grossSubtotal
-      .sub(effectiveDiscountAmount)
+    afterHeaderDisc
+      .sub(effectiveVoucherDiscount)
       .add(D(priceShipping || "0"))
       .add(D(priceEmbalase || "0"))
       .add(D(priceService || "0")),
@@ -247,9 +345,14 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   );
   const balanceDiff = roundMoney(totalPayment.sub(grandTotal));
 
-  const requiresSipnap = computedCart.some((c) =>
-    SIPNAP_SET.has(c.product.drugClassification),
-  );
+  const requiresSipnap =
+    computedCart.some((c) => SIPNAP_SET.has(c.product.drugClassification)) ||
+    computedBundles.some((b) =>
+      b.bundle.items.some((it) => {
+        const prod = productMap.get(it.productId);
+        return prod ? SIPNAP_SET.has(prod.drugClassification) : false;
+      }),
+    );
   const sipnapReady = Boolean(
     selectedCustomer?.address?.trim() &&
       selectedPhysician?.address?.trim() &&
@@ -258,10 +361,50 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
 
   const canCheckout =
     !submitting &&
-    (cart.length > 0 || selectedRxIds.length > 0) &&
+    (cart.length > 0 ||
+      selectedBundles.length > 0 ||
+      selectedRxIds.length > 0) &&
     Boolean(lookups.cashierSession) &&
     balanceDiff.gte(0) &&
     totalPayment.gt(0);
+
+  async function handleApplyVoucher() {
+    const code = voucherInput.trim().toUpperCase();
+    if (!code) {
+      setVoucherError("Masukkan kode voucher terlebih dahulu.");
+      return;
+    }
+    setValidatingVoucher(true);
+    setVoucherError(null);
+    try {
+      const res = await fetch("/api/promo/vouchers/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          subtotal: afterHeaderDisc.toFixed(2),
+          customerId: customerId || null,
+        }),
+      });
+      const json = (await res.json()) as {
+        data?: VoucherValidationResultDto;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setAppliedVoucher(null);
+        setVoucherError(
+          json.error?.message ?? "Kode voucher tidak valid atau tidak memenuhi syarat.",
+        );
+        return;
+      }
+      setAppliedVoucher(json.data);
+      setVoucherInput(json.data.code);
+    } catch {
+      setVoucherError("Gagal memvalidasi kode voucher.");
+    } finally {
+      setValidatingVoucher(false);
+    }
+  }
 
   async function submitCheckout(ignoreEd = false) {
     setSubmitting(true);
@@ -285,6 +428,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           priceShipping,
           priceEmbalase,
           priceService,
+          voucherCode: appliedVoucher?.code ?? null,
           ignoreMinimumEdWarning: ignoreEd,
           notes,
           items: cart.map((c) => ({
@@ -296,6 +440,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               ? { manualPricePerPackage: c.manualPricePerPackage }
               : {}),
           })),
+          bundles: selectedBundles,
           prescriptionIds: selectedRxIds,
           payments: [
             {
@@ -346,7 +491,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       if (json.data) {
         setCompletedSale(json.data);
         setCart([]);
+        setSelectedBundles([]);
         setSelectedRxIds([]);
+        setVoucherInput("");
+        setAppliedVoucher(null);
+        setVoucherError(null);
         setPayCash("0");
         setPayQris("0");
         setPayTransfer("0");
@@ -370,7 +519,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
 
   function resetDraft() {
     setCart([]);
+    setSelectedBundles([]);
     setSelectedRxIds([]);
+    setVoucherInput("");
+    setAppliedVoucher(null);
+    setVoucherError(null);
     setPayCash("0");
     setPayQris("0");
     setPayTransfer("0");
@@ -388,14 +541,22 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   }
 
   async function handleHoldCart() {
-    if (cart.length === 0 && selectedRxIds.length === 0) return;
+    if (
+      cart.length === 0 &&
+      selectedBundles.length === 0 &&
+      selectedRxIds.length === 0
+    ) {
+      return;
+    }
     setHolding(true);
     setErrorMsg(null);
     try {
       const custName = selectedCustomer?.name;
+      const totalCount =
+        cart.length + selectedBundles.length + selectedRxIds.length;
       const defaultLabel = custName
         ? `Antrean ${custName}`
-        : `Antrean ${cart.length + selectedRxIds.length} item`;
+        : `Antrean ${totalCount} item`;
       const res = await fetch("/api/selling/held", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -405,10 +566,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           customerId: customerId || null,
           physicianId: physicianId || null,
           grandTotalPreview: grandTotal.toFixed(2),
-          itemCount: cart.length + selectedRxIds.length,
+          itemCount: totalCount,
           payload: {
             cart,
+            selectedBundles,
             selectedRxIds,
+            voucherCode: appliedVoucher?.code ?? "",
             discountType,
             discountPercentage,
             priceDiscount,
@@ -443,8 +606,22 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
   async function handleRecallHeld(held: HeldSaleCartDto) {
     const p = held.payload;
     if (Array.isArray(p.cart)) setCart(p.cart as CartLine[]);
+    if (Array.isArray(p.selectedBundles)) {
+      setSelectedBundles(
+        p.selectedBundles as { bundleId: string; qty: number }[],
+      );
+    } else {
+      setSelectedBundles([]);
+    }
     if (Array.isArray(p.selectedRxIds)) {
       setSelectedRxIds(p.selectedRxIds as string[]);
+    }
+    setAppliedVoucher(null);
+    setVoucherError(null);
+    if (typeof p.voucherCode === "string" && p.voucherCode) {
+      setVoucherInput(p.voucherCode);
+    } else {
+      setVoucherInput("");
     }
     if (
       p.discountType === DiscountType.PERCENT ||
@@ -749,6 +926,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         membershipCode: selectedCustomer?.membershipCode ?? null,
                       }).priceSellPerPackage
                     : D(0);
+                  const activePromo = (lookups.activePromos ?? []).find(
+                    (pr) => pr.productId === product.id,
+                  );
 
                   return (
                     <div
@@ -774,6 +954,14 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                           <DrugClassBadge
                             classification={product.drugClassification}
                           />
+                          {activePromo && (
+                            <Badge tone="emerald">
+                              Promo{" "}
+                              {activePromo.discountType === DiscountType.PERCENT
+                                ? `${formatIndonesianNumber(activePromo.discountValue, 0)}%`
+                                : formatRupiah(activePromo.discountValue)}
+                            </Badge>
+                          )}
                           <span className="text-[10px] tabular-nums text-slate-500">
                             Stok: {formatIndonesianNumber(product.stockTotalBase, 0)}{" "}
                             {defaultUnit?.label ?? "Unit"}
@@ -818,21 +1006,175 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             </div>
           )}
 
+          {/* Paket Bundling Aktif */}
+          {(lookups.activeBundles?.length ?? 0) > 0 && (
+            <div className="erp-card p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-heading">
+                  <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Paket Bundling Aktif</span>
+                </div>
+                <Link
+                  href="/promo/paket"
+                  className="text-[11px] font-semibold text-primary hover:underline"
+                >
+                  Kelola Paket
+                </Link>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {lookups.activeBundles.map((bundle) => (
+                  <div
+                    key={bundle.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-bold text-primary">
+                          {bundle.code}
+                        </span>
+                        <span className="truncate font-semibold text-slate-900">
+                          {bundle.name}
+                        </span>
+                      </div>
+                      <p className="truncate text-[10px] text-slate-500">
+                        {bundle.items
+                          .map(
+                            (it) =>
+                              `${formatIndonesianNumber(it.qty, 0)} ${it.packagingUnitLabel} ${it.productName}`,
+                          )
+                          .join(" + ")}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-bold tabular-nums text-primary">
+                        {formatRupiah(bundle.bundlePrice)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => addBundleToCart(bundle.id)}
+                        className="cursor-pointer text-[10px] font-semibold text-heading hover:underline"
+                      >
+                        + Tambah Paket
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Tabel Keranjang Belanja */}
           <div className="erp-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-100 bg-surface-subtle px-4 py-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-heading">
                 <ShoppingCart className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Daftar Item Kasir ({cart.length} baris)</span>
+                <span>
+                  Daftar Item Kasir ({cart.length + computedBundles.length} baris)
+                </span>
               </div>
-              {cart.length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setCart([])}>
+              {(cart.length > 0 || computedBundles.length > 0) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setCart([]);
+                    setSelectedBundles([]);
+                  }}
+                >
                   Kosongkan Keranjang
                 </Button>
               )}
             </div>
 
-            {computedCart.length === 0 ? (
+            {computedBundles.length > 0 && (
+              <div className="border-b border-slate-100 bg-emerald-50/40 px-4 py-2.5 space-y-2">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                  <Package className="h-3.5 w-3.5" aria-hidden="true" />
+                  Paket Bundling Terpilih
+                </p>
+                <div className="space-y-1.5">
+                  {computedBundles.map((cb) => (
+                    <div
+                      key={cb.bundleId}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-slate-900">
+                          {cb.bundle.name}{" "}
+                          <span className="font-mono text-[10px] text-primary">
+                            ({cb.bundle.code})
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {cb.bundle.items
+                            .map(
+                              (it) =>
+                                `${formatIndonesianNumber(it.qty, 0)} ${it.packagingUnitLabel} ${it.productName}`,
+                            )
+                            .join(" + ")}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Kurangi qty paket"
+                          onClick={() =>
+                            setSelectedBundles((prev) =>
+                              prev
+                                .map((item) =>
+                                  item.bundleId === cb.bundleId
+                                    ? { ...item, qty: item.qty - 1 }
+                                    : item,
+                                )
+                                .filter((item) => item.qty > 0),
+                            )
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-slate-200 bg-surface-subtle hover:bg-slate-100"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-6 text-center font-bold tabular-nums">
+                          {cb.qty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah qty paket"
+                          onClick={() =>
+                            setSelectedBundles((prev) =>
+                              prev.map((item) =>
+                                item.bundleId === cb.bundleId
+                                  ? { ...item, qty: item.qty + 1 }
+                                  : item,
+                              ),
+                            )
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-slate-200 bg-surface-subtle hover:bg-slate-100"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                        <span className="w-24 text-right font-bold tabular-nums text-slate-900">
+                          {formatRupiah(cb.subtotal.toFixed(2))}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Hapus paket"
+                          onClick={() =>
+                            setSelectedBundles((prev) =>
+                              prev.filter((item) => item.bundleId !== cb.bundleId),
+                            )
+                          }
+                          className="cursor-pointer p-1 text-rose-600 hover:text-rose-700"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {computedCart.length === 0 && computedBundles.length === 0 ? (
               <div className="flex min-h-[170px] flex-col items-center justify-center px-4 py-8 text-center">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-heading">
                   <ShoppingCart className="h-5 w-5" aria-hidden="true" />
@@ -884,6 +1226,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                             </span>
                             {row.resolved.isWholesaleTier && (
                               <Badge tone="sky">Otomatis (Grosir)</Badge>
+                            )}
+                            {row.appliedPromo && (
+                              <Badge tone="emerald">
+                                <Tag className="mr-0.5 h-2.5 w-2.5" aria-hidden="true" />
+                                Promo {row.appliedPromo.code}: -{formatRupiah(row.bestPromoDisc.toFixed(2))}/unit
+                              </Badge>
                             )}
                             {SIPNAP_SET.has(row.product.drugClassification) && (
                               <Badge tone="purple">SIPNAP</Badge>
@@ -1276,6 +1624,58 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               <MoneyInput value={priceEmbalase} onChange={setPriceEmbalase} />
             </div>
 
+            <div className="space-y-1.5 border-t border-slate-100 pt-2 text-xs">
+              <div className="flex items-center gap-1.5">
+                <TicketPercent className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                <Input
+                  value={voucherInput}
+                  onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                  placeholder="Kode voucher (opsional)"
+                  className="h-8 text-xs"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={validatingVoucher || !voucherInput.trim()}
+                  onClick={() => void handleApplyVoucher()}
+                >
+                  {validatingVoucher ? "..." : "Pakai"}
+                </Button>
+                {appliedVoucher && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Hapus voucher"
+                    onClick={() => {
+                      setAppliedVoucher(null);
+                      setVoucherInput("");
+                      setVoucherError(null);
+                    }}
+                    className="h-8 px-1.5 text-rose-600"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+              {voucherError && (
+                <p className="text-[11px] font-medium text-rose-600">
+                  {voucherError}
+                </p>
+              )}
+              {appliedVoucher && (
+                <div className="flex items-center justify-between rounded bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800">
+                  <span>
+                    Voucher {appliedVoucher.code} ({appliedVoucher.name})
+                  </span>
+                  <span className="tabular-nums">
+                    -{formatRupiah(effectiveVoucherDiscount.toFixed(2))}
+                  </span>
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-3 gap-2 pt-1">
               <Button
                 className="col-span-3 h-10 text-xs font-bold sm:col-span-1"
@@ -1291,7 +1691,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 disabled={
                   holding ||
                   submitting ||
-                  (cart.length === 0 && selectedRxIds.length === 0)
+                  (cart.length === 0 &&
+                    selectedBundles.length === 0 &&
+                    selectedRxIds.length === 0)
                 }
                 onClick={() => void handleHoldCart()}
               >

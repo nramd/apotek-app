@@ -239,6 +239,10 @@ model Apotek {
   cashTransactions     CashTransaction[]
   payablePayments      PayablePayment[]
   receivablePayments   ReceivablePayment[]
+  productBundles       ProductBundle[]
+  productPromoDiscounts ProductPromoDiscount[]
+  vouchers             Voucher[]
+  voucherRedemptions   VoucherRedemption[]
 }
 
 model ApotekProfile {
@@ -498,6 +502,8 @@ model Product {
   purchaseReturnItems         PurchaseReturnItem[]
   saleReturnItems             SaleReturnItem[]
   lostSales                   LostSale[]
+  bundleItems                 ProductBundleItem[]
+  promoDiscounts              ProductPromoDiscount[]
 
   @@unique([apotekId, sku])
   @@index([apotekId, barcode])
@@ -539,6 +545,8 @@ model PackagingUnit {
   purchaseOrderItems    PurchaseOrderItem[]
   purchaseReturnItems   PurchaseReturnItem[]
   saleReturnItems       SaleReturnItem[]
+  bundleItems           ProductBundleItem[]
+  promoDiscounts        ProductPromoDiscount[]
 
   @@unique([productId, code])
   @@index([productId, isDefault])
@@ -618,6 +626,7 @@ model Contact {
   lostSales              LostSale[]
   payablePayments        PayablePayment[]    @relation("PayableSupplier")
   receivablePayments     ReceivablePayment[] @relation("ReceivableCustomer")
+  voucherRedemptions     VoucherRedemption[]
 
   @@index([apotekId, contactType, name])
   @@index([apotekId, updatedAt])
@@ -1048,6 +1057,8 @@ model SaleInvoice {
   priceShipping          Decimal   @default(0) @db.Decimal(18, 2)
   priceEmbalase          Decimal   @default(0) @db.Decimal(18, 2)
   priceService           Decimal   @default(0) @db.Decimal(18, 2)
+  voucherCode            String?
+  voucherDiscount        Decimal   @default(0) @db.Decimal(18, 2)
   grandTotal             Decimal   @db.Decimal(18, 2)
   totalPayment           Decimal   @db.Decimal(18, 2)
   changeAmount           Decimal   @default(0) @db.Decimal(18, 2)
@@ -1075,6 +1086,7 @@ model SaleInvoice {
   saleReturns        SaleReturn[]
   receivablePayments ReceivablePayment[]
   cashTransactions   CashTransaction[]
+  voucherRedemptions VoucherRedemption[]
 
   @@unique([apotekId, sysInvoiceCode])
   @@index([apotekId, userCreatedAt])
@@ -1101,6 +1113,8 @@ model SaleItem {
   taxId                    String?
   taxPercentage            Decimal? @db.Decimal(5, 2)
   taxValue                 Decimal? @db.Decimal(18, 4)
+  promoDiscountId          String?
+  bundleId                 String?
   notes                    String?
 
   saleInvoice            SaleInvoice             @relation(fields: [saleInvoiceId], references: [id], onDelete: Cascade)
@@ -1654,4 +1668,118 @@ model ReceivablePayment {
   @@unique([apotekId, code])
   @@index([apotekId, saleInvoiceId])
   @@index([apotekId, customerId, paymentDate])
+}
+
+
+// ============================================================================
+// TAHAP 9: PROGRAM PROMO (PAKET BUNDLING, DISKON PRODUK & VOUCHER)
+// ============================================================================
+
+model ProductBundle {
+  id          String    @id @default(cuid())
+  apotekId    String
+  code        String
+  name        String
+  description String?
+  bundlePrice Decimal   @db.Decimal(18, 2)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  quota       Int?
+  usedCount   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  apotek Apotek              @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  items  ProductBundleItem[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, isActive])
+}
+
+model ProductBundleItem {
+  id              String  @id @default(cuid())
+  bundleId        String
+  productId       String
+  packagingUnitId String
+  qty             Decimal @db.Decimal(18, 4)
+
+  bundle        ProductBundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  packagingUnit PackagingUnit @relation(fields: [packagingUnitId], references: [id], onDelete: Restrict)
+
+  @@index([bundleId])
+}
+
+model ProductPromoDiscount {
+  id              String       @id @default(cuid())
+  apotekId        String
+  code            String
+  name            String
+  productId       String
+  packagingUnitId String?
+  discountType    DiscountType @default(PERCENT)
+  discountValue   Decimal      @db.Decimal(18, 2)
+  minQty          Decimal      @default(1) @db.Decimal(18, 4)
+  startsAt        DateTime
+  endsAt          DateTime
+  quota           Int?
+  usedCount       Int          @default(0)
+  isActive        Boolean      @default(true)
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  apotek        Apotek         @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  product       Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  packagingUnit PackagingUnit? @relation(fields: [packagingUnitId], references: [id], onDelete: SetNull)
+
+  @@unique([apotekId, code])
+  @@index([apotekId, productId, isActive])
+}
+
+model Voucher {
+  id                 String       @id @default(cuid())
+  apotekId           String
+  code               String
+  name               String
+  discountType       DiscountType @default(PERCENT)
+  discountValue      Decimal      @db.Decimal(18, 2)
+  maxDiscountValue   Decimal?     @db.Decimal(18, 2)
+  minPurchaseAmount  Decimal      @default(0) @db.Decimal(18, 2)
+  requireCustomer    Boolean      @default(false)
+  membershipCode     String?
+  startsAt           DateTime
+  endsAt             DateTime
+  quota              Int?
+  usedCount          Int          @default(0)
+  maxUsesPerCustomer Int?
+  isActive           Boolean      @default(true)
+  notes              String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  apotek      Apotek              @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  redemptions VoucherRedemption[]
+
+  @@unique([apotekId, code])
+  @@index([apotekId, isActive])
+}
+
+model VoucherRedemption {
+  id             String   @id @default(cuid())
+  apotekId       String
+  voucherId      String
+  saleInvoiceId  String
+  customerId     String?
+  discountAmount Decimal  @db.Decimal(18, 2)
+  redeemedAt     DateTime @default(now())
+
+  apotek      Apotek      @relation(fields: [apotekId], references: [id], onDelete: Cascade)
+  voucher     Voucher     @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  saleInvoice SaleInvoice @relation(fields: [saleInvoiceId], references: [id], onDelete: Cascade)
+  customer    Contact?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([voucherId, customerId])
+  @@index([saleInvoiceId])
 }

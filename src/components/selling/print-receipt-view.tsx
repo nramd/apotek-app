@@ -143,6 +143,14 @@ export function PrintReceiptView({
               <span>-{formatRupiah(sale.priceDiscount)}</span>
             </div>
           )}
+          {D(sale.voucherDiscount).gt(0) && (
+            <div className="flex justify-between">
+              <span>
+                Voucher{sale.voucherCode ? ` (${sale.voucherCode})` : ""}
+              </span>
+              <span>-{formatRupiah(sale.voucherDiscount)}</span>
+            </div>
+          )}
           {D(sale.priceShipping).gt(0) && (
             <div className="flex justify-between">
               <span>Ongkos Kirim</span>

@@ -28,6 +28,7 @@ import { resolveSellTierPrice } from "@/lib/selling-pricing";
 import type { SaleInvoiceInput, VoidSaleInput } from "@/lib/validation/selling";
 import { resolveCashAccountForChannel } from "@/server/finance/accounts";
 import { recordCashMovement } from "@/server/finance/cashbook";
+import { computeVoucherDiscountAmount } from "@/server/promo/vouchers";
 import { allocateFefoLots } from "@/server/selling/fefo";
 import type { SaleInvoiceDetail } from "@/server/selling/dto";
 import { getSaleInvoiceDetail } from "@/server/selling/queries";
@@ -253,6 +254,105 @@ export async function createSaleInvoice(
       }
     }
 
+    // 3b. Muat & kunci Paket Bundling (ProductBundle) jika ada
+    const bundleQtyMap = new Map<string, number>();
+    for (const b of input.bundles) {
+      bundleQtyMap.set(b.bundleId, (bundleQtyMap.get(b.bundleId) ?? 0) + b.qty);
+    }
+    const uniqueBundleIds = [...bundleQtyMap.keys()];
+    type LoadedBundle = Prisma.ProductBundleGetPayload<{
+      include: {
+        items: {
+          orderBy: { id: "asc" };
+          include: {
+            product: {
+              include: {
+                packagingUnits: true;
+                priceSellTiers: true;
+                tax: true;
+              };
+            };
+            packagingUnit: true;
+          };
+        };
+      };
+    }>;
+    let loadedBundles: LoadedBundle[] = [];
+
+    if (uniqueBundleIds.length > 0) {
+      const lockedBundles = await tx.$queryRaw<
+        {
+          id: string;
+          code: string;
+          name: string;
+          isActive: boolean;
+          startsAt: Date | null;
+          endsAt: Date | null;
+          quota: number | null;
+          usedCount: number;
+        }[]
+      >`
+        SELECT "id", "code", "name", "isActive", "startsAt", "endsAt", "quota", "usedCount"
+        FROM "ProductBundle"
+        WHERE "apotekId" = ${ctx.apotek.id} AND "id" IN (${Prisma.join(uniqueBundleIds)})
+        FOR UPDATE
+      `;
+      if (lockedBundles.length !== uniqueBundleIds.length) {
+        throw new AppError(404, "BUNDLE_NOT_FOUND", "Satu atau lebih paket bundling tidak ditemukan.");
+      }
+
+      for (const lb of lockedBundles) {
+        const reqQty = bundleQtyMap.get(lb.id) ?? 0;
+        if (!lb.isActive) {
+          throw new AppError(409, "BUNDLE_INACTIVE", `Paket "${lb.name}" sedang dinonaktifkan.`);
+        }
+        if ((lb.startsAt && now < lb.startsAt) || (lb.endsAt && now > lb.endsAt)) {
+          throw new AppError(409, "BUNDLE_EXPIRED", `Paket "${lb.name}" di luar periode promo.`);
+        }
+        if (lb.quota !== null && lb.usedCount + reqQty > lb.quota) {
+          throw new AppError(
+            409,
+            "BUNDLE_QUOTA_EXCEEDED",
+            `Kuota paket bundling "${lb.name}" tidak mencukupi (tersisa ${Math.max(0, lb.quota - lb.usedCount)}).`,
+          );
+        }
+      }
+
+      loadedBundles = await tx.productBundle.findMany({
+        where: { id: { in: uniqueBundleIds }, apotekId: ctx.apotek.id },
+        include: {
+          items: {
+            orderBy: { id: "asc" },
+            include: {
+              product: {
+                include: {
+                  packagingUnits: true,
+                  priceSellTiers: true,
+                  tax: true,
+                },
+              },
+              packagingUnit: true,
+            },
+          },
+        },
+      });
+
+      for (const b of loadedBundles) {
+        for (const comp of b.items) {
+          if (!comp.product.allowedToSell || comp.product.deletedAt) {
+            throw new AppError(
+              409,
+              "PRODUCT_NOT_FOR_SALE",
+              `Produk komponen "${comp.product.name}" pada paket "${b.name}" tidak aktif dijual.`,
+            );
+          }
+          if (SIPNAP_CLASSIFICATIONS.has(comp.product.drugClassification)) {
+            requiresSipnap = true;
+          }
+        }
+      }
+    }
+
     if (requiresSipnap) {
       const customerValid = Boolean(
         customer?.name?.trim() && customer?.address?.trim(),
@@ -290,11 +390,110 @@ export async function createSaleInvoice(
       taxId: string | null;
       taxPercentage: Prisma.Decimal | null;
       taxValue: Prisma.Decimal | null;
+      promoDiscountId: string | null;
+      bundleId: string | null;
       notes: string | null;
     };
 
     const preparedItems: PreparedSaleItem[] = [];
     let itemsSubtotalSum = D(0);
+
+    // 4a. Ekspansi komponen Paket Bundling ke preparedItems
+    for (const bundle of loadedBundles) {
+      const bundleQty = bundleQtyMap.get(bundle.id) ?? 0;
+      const targetSubtotal = roundMoney(D(bundle.bundlePrice).mul(bundleQty));
+
+      const compInfos = bundle.items.map((comp) => {
+        const compQty = roundQty(D(comp.qty).mul(bundleQty));
+        const resolved = resolveSellTierPrice({
+          priceSellType: comp.product.priceSellType,
+          unit: comp.packagingUnit,
+          allUnits: comp.product.packagingUnits,
+          tiers: comp.product.priceSellTiers,
+          qty: compQty,
+          membershipCode,
+        });
+        const regSub = roundMoney(resolved.priceSellPerPackage.mul(compQty));
+        return { comp, compQty, regSub };
+      });
+
+      const sumReg = compInfos.reduce(
+        (acc, c) => roundMoney(acc.add(c.regSub)),
+        D(0),
+      );
+
+      let allocatedSoFar = D(0);
+      for (let idx = 0; idx < compInfos.length; idx++) {
+        const { comp, compQty, regSub } = compInfos[idx];
+        const isLast = idx === compInfos.length - 1;
+        const allocSub = isLast
+          ? roundMoney(targetSubtotal.sub(allocatedSoFar))
+          : sumReg.gt(0)
+            ? roundMoney(targetSubtotal.mul(regSub).div(sumReg))
+            : roundMoney(targetSubtotal.div(compInfos.length));
+        allocatedSoFar = roundMoney(allocatedSoFar.add(allocSub));
+
+        const baseQty = roundQty(toBaseQty(compQty, comp.packagingUnit));
+        const effectivePerPkg = roundMoney(allocSub.div(compQty));
+        const effectiveBase = roundMoney(
+          pricePerBaseUnit(effectivePerPkg, comp.packagingUnit),
+        );
+
+        let taxId: string | null = null;
+        let taxPercentage: Prisma.Decimal | null = null;
+        let taxValue: Prisma.Decimal | null = null;
+        if (
+          comp.product.tax &&
+          !comp.product.tax.deletedAt &&
+          comp.product.tax.percentage.gt(0)
+        ) {
+          taxId = comp.product.tax.id;
+          taxPercentage = comp.product.tax.percentage;
+          taxValue = splitTaxIncluded(allocSub, comp.product.tax.percentage).tax;
+        }
+
+        itemsSubtotalSum = roundMoney(itemsSubtotalSum.add(allocSub));
+        preparedItems.push({
+          productId: comp.product.id,
+          productName: comp.product.name,
+          packagingUnitId: comp.packagingUnit.id,
+          priceSellTierId: null,
+          qty: compQty,
+          baseQty,
+          priceSell: effectiveBase,
+          priceSellPerPackage: effectivePerPkg,
+          priceDiscount: D(0),
+          priceDiscountPerPackage: D(0),
+          subtotalDiscount: D(0),
+          subtotal: allocSub,
+          taxId,
+          taxPercentage,
+          taxValue,
+          promoDiscountId: null,
+          bundleId: bundle.id,
+          notes: `Paket: ${bundle.name}`,
+        });
+      }
+
+      await tx.productBundle.update({
+        where: { id: bundle.id },
+        data: { usedCount: { increment: bundleQty } },
+      });
+    }
+
+    // 4b. Item reguler keranjang + evaluasi otomatis Diskon Produk (ProductPromoDiscount)
+    const activePromos =
+      productIds.length > 0
+        ? await tx.productPromoDiscount.findMany({
+            where: {
+              apotekId: ctx.apotek.id,
+              productId: { in: productIds },
+              isActive: true,
+              startsAt: { lte: now },
+              endsAt: { gte: now },
+            },
+          })
+        : [];
 
     for (const rawItem of input.items) {
       const product = productMap.get(rawItem.productId)!;
@@ -330,7 +529,59 @@ export async function createSaleInvoice(
       });
 
       const grossLine = roundMoney(resolved.priceSellPerPackage.mul(qty));
-      const discPerPkg = roundMoney(D(rawItem.discountPerPackage));
+      const manualDiscPerPkg = roundMoney(D(rawItem.discountPerPackage));
+
+      // Evaluasi promo otomatis yang eligible untuk produk & satuan ini
+      const matchingPromos = activePromos.filter(
+        (pr) =>
+          pr.productId === product.id &&
+          (pr.packagingUnitId === null || pr.packagingUnitId === unit.id) &&
+          qty.gte(D(pr.minQty)) &&
+          (pr.quota === null || pr.usedCount < pr.quota),
+      );
+
+      let bestPromoId: string | null = null;
+      let bestPromoDiscPerPkg = D(0);
+      for (const pr of matchingPromos) {
+        const candidateDisc =
+          pr.discountType === DiscountType.PERCENT
+            ? roundMoney(
+                resolved.priceSellPerPackage.mul(D(pr.discountValue)).div(100),
+              )
+            : roundMoney(D(pr.discountValue));
+        const clamped = Prisma.Decimal.min(
+          resolved.priceSellPerPackage,
+          candidateDisc,
+        );
+        if (clamped.gt(bestPromoDiscPerPkg)) {
+          bestPromoDiscPerPkg = clamped;
+          bestPromoId = pr.id;
+        }
+      }
+
+      let appliedPromoId: string | null = null;
+      let discPerPkg = manualDiscPerPkg;
+      if (bestPromoId && bestPromoDiscPerPkg.gt(manualDiscPerPkg)) {
+        // Kunci baris promo dan re-cek kuota sebelum dipakai
+        const lockedPr = await tx.$queryRaw<
+          { id: string; quota: number | null; usedCount: number }[]
+        >`
+          SELECT "id", "quota", "usedCount"
+          FROM "ProductPromoDiscount"
+          WHERE "id" = ${bestPromoId} AND "apotekId" = ${ctx.apotek.id}
+          FOR UPDATE
+        `;
+        const prRow = lockedPr[0];
+        if (prRow && (prRow.quota === null || prRow.usedCount < prRow.quota)) {
+          await tx.productPromoDiscount.update({
+            where: { id: prRow.id },
+            data: { usedCount: { increment: 1 } },
+          });
+          appliedPromoId = prRow.id;
+          discPerPkg = bestPromoDiscPerPkg;
+        }
+      }
+
       const subtotalDiscount = Prisma.Decimal.min(
         grossLine,
         roundMoney(discPerPkg.mul(qty)),
@@ -367,6 +618,8 @@ export async function createSaleInvoice(
         taxId,
         taxPercentage,
         taxValue,
+        promoDiscountId: appliedPromoId,
+        bundleId: null,
         notes: rawItem.notes ?? null,
       });
     }
@@ -391,9 +644,130 @@ export async function createSaleInvoice(
     const priceEmbalase = roundMoney(D(input.priceEmbalase));
     const priceService = roundMoney(D(input.priceService));
 
+    // 5b. Validasi & penguncian kuota Voucher (FOR UPDATE) di server
+    let appliedVoucherId: string | null = null;
+    let appliedVoucherCode: string | null = null;
+    let voucherDiscount = D(0);
+
+    if (input.voucherCode && input.voucherCode.trim() !== "") {
+      const normalizedCode = input.voucherCode.trim().toUpperCase();
+      const lockedVouchers = await tx.$queryRaw<
+        {
+          id: string;
+          code: string;
+          discountType: DiscountType;
+          discountValue: Prisma.Decimal;
+          maxDiscountValue: Prisma.Decimal | null;
+          minPurchaseAmount: Prisma.Decimal;
+          requireCustomer: boolean;
+          membershipCode: string | null;
+          startsAt: Date;
+          endsAt: Date;
+          quota: number | null;
+          usedCount: number;
+          maxUsesPerCustomer: number | null;
+          isActive: boolean;
+        }[]
+      >`
+        SELECT "id", "code", "discountType", "discountValue", "maxDiscountValue",
+               "minPurchaseAmount", "requireCustomer", "membershipCode",
+               "startsAt", "endsAt", "quota", "usedCount", "maxUsesPerCustomer", "isActive"
+        FROM "Voucher"
+        WHERE "apotekId" = ${ctx.apotek.id} AND "code" = ${normalizedCode}
+        FOR UPDATE
+      `;
+
+      const vRow = lockedVouchers[0];
+      if (!vRow) {
+        throw new AppError(
+          404,
+          "VOUCHER_NOT_FOUND",
+          `Kode voucher "${normalizedCode}" tidak ditemukan.`,
+        );
+      }
+      if (!vRow.isActive) {
+        throw new AppError(
+          409,
+          "VOUCHER_INACTIVE",
+          `Voucher "${vRow.code}" sedang dinonaktifkan.`,
+        );
+      }
+      if (now < vRow.startsAt || now > vRow.endsAt) {
+        throw new AppError(
+          409,
+          "VOUCHER_EXPIRED",
+          `Voucher "${vRow.code}" di luar masa berlaku.`,
+        );
+      }
+      if (vRow.quota !== null && vRow.usedCount >= vRow.quota) {
+        throw new AppError(
+          409,
+          "VOUCHER_QUOTA_EXCEEDED",
+          `Kuota voucher "${vRow.code}" telah habis.`,
+        );
+      }
+      if (grossOrderSubtotal.lt(D(vRow.minPurchaseAmount))) {
+        throw new AppError(
+          400,
+          "VOUCHER_MIN_PURCHASE",
+          `Minimal belanja untuk voucher "${vRow.code}" adalah ${D(vRow.minPurchaseAmount).toFixed(2)}.`,
+        );
+      }
+      if (vRow.requireCustomer || vRow.membershipCode || vRow.maxUsesPerCustomer) {
+        if (!customer) {
+          throw new AppError(
+            400,
+            "VOUCHER_CUSTOMER_REQUIRED",
+            `Voucher "${vRow.code}" mewajibkan pemilihan Pelanggan.`,
+          );
+        }
+        if (
+          vRow.membershipCode &&
+          customer.customerProfile?.membershipCode !== vRow.membershipCode
+        ) {
+          throw new AppError(
+            400,
+            "VOUCHER_MEMBERSHIP_MISMATCH",
+            `Voucher "${vRow.code}" khusus untuk kategori member "${vRow.membershipCode}".`,
+          );
+        }
+        if (vRow.maxUsesPerCustomer !== null) {
+          const usedByCust = await tx.voucherRedemption.count({
+            where: {
+              apotekId: ctx.apotek.id,
+              voucherId: vRow.id,
+              customerId: customer.id,
+              saleInvoice: { isVoided: false },
+            },
+          });
+          if (usedByCust >= vRow.maxUsesPerCustomer) {
+            throw new AppError(
+              409,
+              "VOUCHER_CUSTOMER_LIMIT",
+              `Batas penggunaan voucher "${vRow.code}" untuk pelanggan ini sudah tercapai.`,
+            );
+          }
+        }
+      }
+
+      const afterHeaderDisc = Prisma.Decimal.max(
+        D(0),
+        roundMoney(grossOrderSubtotal.sub(priceDiscount)),
+      );
+      voucherDiscount = computeVoucherDiscountAmount(vRow, afterHeaderDisc);
+      appliedVoucherId = vRow.id;
+      appliedVoucherCode = vRow.code;
+
+      await tx.voucher.update({
+        where: { id: vRow.id },
+        data: { usedCount: { increment: 1 } },
+      });
+    }
+
     const grandTotal = roundMoney(
       grossOrderSubtotal
         .sub(priceDiscount)
+        .sub(voucherDiscount)
         .sub(priceDiscountPoint)
         .add(additionalCost)
         .add(roundingCost)
@@ -532,6 +906,8 @@ export async function createSaleInvoice(
         priceShipping,
         priceEmbalase,
         priceService,
+        voucherCode: appliedVoucherCode,
+        voucherDiscount,
         grandTotal,
         totalPayment,
         changeAmount: overpayment,
@@ -554,6 +930,18 @@ export async function createSaleInvoice(
       },
       select: { id: true },
     });
+
+    if (appliedVoucherId) {
+      await tx.voucherRedemption.create({
+        data: {
+          apotekId: ctx.apotek.id,
+          voucherId: appliedVoucherId,
+          saleInvoiceId: invoice.id,
+          customerId: customer?.id ?? null,
+          discountAmount: voucherDiscount,
+        },
+      });
+    }
 
     // 7. Alokasi FEFO (SELECT ... FOR UPDATE) per item & simpan SaleItem
     let totalCogs = D(0);
@@ -594,6 +982,8 @@ export async function createSaleInvoice(
           taxId: item.taxId,
           taxPercentage: item.taxPercentage,
           taxValue: item.taxValue,
+          promoDiscountId: item.promoDiscountId,
+          bundleId: item.bundleId,
           notes: item.notes,
         },
       });
@@ -966,6 +1356,44 @@ export async function voidSaleInvoice(
         saleInvoiceId: id,
         createdByUserId: ctx.userId,
       });
+    }
+
+    // Pulihkan kuota voucher & promo produk bila transaksi dibatalkan (VOID)
+    const redemptions = await tx.voucherRedemption.findMany({
+      where: { apotekId: ctx.apotek.id, saleInvoiceId: id },
+      select: { voucherId: true },
+    });
+    for (const red of redemptions) {
+      const lockedV = await tx.$queryRaw<{ id: string; usedCount: number }[]>`
+        SELECT "id", "usedCount" FROM "Voucher"
+        WHERE "id" = ${red.voucherId} AND "apotekId" = ${ctx.apotek.id}
+        FOR UPDATE
+      `;
+      if (lockedV[0] && lockedV[0].usedCount > 0) {
+        await tx.voucher.update({
+          where: { id: lockedV[0].id },
+          data: { usedCount: lockedV[0].usedCount - 1 },
+        });
+      }
+    }
+
+    const promoSaleItems = await tx.saleItem.findMany({
+      where: { saleInvoiceId: id, promoDiscountId: { not: null } },
+      select: { promoDiscountId: true },
+    });
+    for (const pItem of promoSaleItems) {
+      if (!pItem.promoDiscountId) continue;
+      const lockedPr = await tx.$queryRaw<{ id: string; usedCount: number }[]>`
+        SELECT "id", "usedCount" FROM "ProductPromoDiscount"
+        WHERE "id" = ${pItem.promoDiscountId} AND "apotekId" = ${ctx.apotek.id}
+        FOR UPDATE
+      `;
+      if (lockedPr[0] && lockedPr[0].usedCount > 0) {
+        await tx.productPromoDiscount.update({
+          where: { id: lockedPr[0].id },
+          data: { usedCount: lockedPr[0].usedCount - 1 },
+        });
+      }
     }
 
     await tx.saleInvoice.update({

@@ -6,6 +6,10 @@ import type {
   PriceSellType,
   ReturnSettlementType,
 } from "@prisma/client";
+import type {
+  ProductBundleDto,
+  ProductPromoDto,
+} from "@/server/promo/dto";
 
 export type SaleInvoiceListItem = {
   id: string;
@@ -71,6 +75,8 @@ export type SaleInvoiceDetail = {
   priceShipping: string;
   priceEmbalase: string;
   priceService: string;
+  voucherCode: string | null;
+  voucherDiscount: string;
   grandTotal: string;
   totalPayment: string;
   changeAmount: string;
@@ -160,6 +166,8 @@ export type KasirPosLookups = {
     summaryText: string;
   }[];
   heldCarts: HeldSaleCartDto[];
+  activeBundles: ProductBundleDto[];
+  activePromos: ProductPromoDto[];
 };
 
 export type SaleReturnListItem = {

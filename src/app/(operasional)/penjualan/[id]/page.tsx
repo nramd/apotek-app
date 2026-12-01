@@ -9,6 +9,7 @@ import { TableSkeleton } from "@/components/ui/table-shell";
 import { getApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
+import { D } from "@/lib/decimal";
 import { getSaleInvoiceDetail } from "@/server/selling/queries";
 
 async function SaleDetailLoader({
@@ -51,6 +52,11 @@ async function SaleDetailLoader({
             {sale.customerName ? ` · Pasien: ${sale.customerName}` : " · Pelanggan Umum"}
             {sale.physicianName ? ` · Dokter: ${sale.physicianName}` : ""}
           </p>
+          {sale.voucherCode && D(sale.voucherDiscount).gt(0) && (
+            <p className="font-medium text-emerald-700">
+              Voucher {sale.voucherCode}: -{formatRupiah(sale.voucherDiscount)}
+            </p>
+          )}
           {sale.isVoided && sale.voidedNotes && (
             <p className="font-medium text-rose-700">
               Alasan Void: {sale.voidedNotes}

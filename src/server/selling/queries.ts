@@ -11,6 +11,8 @@ import type { PageMeta } from "@/lib/api/response";
 import { D, roundMoney } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 import type { SaleListQuery } from "@/lib/validation/selling";
+import { listProductBundles } from "@/server/promo/bundles";
+import { listProductPromos } from "@/server/promo/discounts";
 import type {
   KasirPosLookups,
   SaleInvoiceDetail,
@@ -153,6 +155,8 @@ export async function getSaleInvoiceDetail(
     priceShipping: inv.priceShipping.toFixed(2),
     priceEmbalase: inv.priceEmbalase.toFixed(2),
     priceService: inv.priceService.toFixed(2),
+    voucherCode: inv.voucherCode,
+    voucherDiscount: inv.voucherDiscount.toFixed(2),
     grandTotal: inv.grandTotal.toFixed(2),
     totalPayment: inv.totalPayment.toFixed(2),
     changeAmount: inv.changeAmount.toFixed(2),
@@ -212,8 +216,16 @@ export async function getSaleInvoiceDetail(
 export async function getKasirPosLookups(
   ctx: ApotekContext,
 ): Promise<KasirPosLookups> {
-  const [products, stockAggs, customers, physicians, openPrescriptions, heldCarts] =
-    await Promise.all([
+  const [
+    products,
+    stockAggs,
+    customers,
+    physicians,
+    openPrescriptions,
+    heldCarts,
+    activeBundles,
+    activePromos,
+  ] = await Promise.all([
       prisma.product.findMany({
         where: {
           apotekId: ctx.apotek.id,
@@ -277,6 +289,8 @@ export async function getKasirPosLookups(
         take: 30,
         include: { customer: { select: { name: true } } },
       }),
+      listProductBundles(ctx, { activeOnly: true }),
+      listProductPromos(ctx, { activeOnly: true }),
     ]);
 
   const stockMap = new Map(stockAggs.map((s) => [s.productId, s]));
@@ -375,5 +389,7 @@ export async function getKasirPosLookups(
       itemCount: h.itemCount,
       createdAt: h.createdAt.toISOString(),
     })),
+    activeBundles,
+    activePromos,
   };
 }

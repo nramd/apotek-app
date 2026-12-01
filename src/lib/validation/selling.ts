@@ -32,6 +32,11 @@ export const salePaymentInput = z.object({
   qrisRef: zOptionalText(100),
 });
 
+export const saleBundleInput = z.object({
+  bundleId: z.string().cuid("Paket bundling tidak valid"),
+  qty: z.coerce.number().int().min(1, "Qty paket minimal 1").max(100),
+});
+
 export const saleInvoiceInput = z
   .object({
     warehouseId: z.string().cuid().optional(),
@@ -51,8 +56,10 @@ export const saleInvoiceInput = z
     priceEmbalase: zMoney.default("0"),
     priceService: zMoney.default("0"),
     enablePkpCalculation: z.boolean().default(false),
+    voucherCode: zOptionalText(40),
     notes: zOptionalText(500),
     items: z.array(saleCartItemInput).max(100).default([]),
+    bundles: z.array(saleBundleInput).max(20).default([]),
     prescriptionIds: z.array(z.string().cuid()).max(20).default([]),
     payments: z
       .array(salePaymentInput)
@@ -60,11 +67,15 @@ export const saleInvoiceInput = z
       .max(10),
   })
   .superRefine((data, ctx) => {
-    if (data.items.length === 0 && data.prescriptionIds.length === 0) {
+    if (
+      data.items.length === 0 &&
+      data.prescriptionIds.length === 0 &&
+      data.bundles.length === 0
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["items"],
-        message: "Keranjang kasir atau daftar resep yang ditebus tidak boleh kosong",
+        message: "Keranjang kasir, paket bundling, atau daftar resep tidak boleh kosong",
       });
     }
     const activePayments = data.payments.filter((p) => D(p.amount).gt(0));
