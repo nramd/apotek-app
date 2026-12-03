@@ -5,6 +5,7 @@ import {
   FileCheck2,
   Plus,
   Printer,
+  Search,
   Send,
   Trash2,
   XCircle,
@@ -18,6 +19,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { DecimalInput, MoneyInput } from "@/components/ui/money-input";
 import { formatRupiah } from "@/lib/currency";
 import { D, pricePerPackage, roundMoney } from "@/lib/decimal";
+import { getPurchaseOrderTypeTone } from "@/lib/pharmacy-semantics";
 import type {
   PurchaseFormLookups,
   PurchaseOrderListItem,
@@ -26,7 +28,7 @@ import type {
 const PO_TYPE_LABEL: Record<PurchaseOrderType, string> = {
   REGULER: "SP Reguler",
   PREKURSOR: "SP Prekursor",
-  OOT: "SP OOT (Obat-Obat Tertentu)",
+  OOT: "SP OOT",
   NARKOTIKA: "SP Narkotika",
   PSIKOTROPIKA: "SP Psikotropika",
 };
@@ -66,6 +68,7 @@ export function PurchaseOrderManager({
   const [search, setSearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
@@ -110,11 +113,37 @@ export function PurchaseOrderManager({
     [lookups.products],
   );
 
+  const statusCounts = useMemo(() => {
+    const counts = { all: initialOrders.length, open: 0, draft: 0, done: 0 };
+    for (const po of initialOrders) {
+      if (
+        po.status === PurchaseOrderStatus.SENT ||
+        po.status === PurchaseOrderStatus.PARTIAL_RECEIVED
+      ) {
+        counts.open += 1;
+      } else if (po.status === PurchaseOrderStatus.DRAFT) {
+        counts.draft += 1;
+      } else if (po.status === PurchaseOrderStatus.RECEIVED) {
+        counts.done += 1;
+      }
+    }
+    return counts;
+  }, [initialOrders]);
+
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
     return initialOrders.filter((po) => {
       if (filterType && po.poType !== filterType) return false;
-      if (filterStatus && po.status !== filterStatus) return false;
+      if (filterStatus === "OPEN") {
+        if (
+          po.status !== PurchaseOrderStatus.SENT &&
+          po.status !== PurchaseOrderStatus.PARTIAL_RECEIVED
+        ) {
+          return false;
+        }
+      } else if (filterStatus && po.status !== filterStatus) {
+        return false;
+      }
       if (q) {
         return (
           po.poCode.toLowerCase().includes(q) ||
@@ -246,6 +275,7 @@ export function PurchaseOrderManager({
 
   async function handleStatusAction(id: string, nextStatus: "SENT" | "CANCELLED") {
     setBusyId(id);
+    setConfirmCancelId(null);
     setFeedback(null);
     try {
       const res = await fetch(`/api/purchasing/orders/${id}`, {
@@ -271,35 +301,55 @@ export function PurchaseOrderManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 erp-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Input
-            placeholder="Cari no. SP atau supplier..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-56"
-          />
+          <div className="relative w-56">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#5b6b63]"
+              aria-hidden="true"
+            />
+            <Input
+              placeholder="Cari no. SP atau supplier..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="bg-[#fafbfa] pl-8"
+            />
+          </div>
+
+          <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+            {(
+              [
+                { id: "", label: `Semua (${statusCounts.all})` },
+                { id: "OPEN", label: `Menunggu Terima (${statusCounts.open})` },
+                { id: PurchaseOrderStatus.DRAFT, label: `Draft (${statusCounts.draft})` },
+                { id: PurchaseOrderStatus.RECEIVED, label: `Selesai (${statusCounts.done})` },
+              ] as const
+            ).map((pill) => (
+              <button
+                key={pill.id || "all"}
+                type="button"
+                onClick={() => setFilterStatus(pill.id)}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                  filterStatus === pill.id
+                    ? "bg-[#177a52] text-[#fafbfa]"
+                    : "text-[#4d5d55] hover:text-[#15221c]"
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
           <Select
+            aria-label="Filter jenis surat pesanan"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="w-44"
+            className="w-40 bg-[#fafbfa]"
           >
             <option value="">Semua Jenis SP</option>
             {Object.entries(PO_TYPE_LABEL).map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
-              </option>
-            ))}
-          </Select>
-          <Select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="w-40"
-          >
-            <option value="">Semua Status</option>
-            {Object.entries(PO_STATUS_BADGE).map(([k, info]) => (
-              <option key={k} value={k}>
-                {info.label}
               </option>
             ))}
           </Select>
@@ -310,17 +360,17 @@ export function PurchaseOrderManager({
           onClick={() => setShowForm((v) => !v)}
           disabled={lookups.suppliers.length === 0 || lookups.products.length === 0}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           {showForm ? "Tutup Form PO/SP" : "Buat Surat Pesanan (PO/SP)"}
         </Button>
       </div>
 
       {feedback && (
         <div
-          className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+          className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             feedback.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-700"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-rose-200 bg-rose-50 text-rose-800"
           }`}
         >
           {feedback.text}
@@ -328,12 +378,15 @@ export function PurchaseOrderManager({
       )}
 
       {showForm && (
-        <form onSubmit={handleCreatePo} className="erp-card p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <form
+          onSubmit={handleCreatePo}
+          className="space-y-4 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4"
+        >
+          <div className="flex items-center justify-between border-b border-[#dfe3e0] pb-2.5">
+            <h2 className="text-sm font-bold text-[#15221c]">
               Buat Surat Pesanan (PO / SP Resmi)
             </h2>
-            <span className="text-xs font-semibold tabular-nums text-primary">
+            <span className="text-xs font-bold tabular-nums text-[#177a52]">
               Estimasi Total: {formatRupiah(estimatedTotal.toFixed(2))}
             </span>
           </div>
@@ -343,6 +396,7 @@ export function PurchaseOrderManager({
               <Select
                 value={poType}
                 onChange={(e) => setPoType(e.target.value as PurchaseOrderType)}
+                className="bg-[#fafbfa]"
               >
                 {Object.entries(PO_TYPE_LABEL).map(([k, label]) => (
                   <option key={k} value={k}>
@@ -355,6 +409,7 @@ export function PurchaseOrderManager({
               <Select
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
+                className="bg-[#fafbfa]"
               >
                 {lookups.suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -367,6 +422,7 @@ export function PurchaseOrderManager({
               <Select
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
+                className="bg-[#fafbfa]"
               >
                 {lookups.warehouses.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -380,6 +436,7 @@ export function PurchaseOrderManager({
                 type="date"
                 value={orderDate}
                 onChange={(e) => setOrderDate(e.target.value)}
+                className="bg-[#fafbfa]"
               />
             </Field>
             <Field label="Perkiraan Tiba (Opsional)">
@@ -387,12 +444,14 @@ export function PurchaseOrderManager({
                 type="date"
                 value={expectedDate}
                 onChange={(e) => setExpectedDate(e.target.value)}
+                className="bg-[#fafbfa]"
               />
             </Field>
             <Field label="Status Awal">
               <Select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as "DRAFT" | "SENT")}
+                className="bg-[#fafbfa]"
               >
                 <option value="SENT">Terkirim ke PBF (SENT)</option>
                 <option value="DRAFT">Simpan Draft (DRAFT)</option>
@@ -402,33 +461,43 @@ export function PurchaseOrderManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-700">Daftar Produk Dipesan</p>
-              <Button type="button" size="sm" variant="secondary" onClick={addItemRow}>
-                <Plus className="h-3.5 w-3.5" />
+              <p className="text-xs font-semibold text-[#3f4f47]">
+                Daftar Produk Dipesan
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={addItemRow}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Tambah Baris
               </Button>
             </div>
-            <div className="overflow-x-auto rounded-md border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+            <div className="overflow-x-auto rounded-xl border border-[#dfe3e0]">
+              <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+                <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase text-[#4d5d55]">
                   <tr>
                     <th className="px-2.5 py-2">Produk</th>
                     <th className="px-2.5 py-2">Satuan</th>
-                    <th className="px-2.5 py-2 w-28">Qty Pesan</th>
-                    <th className="px-2.5 py-2 w-36">Est. Harga Beli</th>
+                    <th className="w-28 px-2.5 py-2">Qty Pesan</th>
+                    <th className="w-36 px-2.5 py-2">Est. Harga Beli</th>
                     <th className="px-2.5 py-2">Catatan</th>
                     <th className="px-2.5 py-2 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#dfe3e0] bg-[#fafbfa]">
                   {items.map((it, idx) => {
                     const prod = productMap.get(it.productId);
                     return (
                       <tr key={idx}>
                         <td className="px-2.5 py-2">
                           <Select
+                            aria-label={`Produk baris ${idx + 1}`}
                             value={it.productId}
-                            onChange={(e) => handleProductChange(idx, e.target.value)}
+                            onChange={(e) =>
+                              handleProductChange(idx, e.target.value)
+                            }
                           >
                             {lookups.products.map((p) => (
                               <option key={p.id} value={p.id}>
@@ -439,6 +508,7 @@ export function PurchaseOrderManager({
                         </td>
                         <td className="px-2.5 py-2">
                           <Select
+                            aria-label={`Satuan baris ${idx + 1}`}
                             value={it.packagingUnitId}
                             onChange={(e) => handleUnitChange(idx, e.target.value)}
                           >
@@ -483,7 +553,9 @@ export function PurchaseOrderManager({
                             onChange={(e) =>
                               setItems((prev) =>
                                 prev.map((row, rIdx) =>
-                                  rIdx === idx ? { ...row, notes: e.target.value } : row,
+                                  rIdx === idx
+                                    ? { ...row, notes: e.target.value }
+                                    : row,
                                 ),
                               )
                             }
@@ -496,10 +568,16 @@ export function PurchaseOrderManager({
                             size="sm"
                             disabled={items.length <= 1}
                             onClick={() =>
-                              setItems((prev) => prev.filter((_, rIdx) => rIdx !== idx))
+                              setItems((prev) =>
+                                prev.filter((_, rIdx) => rIdx !== idx),
+                              )
                             }
+                            aria-label={`Hapus baris ${idx + 1}`}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                            <Trash2
+                              className="h-3.5 w-3.5 text-rose-600"
+                              aria-hidden="true"
+                            />
                           </Button>
                         </td>
                       </tr>
@@ -534,26 +612,26 @@ export function PurchaseOrderManager({
         </form>
       )}
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
             <tr>
-              <th className="px-3 py-2.5">No. SP / PO</th>
+              <th className="px-3.5 py-2.5">No. SP / PO</th>
               <th className="px-3 py-2.5">Jenis SP</th>
               <th className="px-3 py-2.5">Supplier / PBF</th>
-              <th className="px-3 py-2.5">Tgl Order & Tiba</th>
+              <th className="px-3 py-2.5">Tgl Order &amp; Tiba</th>
               <th className="px-3 py-2.5">Status</th>
               <th className="px-3 py-2.5 text-right">Item</th>
               <th className="px-3 py-2.5 text-right">Est. Total</th>
-              <th className="px-3 py-2.5 text-right">Aksi</th>
+              <th className="px-3.5 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#dfe3e0]">
             {filteredOrders.length === 0 ? (
               <tr>
                 <td
                   colSpan={8}
-                  className="px-3 py-8 text-center text-xs text-slate-500"
+                  className="px-3 py-8 text-center text-xs text-[#5b6b63]"
                 >
                   Belum ada Surat Pesanan (PO/SP) yang cocok dengan filter.
                 </td>
@@ -564,53 +642,50 @@ export function PurchaseOrderManager({
                 const canReceive =
                   po.status === PurchaseOrderStatus.SENT ||
                   po.status === PurchaseOrderStatus.PARTIAL_RECEIVED;
+                const isConfirmingCancel = confirmCancelId === po.id;
                 return (
-                  <tr key={po.id} className="hover:bg-slate-50/80">
-                    <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                  <tr
+                    key={po.id}
+                    className="transition-colors hover:bg-[#f7f8f7]"
+                  >
+                    <td className="px-3.5 py-2.5 font-mono font-semibold text-[#15221c]">
                       {po.poCode}
-                      <div className="text-[10px] font-normal text-slate-400">
+                      <div className="font-sans text-[10px] font-normal text-[#5b6b63]">
                         {po.warehouseName}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <Badge
-                        tone={
-                          po.poType === PurchaseOrderType.NARKOTIKA ||
-                          po.poType === PurchaseOrderType.PSIKOTROPIKA
-                            ? "purple"
-                            : "slate"
-                        }
-                      >
+                    <td className="px-3 py-2.5">
+                      <Badge tone={getPurchaseOrderTypeTone(po.poType)}>
                         {PO_TYPE_LABEL[po.poType]}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2 font-medium text-slate-800">
+                    <td className="px-3 py-2.5 font-medium text-[#15221c]">
                       {po.supplierName}
                     </td>
-                    <td className="px-3 py-2 tabular-nums text-slate-600">
+                    <td className="px-3 py-2.5 tabular-nums text-[#3f4f47]">
                       <div>{po.orderDate}</div>
                       {po.expectedDate && (
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[#5b6b63]">
                           Est: {po.expectedDate}
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <Badge tone={st.tone}>{st.label}</Badge>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
                       {po.itemCount}
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold tabular-nums">
+                    <td className="px-3 py-2.5 text-right font-bold tabular-nums text-[#15221c]">
                       {formatRupiah(po.estimatedTotal)}
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                         <Link
                           href={`/pembelian/pesanan/${po.id}/cetak`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-medium text-[#15221c] hover:bg-[#eef1ef]"
                         >
-                          <Printer className="h-3 w-3" />
+                          <Printer className="h-3 w-3" aria-hidden="true" />
                           Cetak SP
                         </Link>
                         {po.status === PurchaseOrderStatus.DRAFT && (
@@ -621,31 +696,56 @@ export function PurchaseOrderManager({
                             disabled={busyId === po.id}
                             onClick={() => handleStatusAction(po.id, "SENT")}
                           >
-                            <Send className="h-3 w-3" />
+                            <Send className="h-3 w-3" aria-hidden="true" />
                             Kirim
                           </Button>
                         )}
                         {canReceive && (
                           <Link
                             href={`/pembelian/baru?poId=${po.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-primary-hover"
+                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
                           >
-                            <FileCheck2 className="h-3 w-3" />
-                            Terima Faktur
+                            <FileCheck2 className="h-3 w-3" aria-hidden="true" />
+                            Terima Faktur PBF
                           </Link>
                         )}
                         {(po.status === PurchaseOrderStatus.DRAFT ||
-                          po.status === PurchaseOrderStatus.SENT) && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            disabled={busyId === po.id}
-                            onClick={() => handleStatusAction(po.id, "CANCELLED")}
-                          >
-                            <XCircle className="h-3 w-3 text-rose-600" />
-                          </Button>
-                        )}
+                          po.status === PurchaseOrderStatus.SENT) &&
+                          (isConfirmingCancel ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={busyId === po.id}
+                                onClick={() =>
+                                  handleStatusAction(po.id, "CANCELLED")
+                                }
+                                className="inline-flex h-7 cursor-pointer items-center rounded-lg bg-rose-600 px-2 text-[11px] font-semibold text-[#fafbfa] hover:bg-rose-700"
+                              >
+                                Yakin Batal?
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmCancelId(null)}
+                                className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-[11px] font-medium text-[#4d5d55] hover:bg-[#eef1ef]"
+                              >
+                                Tidak
+                              </button>
+                            </div>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              disabled={busyId === po.id}
+                              onClick={() => setConfirmCancelId(po.id)}
+                              aria-label={`Batalkan ${po.poCode}`}
+                            >
+                              <XCircle
+                                className="h-3.5 w-3.5 text-rose-600"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          ))}
                       </div>
                     </td>
                   </tr>

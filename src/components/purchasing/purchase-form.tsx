@@ -7,10 +7,19 @@ import {
   PurchaseInvoiceStatus,
   TaxType,
 } from "@prisma/client";
-import { AlertTriangle, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileCheck2,
+  ImagePlus,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Controller,
   type FieldPath,
@@ -18,6 +27,7 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Checkbox,
@@ -45,6 +55,7 @@ import type {
   PurchaseFormLookups,
   PurchaseInvoiceDetail,
   PurchaseOrderDetail,
+  PurchaseOrderListItem,
 } from "@/server/purchasing/dto";
 
 function addDaysToIso(dateStr: string, days: number): string {
@@ -58,15 +69,18 @@ export function PurchaseForm({
   lookups,
   todayStr,
   initialPo,
+  openOrders = [],
 }: {
   lookups: PurchaseFormLookups;
   todayStr: string;
   initialPo?: PurchaseOrderDetail | null;
+  openOrders?: PurchaseOrderListItem[];
 }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [quickProductSearch, setQuickProductSearch] = useState("");
 
   const defaultWarehouseId =
     initialPo?.warehouseId ??
@@ -177,19 +191,58 @@ export function PurchaseForm({
   });
 
   const watchedItems = useWatch({ control, name: "items" }) ?? [];
-  const watchedTaxType = useWatch({ control, name: "taxType" }) ?? TaxType.TAX_INCLUDED;
-  const watchedPkp = useWatch({ control, name: "enablePkpCalculation" }) ?? false;
+  const watchedTaxType =
+    useWatch({ control, name: "taxType" }) ?? TaxType.TAX_INCLUDED;
+  const watchedPkp =
+    useWatch({ control, name: "enablePkpCalculation" }) ?? false;
   const watchedPaymentMethod =
     useWatch({ control, name: "paymentMethod" }) ?? PaymentMethod.KREDIT;
-  const watchedInvoiceDate = useWatch({ control, name: "invoiceDate" }) ?? todayStr;
+  const watchedInvoiceDate =
+    useWatch({ control, name: "invoiceDate" }) ?? todayStr;
   const watchedTerm = useWatch({ control, name: "paymentDayTerm" }) ?? 0;
   const watchedDiscType =
     useWatch({ control, name: "discountType" }) ?? DiscountType.PERCENT;
-  const watchedDiscPct = useWatch({ control, name: "discountPercentage" }) ?? "0";
+  const watchedDiscPct =
+    useWatch({ control, name: "discountPercentage" }) ?? "0";
   const watchedDiscVal = useWatch({ control, name: "discountValue" }) ?? "0";
-  const watchedAddCost = useWatch({ control, name: "additionalCostValue" }) ?? "0";
+  const watchedAddCost =
+    useWatch({ control, name: "additionalCostValue" }) ?? "0";
   const watchedCashback = useWatch({ control, name: "cashbackValue" }) ?? "0";
   const watchedImages = useWatch({ control, name: "invoiceImagesSrc" }) ?? [];
+
+  const quickSearchMatches = useMemo(() => {
+    const q = quickProductSearch.trim().toLowerCase();
+    if (!q) return [];
+    return lookups.products
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.sku?.toLowerCase().includes(q) ?? false) ||
+          (p.barcode?.toLowerCase().includes(q) ?? false),
+      )
+      .slice(0, 6);
+  }, [lookups.products, quickProductSearch]);
+
+  function appendProductById(prodId: string) {
+    const prod = lookups.products.find((p) => p.id === prodId);
+    if (!prod) return;
+    const unit = prod.units.find((u) => !u.isDefault) ?? prod.units[0];
+    append({
+      productId: prod.id,
+      packagingUnitId: unit?.id ?? "",
+      qty: "1",
+      baseValue: unit
+        ? pricePerPackage(prod.priceBuyRef, unit).toFixed(2)
+        : "0",
+      discountType: DiscountType.PERCENT,
+      discountPercentage: "0",
+      discountValue: "0",
+      taxId: prod.taxId ?? null,
+      batchCode: "",
+      expireDate: addDaysToIso(todayStr, 730),
+    });
+    setQuickProductSearch("");
+  }
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -273,7 +326,9 @@ export function PurchaseForm({
       const netUnit = disc.net.div(qty);
       const taxObj = item.taxId ? taxMap.get(item.taxId) : null;
       const pct =
-        watchedTaxType !== TaxType.NO_TAX && taxObj ? D(taxObj.percentage) : D(0);
+        watchedTaxType !== TaxType.NO_TAX && taxObj
+          ? D(taxObj.percentage)
+          : D(0);
       const taxCalc = purchaseLineTax(netUnit, qty, pct, watchedTaxType);
 
       const subtotalDec =
@@ -344,7 +399,9 @@ export function PurchaseForm({
 
       if (!res.ok) {
         if (json.error?.fieldErrors) {
-          for (const [path, messages] of Object.entries(json.error.fieldErrors)) {
+          for (const [path, messages] of Object.entries(
+            json.error.fieldErrors,
+          )) {
             if (messages[0]) {
               setError(path as FieldPath<PurchaseInvoiceFormValues>, {
                 message: messages[0],
@@ -352,7 +409,9 @@ export function PurchaseForm({
             }
           }
         }
-        setServerError(json.error?.message ?? "Gagal menyimpan faktur pembelian.");
+        setServerError(
+          json.error?.message ?? "Gagal menyimpan faktur pembelian.",
+        );
         return;
       }
 
@@ -371,9 +430,12 @@ export function PurchaseForm({
 
   if (lookups.suppliers.length === 0 || lookups.products.length === 0) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-xs text-amber-900">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-900">
         <div className="flex items-start gap-2.5">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+            aria-hidden="true"
+          />
           <div className="space-y-2">
             <p className="font-semibold">
               Data Master Supplier atau Produk Belum Lengkap
@@ -386,7 +448,7 @@ export function PurchaseForm({
               {lookups.suppliers.length === 0 && (
                 <Link
                   href="/master/kontak/baru?tab=supplier"
-                  className="inline-flex h-8 items-center rounded-lg bg-primary shadow-xs transition-colors px-3 font-semibold text-white hover:bg-primary-hover"
+                  className="inline-flex h-8 items-center rounded-lg bg-[#177a52] px-3 font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
                 >
                   + Tambah Supplier / PBF
                 </Link>
@@ -394,7 +456,7 @@ export function PurchaseForm({
               {lookups.products.length === 0 && (
                 <Link
                   href="/master/produk/baru"
-                  className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-3 font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-8 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
                 >
                   + Tambah Produk
                 </Link>
@@ -407,17 +469,71 @@ export function PurchaseForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {serverError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
           {serverError}
         </div>
       )}
 
-      {/* Seksi 1: Header Faktur */}
-      <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
-          1. Informasi Faktur & Supplier
+      {/* Banner PO Quick-Link */}
+      {initialPo ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950">
+          <div className="flex items-center gap-2">
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-[#177a52]"
+              aria-hidden="true"
+            />
+            <span>
+              Memuat item dari Surat Pesanan{" "}
+              <span className="font-mono font-bold">{initialPo.poCode}</span> ·{" "}
+              <strong>{initialPo.supplierName}</strong>
+            </span>
+          </div>
+          <Link
+            href="/pembelian/baru"
+            className="rounded-lg border border-emerald-300 bg-[#fafbfa] px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+          >
+            Lepas PO
+          </Link>
+        </div>
+      ) : openOrders.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-4 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#3f4f47]">
+            <FileCheck2
+              className="h-4 w-4 text-[#177a52]"
+              aria-hidden="true"
+            />
+            Ada{" "}
+            <strong className="tabular-nums text-[#15221c]">
+              {openOrders.length} Surat Pesanan (PO)
+            </strong>{" "}
+            siap diterima:
+          </span>
+          <Select
+            aria-label="Muat item dari Surat Pesanan terbuka"
+            defaultValue=""
+            onChange={(e) => {
+              if (e.target.value) {
+                router.push(`/pembelian/baru?poId=${e.target.value}`);
+              }
+            }}
+            className="h-8 w-72 bg-[#fafbfa] text-xs"
+          >
+            <option value="">-- Pilih PO untuk isi otomatis --</option>
+            {openOrders.map((po) => (
+              <option key={po.id} value={po.id}>
+                {po.poCode} · {po.supplierName} ({po.itemCount} item)
+              </option>
+            ))}
+          </Select>
+        </div>
+      ) : null}
+
+      {/* Seksi Header Faktur */}
+      <section className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+        <h2 className="mb-3 text-sm font-bold text-[#15221c]">
+          Informasi Faktur &amp; Supplier PBF
         </h2>
         <div className="grid gap-3 md:grid-cols-4">
           <Field
@@ -446,7 +562,8 @@ export function PurchaseForm({
               {lookups.suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
-                  {s.pbfCode ? ` (${s.pbfCode})` : ""} · TOP {s.creditPaymentDueInDays}h
+                  {s.pbfCode ? ` (${s.pbfCode})` : ""} · TOP{" "}
+                  {s.creditPaymentDueInDays}h
                 </option>
               ))}
             </Select>
@@ -519,12 +636,17 @@ export function PurchaseForm({
           <Field label="Mode Pajak Faktur" error={errors.taxType?.message}>
             <Select {...register("taxType")}>
               <option value={TaxType.TAX_INCLUDED}>Harga Termasuk Pajak</option>
-              <option value={TaxType.TAX_EXCLUDED}>Harga Belum Termasuk Pajak</option>
+              <option value={TaxType.TAX_EXCLUDED}>
+                Harga Belum Termasuk Pajak
+              </option>
               <option value={TaxType.NO_TAX}>Tanpa Pajak</option>
             </Select>
           </Field>
 
-          <Field label="Metode Pembayaran" error={errors.paymentMethod?.message}>
+          <Field
+            label="Metode Pembayaran"
+            error={errors.paymentMethod?.message}
+          >
             <Select
               {...register("paymentMethod", {
                 onChange: (e) => {
@@ -582,7 +704,7 @@ export function PurchaseForm({
               name="enablePkpCalculation"
               render={({ field }) => (
                 <Checkbox
-                  label="Faktur Pajak PKP (PPN Masukan tidak masuk HPP)"
+                  label="Faktur Pajak PKP (PPN tidak masuk HPP)"
                   checked={field.value}
                   onChange={(e) => field.onChange(e.target.checked)}
                 />
@@ -592,15 +714,15 @@ export function PurchaseForm({
         </div>
       </section>
 
-      {/* Seksi 2: Daftar Item Pembelian */}
-      <section className="erp-card p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      {/* Seksi Daftar Item 2-Baris Bebas Scroll Horizontal */}
+      <section className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              2. Item Produk, Batch & Tanggal Kedaluwarsa
+            <h2 className="text-sm font-bold text-[#15221c]">
+              Daftar Obat, Batch &amp; Tanggal Kedaluwarsa ({fields.length} baris)
             </h2>
-            <p className="text-xs text-slate-500">
-              Setiap baris menciptakan 1 lot stok (FEFO), mutasi PURCHASE_IN, dan memperbarui harga beli acuan.
+            <p className="text-xs text-[#4d5d55]">
+              Setiap baris membentuk 1 lot stok FEFO, mutasi PURCHASE_IN, dan memperbarui HNA acuan.
             </p>
           </div>
           <Button
@@ -622,264 +744,376 @@ export function PurchaseForm({
               });
             }}
           >
-            <Plus className="h-3.5 w-3.5" />
-            Tambah Baris Produk
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Tambah Baris Kosong
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-slate-200">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-2 py-2">Produk</th>
-                <th className="px-2 py-2">Satuan Beli</th>
-                <th className="px-2 py-2 text-right">Qty</th>
-                <th className="px-2 py-2 text-right">Harga Beli / Unit</th>
-                <th className="px-2 py-2">Diskon</th>
-                <th className="px-2 py-2">Pajak</th>
-                <th className="px-2 py-2">No. Batch</th>
-                <th className="px-2 py-2">Tanggal ED</th>
-                <th className="px-2 py-2 text-right">Hasil Konversi & Subtotal</th>
-                <th className="px-2 py-2 text-right">Hapus</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {fields.map((field, index) => {
-                const current = watchedItems[index];
-                const product = productMap.get(current?.productId ?? "");
-                const units = product?.units ?? [];
-                const preview = rowPreviews[index];
-                const rowErr = Array.isArray(errors.items)
-                  ? errors.items[index]
-                  : undefined;
+        {/* Quick Search-to-Add Obat */}
+        <div className="relative">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#5b6b63]"
+              aria-hidden="true"
+            />
+            <Input
+              value={quickProductSearch}
+              onChange={(e) => setQuickProductSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && quickSearchMatches.length > 0) {
+                  e.preventDefault();
+                  appendProductById(quickSearchMatches[0].id);
+                }
+              }}
+              placeholder="Cari & tambahkan cepat nama obat, SKU, atau scan barcode (tekan Enter)..."
+              className="bg-[#f7f8f7] pl-9"
+            />
+          </div>
+          {quickSearchMatches.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5 rounded-lg border border-[#dfe3e0] bg-[#f3f5f3] p-2">
+              {quickSearchMatches.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => appendProductById(m.id)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 py-1 text-xs font-semibold text-[#15221c] hover:border-[#177a52] hover:bg-[#ebf4ef]"
+                >
+                  <Plus className="h-3 w-3 text-[#177a52]" aria-hidden="true" />
+                  <span>{m.name}</span>
+                  {m.sku && (
+                    <span className="font-mono text-[10px] text-[#5b6b63]">
+                      {m.sku}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-                return (
-                  <tr key={field.id} className="align-top">
-                    <td className="min-w-[190px] px-2 py-2">
-                      <Select
-                        {...register(`items.${index}.productId`, {
-                          onChange: (e) => {
-                            const nextProd = productMap.get(e.target.value);
-                            if (nextProd) {
-                              const nextUnit =
-                                nextProd.units.find((u) => !u.isDefault) ??
-                                nextProd.units[0];
-                              setValue(
-                                `items.${index}.packagingUnitId`,
-                                nextUnit?.id ?? "",
-                              );
-                              setValue(
-                                `items.${index}.taxId`,
-                                nextProd.taxId ?? null,
-                              );
-                              if (nextUnit) {
-                                setValue(
-                                  `items.${index}.baseValue`,
-                                  pricePerPackage(
-                                    nextProd.priceBuyRef,
-                                    nextUnit,
-                                  ).toFixed(2),
-                                );
-                              }
-                            }
-                          },
-                        })}
-                      >
-                        {lookups.products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                            {p.sku ? ` (${p.sku})` : ""}
-                          </option>
-                        ))}
-                      </Select>
-                    </td>
+        <div className="space-y-2.5">
+          {fields.map((field, index) => {
+            const current = watchedItems[index];
+            const product = productMap.get(current?.productId ?? "");
+            const units = product?.units ?? [];
+            const selectedUnit = units.find(
+              (u) => u.id === current?.packagingUnitId,
+            );
+            const preview = rowPreviews[index];
+            const rowErr = Array.isArray(errors.items)
+              ? errors.items[index]
+              : undefined;
+            const isBatchEmpty = !(current?.batchCode ?? "").trim();
 
-                    <td className="min-w-[125px] px-2 py-2">
-                      <Select
-                        {...register(`items.${index}.packagingUnitId`, {
-                          onChange: (e) => {
-                            const nextUnit = units.find(
-                              (u) => u.id === e.target.value,
+            return (
+              <div
+                key={field.id}
+                className="space-y-2.5 rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] p-3"
+              >
+                {/* Baris 1: Produk, Satuan, Qty, Harga Beli, Preview */}
+                <div className="grid gap-2.5 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                      <span>Item #{index + 1} · Produk</span>
+                      {product && (
+                        <span className="font-normal tabular-nums text-[#5b6b63]">
+                          HNA Ref: {formatRupiah(product.priceBuyRef)}
+                        </span>
+                      )}
+                    </label>
+                    <Select
+                      {...register(`items.${index}.productId`, {
+                        onChange: (e) => {
+                          const nextProd = productMap.get(e.target.value);
+                          if (nextProd) {
+                            const nextUnit =
+                              nextProd.units.find((u) => !u.isDefault) ??
+                              nextProd.units[0];
+                            setValue(
+                              `items.${index}.packagingUnitId`,
+                              nextUnit?.id ?? "",
                             );
-                            if (product && nextUnit) {
+                            setValue(
+                              `items.${index}.taxId`,
+                              nextProd.taxId ?? null,
+                            );
+                            if (nextUnit) {
                               setValue(
                                 `items.${index}.baseValue`,
                                 pricePerPackage(
-                                  product.priceBuyRef,
+                                  nextProd.priceBuyRef,
                                   nextUnit,
                                 ).toFixed(2),
                               );
                             }
-                          },
-                        })}
-                      >
-                        {units.map((u) => (
-                          <option key={u.id} value={u.id}>
-                            {u.label}
-                          </option>
-                        ))}
-                      </Select>
-                    </td>
+                          }
+                        },
+                      })}
+                      className="bg-[#fafbfa]"
+                    >
+                      {lookups.products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                          {p.sku ? ` (${p.sku})` : ""}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
 
-                    <td className="w-24 px-2 py-2">
-                      <Controller
-                        control={control}
-                        name={`items.${index}.qty`}
-                        render={({ field: f }) => (
-                          <DecimalInput
-                            dp={4}
-                            value={f.value ?? "1"}
-                            onChange={f.onChange}
-                          />
-                        )}
-                      />
-                      {rowErr?.qty?.message && (
-                        <p className="mt-1 text-[11px] text-rose-600">
-                          {rowErr.qty.message}
-                        </p>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                      Satuan Beli
+                    </label>
+                    <Select
+                      {...register(`items.${index}.packagingUnitId`, {
+                        onChange: (e) => {
+                          const nextUnit = units.find(
+                            (u) => u.id === e.target.value,
+                          );
+                          if (product && nextUnit) {
+                            setValue(
+                              `items.${index}.baseValue`,
+                              pricePerPackage(
+                                product.priceBuyRef,
+                                nextUnit,
+                              ).toFixed(2),
+                            );
+                          }
+                        },
+                      })}
+                      className="bg-[#fafbfa]"
+                    >
+                      {units.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.label}
+                        </option>
+                      ))}
+                    </Select>
+                    {selectedUnit && !selectedUnit.isDefault && (
+                      <p className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                        1 {selectedUnit.label} ={" "}
+                        {D(selectedUnit.dividend)
+                          .div(D(selectedUnit.divisor))
+                          .toDecimalPlaces(2)
+                          .toString()}{" "}
+                        {preview?.defaultLabel}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="sm:col-span-1">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                      Qty
+                    </label>
+                    <Controller
+                      control={control}
+                      name={`items.${index}.qty`}
+                      render={({ field: f }) => (
+                        <DecimalInput
+                          dp={4}
+                          value={f.value ?? "1"}
+                          onChange={f.onChange}
+                        />
                       )}
-                    </td>
+                    />
+                    {rowErr?.qty?.message && (
+                      <p className="mt-0.5 text-[10px] text-rose-600">
+                        {rowErr.qty.message}
+                      </p>
+                    )}
+                  </div>
 
-                    <td className="min-w-[135px] px-2 py-2">
-                      <Controller
-                        control={control}
-                        name={`items.${index}.baseValue`}
-                        render={({ field: f }) => (
-                          <MoneyInput
-                            value={f.value ?? "0"}
-                            onChange={f.onChange}
-                          />
-                        )}
-                      />
-                      {rowErr?.baseValue?.message && (
-                        <p className="mt-1 text-[11px] text-rose-600">
-                          {rowErr.baseValue.message}
-                        </p>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                      Harga Beli / Unit
+                    </label>
+                    <Controller
+                      control={control}
+                      name={`items.${index}.baseValue`}
+                      render={({ field: f }) => (
+                        <MoneyInput
+                          value={f.value ?? "0"}
+                          onChange={f.onChange}
+                        />
                       )}
-                    </td>
+                    />
+                    {rowErr?.baseValue?.message && (
+                      <p className="mt-0.5 text-[10px] text-rose-600">
+                        {rowErr.baseValue.message}
+                      </p>
+                    )}
+                  </div>
 
-                    <td className="min-w-[140px] px-2 py-2">
+                  <div className="flex flex-col justify-center rounded-lg border border-[#dfe3e0] bg-[#fafbfa] px-2.5 py-1.5 text-right tabular-nums sm:col-span-2">
+                    <div className="text-xs font-bold text-[#15221c]">
+                      {formatRupiah(preview?.subtotalDec.toFixed(2) ?? "0")}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#177a52]">
+                      +{preview?.baseQtyStr} (HPP {preview?.cogsStr})
+                    </div>
+                    <div className="text-[10px] text-[#5b6b63]">
+                      Pajak: {preview?.taxStr}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Baris 2: Batch, ED + Preset, Diskon, Pajak, Hapus */}
+                <div className="grid items-end gap-2.5 border-t border-[#dfe3e0] pt-2 sm:grid-cols-12">
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                      <span>No. Batch PBF</span>
+                      {isBatchEmpty && (
+                        <Badge tone="amber">Wajib</Badge>
+                      )}
+                    </label>
+                    <Input
+                      placeholder="Mis. PCM-2612-A"
+                      className={`font-mono ${
+                        isBatchEmpty
+                          ? "border-amber-400 bg-amber-50/40"
+                          : "bg-[#fafbfa]"
+                      }`}
+                      {...register(`items.${index}.batchCode`)}
+                    />
+                    {rowErr?.batchCode?.message && (
+                      <p className="mt-0.5 text-[10px] text-rose-600">
+                        {rowErr.batchCode.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                      <span>Tanggal ED</span>
                       <div className="flex items-center gap-1">
-                        <Select
-                          className="w-16 px-1.5"
-                          {...register(`items.${index}.discountType`)}
-                        >
-                          <option value={DiscountType.PERCENT}>%</option>
-                          <option value={DiscountType.FIXED}>Rp</option>
-                        </Select>
-                        {current?.discountType === DiscountType.FIXED ? (
-                          <Controller
-                            control={control}
-                            name={`items.${index}.discountValue`}
-                            render={({ field: f }) => (
-                              <MoneyInput
-                                value={f.value ?? "0"}
-                                onChange={f.onChange}
-                              />
-                            )}
-                          />
-                        ) : (
-                          <Controller
-                            control={control}
-                            name={`items.${index}.discountPercentage`}
-                            render={({ field: f }) => (
-                              <DecimalInput
-                                dp={2}
-                                value={f.value ?? "0"}
-                                onChange={f.onChange}
-                              />
-                            )}
-                          />
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="min-w-[125px] px-2 py-2">
-                      <Controller
-                        control={control}
-                        name={`items.${index}.taxId`}
-                        render={({ field: f }) => (
-                          <Select
-                            disabled={watchedTaxType === TaxType.NO_TAX}
-                            value={f.value ?? ""}
-                            onChange={(e) =>
-                              f.onChange(
-                                e.target.value === "" ? null : e.target.value,
+                        {[
+                          { label: "+1t", days: 365 },
+                          { label: "+2t", days: 730 },
+                          { label: "+3t", days: 1095 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() =>
+                              setValue(
+                                `items.${index}.expireDate`,
+                                addDaysToIso(todayStr, preset.days),
                               )
                             }
+                            className="cursor-pointer rounded border border-[#cfd6d2] bg-[#fafbfa] px-1.5 py-0 text-[10px] font-semibold text-[#3f4f47] hover:border-[#177a52] hover:text-[#177a52]"
                           >
-                            <option value="">Tanpa Pajak</option>
-                            {lookups.taxes.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.label}
-                              </option>
-                            ))}
-                          </Select>
-                        )}
-                      />
-                    </td>
-
-                    <td className="min-w-[115px] px-2 py-2">
-                      <Input
-                        placeholder="BATCH-001"
-                        className="font-mono"
-                        {...register(`items.${index}.batchCode`)}
-                      />
-                      {rowErr?.batchCode?.message && (
-                        <p className="mt-1 text-[11px] text-rose-600">
-                          {rowErr.batchCode.message}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="min-w-[130px] px-2 py-2">
-                      <Input
-                        type="date"
-                        {...register(`items.${index}.expireDate`)}
-                      />
-                      {rowErr?.expireDate?.message && (
-                        <p className="mt-1 text-[11px] text-rose-600">
-                          {rowErr.expireDate.message}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="min-w-[165px] px-2 py-2 text-right tabular-nums">
-                      <div className="font-semibold text-slate-900">
-                        {formatRupiah(preview?.subtotalDec.toFixed(2) ?? "0")}
+                            {preset.label}
+                          </button>
+                        ))}
                       </div>
-                      <div className="text-[11px] text-primary">
-                        +{preview?.baseQtyStr} (HPP {preview?.cogsStr})
-                      </div>
-                      <div className="text-[10px] text-slate-400">
-                        Pajak: {preview?.taxStr}
-                      </div>
-                    </td>
+                    </div>
+                    <Input
+                      type="date"
+                      className="bg-[#fafbfa]"
+                      {...register(`items.${index}.expireDate`)}
+                    />
+                    {rowErr?.expireDate?.message && (
+                      <p className="mt-0.5 text-[10px] text-rose-600">
+                        {rowErr.expireDate.message}
+                      </p>
+                    )}
+                  </div>
 
-                    <td className="px-2 py-2 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={fields.length <= 1}
-                        onClick={() => remove(index)}
-                        aria-label="Hapus baris"
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                      Diskon Baris
+                    </label>
+                    <div className="flex items-center gap-1">
+                      <Select
+                        aria-label={`Tipe diskon baris ${index + 1}`}
+                        className="w-[68px] shrink-0 bg-[#fafbfa] pl-2 pr-7 bg-[right_0.45rem_center]"
+                        {...register(`items.${index}.discountType`)}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-rose-600" />
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        <option value={DiscountType.PERCENT}>%</option>
+                        <option value={DiscountType.FIXED}>Rp</option>
+                      </Select>
+                      {current?.discountType === DiscountType.FIXED ? (
+                        <Controller
+                          control={control}
+                          name={`items.${index}.discountValue`}
+                          render={({ field: f }) => (
+                            <MoneyInput
+                              value={f.value ?? "0"}
+                              onChange={f.onChange}
+                            />
+                          )}
+                        />
+                      ) : (
+                        <Controller
+                          control={control}
+                          name={`items.${index}.discountPercentage`}
+                          render={({ field: f }) => (
+                            <DecimalInput
+                              dp={2}
+                              value={f.value ?? "0"}
+                              onChange={f.onChange}
+                            />
+                          )}
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                      Pajak
+                    </label>
+                    <Controller
+                      control={control}
+                      name={`items.${index}.taxId`}
+                      render={({ field: f }) => (
+                        <Select
+                          disabled={watchedTaxType === TaxType.NO_TAX}
+                          value={f.value ?? ""}
+                          onChange={(e) =>
+                            f.onChange(
+                              e.target.value === "" ? null : e.target.value,
+                            )
+                          }
+                          className="bg-[#fafbfa]"
+                        >
+                          <option value="">Tanpa Pajak</option>
+                          {lookups.taxes.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </div>
+
+                  <div className="flex justify-end sm:col-span-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={fields.length <= 1}
+                      onClick={() => remove(index)}
+                      aria-label={`Hapus baris ${index + 1}`}
+                    >
+                      <Trash2
+                        className="h-4 w-4 text-rose-600"
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Seksi 3: Diskon Faktur, Biaya Tambahan & Ringkasan */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <div className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            3. Penyesuaian Faktur & Catatan
+      {/* Seksi Penyesuaian & Settlement Slab */}
+      <section className="grid gap-4 lg:grid-cols-12">
+        <div className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4 lg:col-span-7">
+          <h2 className="text-sm font-bold text-[#15221c]">
+            Penyesuaian Faktur &amp; Lampiran Foto
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tipe Diskon Faktur">
@@ -952,13 +1186,13 @@ export function PurchaseForm({
             <Textarea rows={2} {...register("notes")} />
           </Field>
 
-          <div className="space-y-2 border-t border-slate-100 pt-2">
+          <div className="space-y-2 border-t border-[#dfe3e0] pt-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-700">
+              <span className="text-xs font-medium text-[#3f4f47]">
                 Lampiran Foto Faktur ({watchedImages.length}/5)
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50">
-                <ImagePlus className="h-3.5 w-3.5 text-primary" />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 py-1 text-[11px] font-medium text-[#15221c] hover:bg-[#eef1ef]">
+                <ImagePlus className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
                 {uploadingImage ? "Mengunggah..." : "Unggah Foto"}
                 <input
                   type="file"
@@ -974,7 +1208,7 @@ export function PurchaseForm({
                 {watchedImages.map((src, idx) => (
                   <div
                     key={src}
-                    className="relative h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-[#dfe3e0] bg-[#eef1ef]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -991,9 +1225,9 @@ export function PurchaseForm({
                         )
                       }
                       aria-label="Hapus foto"
-                      className="absolute right-0.5 top-0.5 rounded-full bg-slate-900/70 p-0.5 text-white hover:bg-slate-900"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-[#15221c]/80 p-0.5 text-[#fafbfa] hover:bg-[#15221c]"
                     >
-                      <X className="h-2.5 w-2.5" />
+                      <X className="h-2.5 w-2.5" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -1002,67 +1236,71 @@ export function PurchaseForm({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between erp-card p-4">
-          <div className="space-y-2 text-xs">
-            <h2 className="text-sm font-semibold text-slate-900">
+        {/* High-Contrast Dark Terminal Settlement Slab */}
+        <div className="flex flex-col justify-between rounded-xl bg-[#15221c] p-4 text-[#fafbfa] lg:col-span-5">
+          <div className="space-y-2.5 text-xs">
+            <h2 className="text-sm font-bold text-[#fafbfa]">
               Ringkasan Total Faktur
             </h2>
-            <div className="flex justify-between text-slate-600">
-              <span>Total Produk</span>
-              <span className="font-medium tabular-nums text-slate-900">
+            <div className="flex justify-between text-[#b9cbc1]">
+              <span>Total Produk ({fields.length} baris)</span>
+              <span className="font-semibold tabular-nums text-[#fafbfa]">
                 {formatRupiah(productTotal.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-[#b9cbc1]">
               <span>Diskon Faktur</span>
-              <span className="tabular-nums text-rose-700">
+              <span className="tabular-nums text-rose-300">
                 - {formatRupiah(headerDiscountAmount.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-[#b9cbc1]">
               <span>Biaya Tambahan</span>
               <span className="tabular-nums">
                 + {formatRupiah(watchedAddCost || "0")}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-[#b9cbc1]">
               <span>Cashback</span>
-              <span className="tabular-nums text-rose-700">
+              <span className="tabular-nums text-rose-300">
                 - {formatRupiah(watchedCashback || "0")}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-              <span>Grand Total</span>
-              <span className="tabular-nums text-primary">
+            <div className="flex items-baseline justify-between border-t border-[#324b3f] pt-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#b9cbc1]">
+                GRAND TOTAL FAKTUR
+              </span>
+              <span className="text-[22px] font-bold leading-tight tabular-nums text-emerald-300">
                 {formatRupiah(grandTotal.toFixed(2))}
               </span>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-            <Button
-              variant="secondary"
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-[#21342b] pt-4">
+            <button
+              type="button"
               onClick={() => router.push("/pembelian")}
+              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-[#21342b] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#2b4237]"
             >
               Batal
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="secondary"
               disabled={submitting}
               onClick={() => {
                 setValue("status", PurchaseInvoiceStatus.DRAFT);
                 void handleSubmit(onSubmit)();
               }}
+              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-[#21342b] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#2b4237] disabled:opacity-50"
             >
               {submitting ? "Memproses..." : "Simpan sebagai Draft"}
-            </Button>
+            </button>
             <Button
               type="submit"
               disabled={submitting}
               onClick={() => setValue("status", PurchaseInvoiceStatus.POSTED)}
             >
-              {submitting ? "Memproses Faktur..." : "Simpan & Terima Stok"}
+              {submitting ? "Memproses Faktur..." : "Simpan & Terima Stok (FEFO)"}
             </Button>
           </div>
         </div>

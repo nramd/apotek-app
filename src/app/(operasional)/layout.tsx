@@ -26,7 +26,14 @@ export default function OperasionalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh bg-[#f3f5f3] text-[#15221c]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#15221c] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#fafbfa]"
+      >
+        Loncat ke konten utama
+      </a>
+
       <Suspense
         fallback={
           <div className="hidden w-[248px] shrink-0 border-r border-chrome-border bg-chrome lg:block" />
@@ -35,12 +42,14 @@ export default function OperasionalLayout({
         <SidebarLoader />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 h-[52px] border-b border-chrome-border bg-chrome text-chrome-ink shadow-[0_1px_6px_rgba(16,73,48,0.06)] print:hidden">
+        <header className="sticky top-0 z-20 h-[52px] border-b border-chrome-border bg-chrome text-chrome-ink print:hidden">
           <Suspense fallback={<HeaderStatusSkeleton />}>
             <HeaderStatus />
           </Suspense>
         </header>
-        <main className="flex-1 p-4 lg:p-6 print:p-0">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 focus:outline-none lg:p-6 print:p-0">
+          {children}
+        </main>
       </div>
     </div>
   );

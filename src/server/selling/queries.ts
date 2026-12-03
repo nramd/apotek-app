@@ -1,6 +1,7 @@
 import "server-only";
 import {
   ContactType,
+  DrugClassification,
   PrescriptionHandlingStatus,
   PriceChannel,
   Prisma,
@@ -219,6 +220,7 @@ export async function getKasirPosLookups(
   const [
     products,
     stockAggs,
+    activeLots,
     customers,
     physicians,
     openPrescriptions,
@@ -252,6 +254,21 @@ export async function getKasirPosLookups(
         _sum: { qtyRemaining: true },
         _min: { expireDate: true },
       }),
+      prisma.stockLot.findMany({
+        where: {
+          apotekId: ctx.apotek.id,
+          warehouseId: ctx.warehouse.id,
+          qtyRemaining: { gt: 0 },
+        },
+        orderBy: [{ expireDate: "asc" }, { suppliedAt: "asc" }],
+        select: {
+          id: true,
+          productId: true,
+          batchCode: true,
+          expireDate: true,
+          qtyRemaining: true,
+        },
+      }),
       prisma.contact.findMany({
         where: {
           apotekId: ctx.apotek.id,
@@ -279,8 +296,23 @@ export async function getKasirPosLookups(
         include: {
           customer: { select: { name: true } },
           physician: { select: { name: true } },
-          items: { include: { product: { select: { name: true } } } },
-          concoctions: { select: { name: true, qty: true, packagingUnitLabel: true } },
+          items: {
+            include: {
+              product: { select: { name: true, drugClassification: true } },
+            },
+          },
+          concoctions: {
+            select: {
+              name: true,
+              qty: true,
+              packagingUnitLabel: true,
+              components: {
+                select: {
+                  product: { select: { drugClassification: true } },
+                },
+              },
+            },
+          },
         },
       }),
       prisma.heldSaleCart.findMany({
@@ -294,6 +326,22 @@ export async function getKasirPosLookups(
     ]);
 
   const stockMap = new Map(stockAggs.map((s) => [s.productId, s]));
+  const fefoLotsMap = new Map<
+    string,
+    { id: string; batchCode: string; expireDate: string; qtyRemaining: string }[]
+  >();
+  for (const lot of activeLots) {
+    const arr = fefoLotsMap.get(lot.productId) ?? [];
+    if (arr.length < 3) {
+      arr.push({
+        id: lot.id,
+        batchCode: lot.batchCode,
+        expireDate: lot.expireDate.toISOString().slice(0, 10),
+        qtyRemaining: lot.qtyRemaining.toFixed(4),
+      });
+      fefoLotsMap.set(lot.productId, arr);
+    }
+  }
 
   return {
     warehouse: ctx.warehouse,
@@ -315,6 +363,7 @@ export async function getKasirPosLookups(
         nearestExpireDate: agg?._min.expireDate
           ? agg._min.expireDate.toISOString().slice(0, 10)
           : null,
+        fefoLots: fefoLotsMap.get(p.id) ?? [],
         units: p.packagingUnits.map((u) => ({
           id: u.id,
           code: u.code,
@@ -360,6 +409,19 @@ export async function getKasirPosLookups(
           (c) => `${c.name} (${c.qty.toFixed(0)} ${c.packagingUnitLabel})`,
         ),
       ];
+      const hasSipnapItem =
+        rx.items.some(
+          (i) =>
+            i.product.drugClassification === DrugClassification.NARKOTIKA ||
+            i.product.drugClassification === DrugClassification.PSIKOTROPIKA,
+        ) ||
+        rx.concoctions.some((c) =>
+          c.components.some(
+            (comp) =>
+              comp.product.drugClassification === DrugClassification.NARKOTIKA ||
+              comp.product.drugClassification === DrugClassification.PSIKOTROPIKA,
+          ),
+        );
       return {
         id: rx.id,
         prescriptionCode: rx.prescriptionCode,
@@ -371,6 +433,7 @@ export async function getKasirPosLookups(
         physicianName: rx.physician.name,
         grandTotal: rx.grandTotal.toFixed(2),
         summaryText: parts.join(", ") || "-",
+        hasSipnapItem,
       };
     }),
     heldCarts: heldCarts.map((h) => ({

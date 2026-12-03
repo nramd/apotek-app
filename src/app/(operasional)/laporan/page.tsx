@@ -1,17 +1,37 @@
-import { Download } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Clock3,
+  Download,
+  FileCheck2,
+  Flame,
+  Package,
+  PackagePlus,
+  ShoppingBag,
+} from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccessDenied } from "@/components/layout/access-denied";
-import { Badge, DrugClassBadge } from "@/components/ui/badge";
+import {
+  Badge,
+  DrugClassBadge,
+  ExpiryBadge,
+  StockStatusBadge,
+} from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/ui/table-shell";
 import { getApotekContext, getPageApotekContext } from "@/lib/apotek-context";
 import { hasRolePermission } from "@/lib/auth/permissions";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D } from "@/lib/decimal";
 import {
+  getMutationTypeMeta,
+  getReportPeriodPresets,
+} from "@/lib/pharmacy-semantics";
+import {
   getFinancialProfitLossReport,
   getPurchaseReport,
+  getReportOperationalSnapshot,
   getSalesProfitReport,
   getSipnapReport,
   getStockAndEdReport,
@@ -55,14 +75,14 @@ function ExportButtons({
     <div className="flex flex-wrap items-center gap-2">
       <a
         href={`/api/reports/export?${qs}&format=csv`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         Export CSV
       </a>
       <a
         href={`/api/reports/export?${qs}&format=xls`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         Export Excel (.xls)
@@ -106,6 +126,9 @@ async function ReportContentLoader({
   const productId =
     typeof sp.productId === "string" && sp.productId ? sp.productId : null;
 
+  const snapshot = await getReportOperationalSnapshot(ctx);
+  const presets = getReportPeriodPresets(todayStr);
+
   const tabs: { key: ReportTab; label: string }[] = [
     { key: "laba-rugi", label: "Laba-Rugi Keuangan" },
     { key: "penjualan", label: "Penjualan" },
@@ -117,52 +140,161 @@ async function ReportContentLoader({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
-        <div className="flex flex-wrap items-center gap-1">
+      {/* Strip Snapshot Operasional & Peringatan Lintas Modul */}
+      <section
+        aria-label="Snapshot Aset & Peringatan Operasional"
+        className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <Link
+          href="/dashboard/persediaan"
+          className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5 transition-colors hover:border-[#cfd6d2] hover:bg-[#f7f8f7]"
+        >
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4d5d55]">
+              <Package className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+              Aset Stok Aktif (HPP)
+            </div>
+            <div className="mt-0.5 text-sm font-bold tabular-nums text-[#15221c]">
+              {formatRupiah(snapshot.totalStockAssetValue)}
+            </div>
+          </div>
+          <span className="text-[11px] font-semibold tabular-nums text-[#4d5d55]">
+            {snapshot.activeBatchCount} batch
+          </span>
+        </Link>
+
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-900">
+              <AlertTriangle className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
+              Defecta / Stok Minimum
+            </div>
+            <div className="mt-0.5 text-sm font-bold tabular-nums text-rose-800">
+              {snapshot.lowStockCount} SKU ({snapshot.outOfStockCount} habis)
+            </div>
+          </div>
+          <Link
+            href="/analisis/defecta"
+            className="inline-flex h-7 shrink-0 items-center rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] hover:bg-[#126140]"
+          >
+            Buat PO
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-900">
+              <Clock3 className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+              Batch ED &le; 90 Hari
+            </div>
+            <div className="mt-0.5 text-sm font-bold tabular-nums text-amber-900">
+              {snapshot.expiring90DaysCount} lot · {formatRupiah(snapshot.expiring90DaysValue)}
+            </div>
+          </div>
+          <Link
+            href="/persediaan/kadaluarsa"
+            className="inline-flex h-7 shrink-0 items-center rounded-lg border border-amber-400 bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
+          >
+            Kelola ED
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4d5d55]">
+              <FileCheck2 className="h-3.5 w-3.5 text-[#0369a1]" aria-hidden="true" />
+              PO PBF Terbuka
+            </div>
+            <div className="mt-0.5 text-sm font-bold tabular-nums text-[#15221c]">
+              {snapshot.openPoCount} PO aktif
+            </div>
+          </div>
+          <Link
+            href="/pembelian/pesanan"
+            className="inline-flex h-7 shrink-0 items-center rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2.5 text-[11px] font-semibold text-[#15221c] hover:bg-[#eef1ef]"
+          >
+            Daftar PO
+          </Link>
+        </div>
+      </section>
+
+      {/* Toolbar Tab + Filter Periode */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3">
+        <nav
+          aria-label="Pilih Tab Laporan"
+          className="inline-flex flex-wrap rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs"
+        >
           {tabs.map((t) => {
             const active = tab === t.key;
             return (
               <Link
                 key={t.key}
                 href={`/laporan?tab=${t.key}&from=${from}&to=${to}`}
-                className={`-mb-px border-b-2 px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
                   active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
+                    ? "bg-[#177a52] text-[#fafbfa]"
+                    : "text-[#4d5d55] hover:text-[#15221c]"
                 }`}
               >
                 {t.label}
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        <form className="flex items-center gap-2 pb-2 text-xs" method="get">
-          <input type="hidden" name="tab" value={tab} />
-          {warehouseId && (
-            <input type="hidden" name="warehouseId" value={warehouseId} />
-          )}
-          {productId && <input type="hidden" name="productId" value={productId} />}
-          <input
-            type="date"
-            name="from"
-            defaultValue={from}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs shadow-2xs"
-          />
-          <span className="text-slate-400">s/d</span>
-          <input
-            type="date"
-            name="to"
-            defaultValue={to}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs shadow-2xs"
-          />
-          <button
-            type="submit"
-            className="h-8 cursor-pointer rounded-lg bg-chrome px-3 text-xs font-semibold text-white transition-colors hover:bg-chrome-deep"
-          >
-            Terapkan
-          </button>
-        </form>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="inline-flex flex-wrap items-center gap-1">
+            {presets.map((p) => {
+              const active = p.from === from && p.to === to;
+              return (
+                <Link
+                  key={p.id}
+                  href={`/laporan?tab=${tab}&from=${p.from}&to=${p.to}${
+                    warehouseId ? `&warehouseId=${warehouseId}` : ""
+                  }${productId ? `&productId=${productId}` : ""}`}
+                  className={`inline-flex h-7 items-center rounded-md px-2 text-[11px] font-semibold transition-colors ${
+                    active
+                      ? "bg-[#ebf4ef] text-[#126140] border border-[#177a52]/40"
+                      : "border border-[#cfd6d2] bg-[#f7f8f7] text-[#3f4f47] hover:bg-[#eef1ef]"
+                  }`}
+                >
+                  {p.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <form className="flex items-center gap-1.5" method="get">
+            <input type="hidden" name="tab" value={tab} />
+            {warehouseId && (
+              <input type="hidden" name="warehouseId" value={warehouseId} />
+            )}
+            {productId && (
+              <input type="hidden" name="productId" value={productId} />
+            )}
+            <input
+              type="date"
+              name="from"
+              defaultValue={from}
+              aria-label="Dari tanggal"
+              className="h-8 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c]"
+            />
+            <span className="text-[#5b6b63]">s/d</span>
+            <input
+              type="date"
+              name="to"
+              defaultValue={to}
+              aria-label="Sampai tanggal"
+              className="h-8 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c]"
+            />
+            <button
+              type="submit"
+              className="h-8 cursor-pointer rounded-lg bg-[#177a52] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+            >
+              Terapkan
+            </button>
+          </form>
+        </div>
       </div>
 
       {tab === "laba-rugi" && (
@@ -206,34 +338,34 @@ async function ProfitLossSection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[#4d5d55]">
           Laporan laba-rugi gabungan penjualan bersih, HPP batch FEFO, beban operasional Buku Kas, biaya MDR, serta kerugian pemusnahan ED.
         </p>
         <ExportButtons type="laba-rugi" from={from} to={to} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
             Pendapatan Bersih ({pl.transactionCount} trx)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#15221c]">
             {formatRupiah(pl.netSalesRevenue)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
             Laba Kotor (Margin {pl.grossMarginPercent}%)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#177a52]">
             {formatRupiah(pl.grossProfit)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
             Total Beban, MDR &amp; ED
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
+          <p className="mt-1 text-lg font-bold tabular-nums text-rose-700">
             {formatRupiah(
               D(pl.operatingExpenses)
                 .add(D(pl.mdrFees))
@@ -242,13 +374,13 @@ async function ProfitLossSection({
             )}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl bg-[#15221c] p-4 text-[#fafbfa]">
+          <p className="text-[11px] font-medium text-[#b9cbc1]">
             Laba Bersih (Margin {pl.netMarginPercent}%)
           </p>
           <p
-            className={`mt-1 text-xl font-bold tabular-nums ${
-              netPositive ? "text-primary" : "text-rose-700"
+            className={`mt-1 text-[22px] font-bold leading-tight tabular-nums ${
+              netPositive ? "text-emerald-300" : "text-rose-300"
             }`}
           >
             {formatRupiah(pl.netProfit)}
@@ -257,100 +389,120 @@ async function ProfitLossSection({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <section className="erp-card p-4 space-y-2 text-xs">
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-bold text-heading">
+        <section className="space-y-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4 text-xs">
+          <h2 className="border-b border-[#dfe3e0] pb-2 text-sm font-bold text-[#15221c]">
             Ikhtisar Laporan Laba-Rugi ({pl.from} s/d {pl.to})
           </h2>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#dfe3e0]">
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">Omzet Penjualan Bruto</span>
-              <span className="font-semibold tabular-nums">
+              <span className="text-[#4d5d55]">Omzet Penjualan Bruto</span>
+              <span className="font-semibold tabular-nums text-[#15221c]">
                 {formatRupiah(pl.grossSalesRevenue)}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) Diskon Item, Faktur &amp; Voucher</span>
+              <span className="text-[#4d5d55]">
+                (-) Diskon Item, Faktur &amp; Voucher
+              </span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.invoiceAndVoucherDiscount)}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) Retur Penjualan</span>
+              <span className="text-[#4d5d55]">(-) Retur Penjualan</span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.salesReturnTotal)}
               </span>
             </div>
-            <div className="flex justify-between py-2 font-bold text-slate-900">
+            <div className="flex justify-between py-2 font-bold text-[#15221c]">
               <span>Pendapatan Penjualan Bersih</span>
-              <span className="tabular-nums">{formatRupiah(pl.netSalesRevenue)}</span>
+              <span className="tabular-nums">
+                {formatRupiah(pl.netSalesRevenue)}
+              </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) HPP Aktual FEFO (Neto Retur)</span>
+              <span className="text-[#4d5d55]">
+                (-) HPP Aktual FEFO (Neto Retur)
+              </span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.netCogs)}
               </span>
             </div>
-            <div className="flex justify-between bg-emerald-50/60 px-2 py-2 font-bold text-emerald-800">
+            <div className="flex justify-between rounded-md bg-[#ebf4ef] px-2.5 py-2 font-bold text-[#126140]">
               <span>Laba Kotor ({pl.grossMarginPercent}%)</span>
               <span className="tabular-nums">{formatRupiah(pl.grossProfit)}</span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(+) Pendapatan Lain-Lain (Buku Kas)</span>
-              <span className="tabular-nums text-emerald-700">
+              <span className="text-[#4d5d55]">
+                (+) Pendapatan Lain-Lain (Buku Kas)
+              </span>
+              <span className="tabular-nums text-[#177a52]">
                 +{formatRupiah(pl.otherIncome)}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) Beban Operasional (Buku Kas)</span>
+              <span className="text-[#4d5d55]">
+                (-) Beban Operasional (Buku Kas)
+              </span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.operatingExpenses)}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) Biaya MDR Kanal Pembayaran</span>
+              <span className="text-[#4d5d55]">
+                (-) Biaya MDR Kanal Pembayaran
+              </span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.mdrFees)}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-slate-600">(-) Kerugian Pemusnahan Barang ED</span>
+              <span className="text-[#4d5d55]">
+                (-) Kerugian Pemusnahan Barang ED
+              </span>
               <span className="tabular-nums text-rose-700">
                 -{formatRupiah(pl.expiredDisposalLoss)}
               </span>
             </div>
-            <div className="flex justify-between bg-primary-soft/60 px-2 py-2.5 text-sm font-bold text-heading">
+            <div className="flex justify-between rounded-lg bg-[#15221c] px-3 py-2.5 text-sm font-bold text-[#fafbfa]">
               <span>Laba Bersih ({pl.netMarginPercent}%)</span>
-              <span className="tabular-nums">{formatRupiah(pl.netProfit)}</span>
+              <span
+                className={`tabular-nums ${
+                  netPositive ? "text-emerald-300" : "text-rose-300"
+                }`}
+              >
+                {formatRupiah(pl.netProfit)}
+              </span>
             </div>
           </div>
         </section>
 
-        <section className="erp-card p-4 space-y-2.5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-bold text-heading">
+        <section className="space-y-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <div className="flex items-center justify-between border-b border-[#dfe3e0] pb-2">
+            <h2 className="text-sm font-bold text-[#15221c]">
               Rincian Beban Operasional
             </h2>
             <Link
               href="/keuangan/buku-kas"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="text-xs font-semibold text-[#177a52] hover:underline"
             >
               Buku Kas &rarr;
             </Link>
           </div>
           {pl.expenseBreakdown.length === 0 ? (
-            <p className="py-10 text-center text-xs text-slate-400">
+            <p className="py-10 text-center text-xs text-[#5b6b63]">
               Belum ada catatan beban operasional pada periode ini.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-[#dfe3e0] text-xs">
               {pl.expenseBreakdown.map((e) => (
                 <div
                   key={e.category}
                   className="flex items-center justify-between py-2"
                 >
-                  <span className="text-slate-700">
+                  <span className="text-[#3f4f47]">
                     {e.category}{" "}
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] tabular-nums text-[#5b6b63]">
                       ({e.count}x)
                     </span>
                   </span>
@@ -381,91 +533,117 @@ async function SalesProfitSection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
-          Daftar transaksi penjualan selesai (non-void) beserta HPP aktual FEFO dan laba kotor per struk.
-        </p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4d5d55]">
+          <span>
+            Daftar transaksi penjualan selesai (non-void) beserta HPP aktual FEFO dan margin laba kotor per struk.
+          </span>
+          <Link
+            href="/penjualan"
+            className="font-semibold text-[#177a52] hover:underline"
+          >
+            Kelola Transaksi &rarr;
+          </Link>
+        </div>
         <ExportButtons type="penjualan" from={from} to={to} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl bg-[#15221c] p-4 text-[#fafbfa]">
+          <p className="text-[11px] font-medium text-[#b9cbc1]">
             Omzet Penjualan ({report.transactionCount} trx)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1 text-[22px] font-bold leading-tight tabular-nums text-emerald-300">
             {formatRupiah(report.grossRevenue)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Total HPP Aktual (FEFO)</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
+            Total HPP Aktual (FEFO)
+          </p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#15221c]">
             {formatRupiah(report.totalCogs)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
             Laba Kotor (Margin {report.marginPercent}%)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-primary">
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#177a52]">
             {formatRupiah(report.grossProfit)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Total Pembelian Periode</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
+            Total Pembelian Periode
+          </p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#15221c]">
             {formatRupiah(report.totalPurchasing)}
           </p>
         </div>
       </div>
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
             <tr>
-              <th className="px-3 py-2.5">No. Struk</th>
+              <th className="px-3.5 py-2.5">No. Struk</th>
               <th className="px-3 py-2.5">Waktu</th>
               <th className="px-3 py-2.5">Pasien</th>
               <th className="px-3 py-2.5 text-right">Omzet</th>
               <th className="px-3 py-2.5 text-right">HPP</th>
-              <th className="px-3 py-2.5 text-right">Laba Kotor</th>
+              <th className="px-3.5 py-2.5 text-right">Laba Kotor &amp; Margin</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#dfe3e0]">
             {report.rows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-8 text-center text-slate-500">
+                <td
+                  colSpan={6}
+                  className="px-3 py-8 text-center text-[#5b6b63]"
+                >
                   Belum ada transaksi penjualan pada rentang tanggal ini.
                 </td>
               </tr>
             ) : (
-              report.rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-3 py-2 font-mono font-semibold text-slate-900">
-                    <Link href={`/penjualan/${r.id}`} className="hover:text-heading">
-                      {r.sysInvoiceCode}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2 tabular-nums text-slate-500">
-                    {new Intl.DateTimeFormat("id-ID", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                      timeZone: "Asia/Jakarta",
-                    }).format(new Date(r.userCreatedAt))}
-                  </td>
-                  <td className="px-3 py-2 text-slate-700">
-                    {r.customerName ?? "Umum"}
-                  </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums">
-                    {formatRupiah(r.grandTotal)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">
-                    {formatRupiah(r.cogsTotal)}
-                  </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-primary">
-                    {formatRupiah(r.grossProfit)}
-                  </td>
-                </tr>
-              ))
+              report.rows.map((r) => {
+                const marginPct = D(r.grandTotal).gt(0)
+                  ? D(r.grossProfit).div(D(r.grandTotal)).mul(100).toFixed(1)
+                  : "0.0";
+                return (
+                  <tr key={r.id} className="hover:bg-[#f7f8f7]">
+                    <td className="px-3.5 py-2.5 font-mono font-semibold text-[#15221c]">
+                      <Link
+                        href={`/penjualan/${r.id}`}
+                        className="hover:text-[#177a52]"
+                      >
+                        {r.sysInvoiceCode}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5 tabular-nums text-[#4d5d55]">
+                      {new Intl.DateTimeFormat("id-ID", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                        timeZone: "Asia/Jakarta",
+                      }).format(new Date(r.userCreatedAt))}
+                    </td>
+                    <td className="px-3 py-2.5 text-[#3f4f47]">
+                      {r.customerName ?? "Umum"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
+                      {formatRupiah(r.grandTotal)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-[#4d5d55]">
+                      {formatRupiah(r.cogsTotal)}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right font-semibold tabular-nums text-[#177a52]">
+                      {formatRupiah(r.grossProfit)}{" "}
+                      <span className="text-[11px] font-normal text-[#4d5d55]">
+                        ({marginPct}%)
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -488,85 +666,115 @@ async function PurchaseSection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
-          Rekap faktur pembelian PBF yang berstatus POSTED (non-void) pada periode terpilih.
-        </p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4d5d55]">
+          <span>
+            Rekap faktur pembelian PBF berstatus POSTED (non-void) pada periode terpilih.
+          </span>
+          <Link
+            href="/pembelian/baru"
+            className="font-semibold text-[#177a52] hover:underline"
+          >
+            + Terima Faktur PBF
+          </Link>
+          <Link
+            href="/keuangan/utang"
+            className="font-semibold text-[#3f4f47] hover:underline"
+          >
+            Buku Utang PBF &rarr;
+          </Link>
+        </div>
         <ExportButtons type="pembelian" from={from} to={to} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">
+        <div className="rounded-xl bg-[#15221c] p-4 text-[#fafbfa]">
+          <p className="text-[11px] font-medium text-[#b9cbc1]">
             Total Pembelian ({report.invoiceCount} faktur)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-heading">
+          <p className="mt-1 text-[22px] font-bold leading-tight tabular-nums text-emerald-300">
             {formatRupiah(report.totalPurchasing)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Pembelian Tunai</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
+            Pembelian Tunai
+          </p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#177a52]">
             {formatRupiah(report.cashPurchasing)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Pembelian Kredit (Tempo)</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-amber-700">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
+            Pembelian Kredit (Tempo)
+          </p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-amber-800">
             {formatRupiah(report.creditPurchasing)}
           </p>
         </div>
-        <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Total PPN / Pajak Masukan</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+          <p className="text-[11px] font-medium text-[#4d5d55]">
+            Total PPN / Pajak Masukan
+          </p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#15221c]">
             {formatRupiah(report.totalTax)}
           </p>
         </div>
       </div>
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
             <tr>
-              <th className="px-3 py-2.5">No. Faktur</th>
+              <th className="px-3.5 py-2.5">No. Faktur</th>
               <th className="px-3 py-2.5">Tanggal</th>
               <th className="px-3 py-2.5">Supplier / PBF</th>
               <th className="px-3 py-2.5">Gudang</th>
               <th className="px-3 py-2.5">Bayar</th>
               <th className="px-3 py-2.5 text-right">Pajak</th>
-              <th className="px-3 py-2.5 text-right">Grand Total</th>
+              <th className="px-3.5 py-2.5 text-right">Grand Total</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#dfe3e0]">
             {report.rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
+                <td
+                  colSpan={7}
+                  className="px-3 py-8 text-center text-[#5b6b63]"
+                >
                   Belum ada faktur pembelian pada periode ini.
                 </td>
               </tr>
             ) : (
               report.rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-3 py-2 font-mono font-semibold text-slate-900">
-                    <Link href={`/pembelian/${r.id}`} className="hover:text-primary">
+                <tr key={r.id} className="hover:bg-[#f7f8f7]">
+                  <td className="px-3.5 py-2.5 font-mono font-semibold text-[#15221c]">
+                    <Link
+                      href={`/pembelian/${r.id}`}
+                      className="hover:text-[#177a52]"
+                    >
                       {r.invoiceCode}
                     </Link>
                   </td>
-                  <td className="px-3 py-2 tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 tabular-nums text-[#4d5d55]">
                     {r.invoiceDate}
                   </td>
-                  <td className="px-3 py-2 font-medium text-slate-900">
+                  <td className="px-3 py-2.5 font-medium text-[#15221c]">
                     {r.supplierName}
                   </td>
-                  <td className="px-3 py-2 text-slate-600">{r.warehouseName}</td>
-                  <td className="px-3 py-2">
-                    <Badge tone={r.paymentMethod === "KREDIT" ? "amber" : "emerald"}>
+                  <td className="px-3 py-2.5 text-[#3f4f47]">
+                    {r.warehouseName}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Badge
+                      tone={r.paymentMethod === "KREDIT" ? "amber" : "emerald"}
+                    >
                       {r.paymentMethod}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 text-right tabular-nums text-[#4d5d55]">
                     {formatRupiah(r.taxAmount)}
                   </td>
-                  <td className="px-3 py-2 text-right font-bold tabular-nums text-heading">
+                  <td className="px-3.5 py-2.5 text-right font-bold tabular-nums text-[#15221c]">
                     {formatRupiah(r.grandTotal)}
                   </td>
                 </tr>
@@ -605,7 +813,8 @@ async function StockCardSection({
           <select
             name="warehouseId"
             defaultValue={warehouseId ?? ""}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            aria-label="Filter gudang"
+            className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
           >
             <option value="">Semua Gudang</option>
             {sc.warehouses.map((w) => (
@@ -617,7 +826,8 @@ async function StockCardSection({
           <select
             name="productId"
             defaultValue={productId ?? ""}
-            className="h-8 max-w-xs rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            aria-label="Pilih produk untuk detail mutasi"
+            className="h-8 max-w-xs cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
           >
             <option value="">Ringkasan Semua Produk</option>
             {sc.products.map((p) => (
@@ -629,7 +839,7 @@ async function StockCardSection({
           </select>
           <button
             type="submit"
-            className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover"
+            className="h-8 cursor-pointer rounded-lg bg-[#177a52] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
           >
             Tampilkan Kartu Stok
           </button>
@@ -643,50 +853,54 @@ async function StockCardSection({
         />
       </div>
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
             <tr>
-              <th className="px-3 py-2.5">Produk</th>
+              <th className="px-3.5 py-2.5">Produk</th>
               <th className="px-3 py-2.5 text-right">Stok Awal</th>
               <th className="px-3 py-2.5 text-right">Masuk (+)</th>
               <th className="px-3 py-2.5 text-right">Keluar (-)</th>
               <th className="px-3 py-2.5 text-right">Stok Akhir</th>
-              <th className="px-3 py-2.5 text-right">Rincian</th>
+              <th className="px-3.5 py-2.5 text-right">Rincian</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#dfe3e0]">
             {sc.summaryRows.map((r) => (
               <tr
                 key={r.productId}
                 className={
-                  r.productId === productId ? "bg-primary-soft/40" : undefined
+                  r.productId === productId
+                    ? "bg-[#ebf4ef]/65"
+                    : "hover:bg-[#f7f8f7]"
                 }
               >
-                <td className="px-3 py-2">
-                  <div className="font-semibold text-slate-900">{r.productName}</div>
-                  <div className="font-mono text-[11px] text-slate-400">
+                <td className="px-3.5 py-2.5">
+                  <div className="font-semibold text-[#15221c]">
+                    {r.productName}
+                  </div>
+                  <div className="font-mono text-[11px] text-[#5b6b63]">
                     {r.sku ?? "-"} · {r.unitLabel}
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
                   {formatIndonesianNumber(r.openingQty, 2)}
                 </td>
-                <td className="px-3 py-2 text-right font-semibold tabular-nums text-emerald-700">
+                <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#177a52]">
                   +{formatIndonesianNumber(r.qtyIn, 2)}
                 </td>
-                <td className="px-3 py-2 text-right font-semibold tabular-nums text-rose-700">
+                <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-rose-700">
                   -{formatIndonesianNumber(r.qtyOut, 2)}
                 </td>
-                <td className="px-3 py-2 text-right font-bold tabular-nums text-heading">
+                <td className="px-3 py-2.5 text-right font-bold tabular-nums text-[#15221c]">
                   {formatIndonesianNumber(r.closingQty, 2)} {r.unitLabel}
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-3.5 py-2.5 text-right">
                   <Link
                     href={`/laporan?tab=kartu-stok&from=${from}&to=${to}${
                       warehouseId ? `&warehouseId=${warehouseId}` : ""
                     }&productId=${r.productId}`}
-                    className="font-semibold text-primary hover:underline"
+                    className="font-semibold text-[#177a52] hover:underline"
                   >
                     Mutasi
                   </Link>
@@ -698,15 +912,21 @@ async function StockCardSection({
       </div>
 
       {productId && (
-        <section className="erp-card overflow-hidden">
-          <div className="border-b border-slate-100 bg-surface-subtle px-4 py-2.5">
-            <h2 className="text-sm font-bold text-heading">
+        <section className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+          <div className="flex items-center justify-between border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-2.5">
+            <h2 className="text-sm font-bold text-[#15221c]">
               Buku Mutasi Kronologis (Kartu Stok Detail)
             </h2>
+            <Link
+              href={`/master/produk/${productId}`}
+              className="text-xs font-semibold text-[#177a52] hover:underline"
+            >
+              Buka Master Produk &rarr;
+            </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-white text-left text-[11px] font-bold uppercase text-slate-500">
+            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+              <thead className="bg-[#f7f8f7] text-left text-[11px] font-bold uppercase text-[#4d5d55]">
                 <tr>
                   <th className="px-3 py-2">Waktu</th>
                   <th className="px-3 py-2">Gudang &amp; Batch</th>
@@ -716,57 +936,61 @@ async function StockCardSection({
                   <th className="px-3 py-2 text-right">Saldo Akhir</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-[#dfe3e0]">
                 {sc.ledgerRows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
+                    <td
+                      colSpan={6}
+                      className="px-3 py-8 text-center text-[#5b6b63]"
+                    >
                       Tidak ada mutasi untuk produk terpilih pada rentang tanggal ini.
                     </td>
                   </tr>
                 ) : (
-                  sc.ledgerRows.map((m) => (
-                    <tr key={m.id}>
-                      <td className="px-3 py-2 tabular-nums text-slate-500">
-                        {new Intl.DateTimeFormat("id-ID", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                          timeZone: "Asia/Jakarta",
-                        }).format(new Date(m.createdAt))}
-                      </td>
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-slate-900">
-                          {m.warehouseName}
-                        </div>
-                        <div className="font-mono text-[11px] text-slate-500">
-                          {m.batchCode} · ED {m.expireDate}
-                        </div>
-                      </td>
-                      <td className="px-3 py-2">
-                        <div className="font-mono text-[11px] font-semibold">
-                          {m.mutationType}
-                        </div>
-                        <div className="font-mono text-[11px] text-slate-500">
-                          {m.documentCode}
-                        </div>
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-slate-600">
-                        {formatIndonesianNumber(m.balanceBefore, 2)}
-                      </td>
-                      <td
-                        className={`px-3 py-2 text-right font-semibold tabular-nums ${
-                          D(m.qtyDelta).gte(0)
-                            ? "text-emerald-700"
-                            : "text-rose-700"
-                        }`}
-                      >
-                        {D(m.qtyDelta).gt(0) ? "+" : ""}
-                        {formatIndonesianNumber(m.qtyDelta, 2)}
-                      </td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums text-heading">
-                        {formatIndonesianNumber(m.balanceAfter, 2)}
-                      </td>
-                    </tr>
-                  ))
+                  sc.ledgerRows.map((m) => {
+                    const meta = getMutationTypeMeta(m.mutationType);
+                    return (
+                      <tr key={m.id} className="hover:bg-[#f7f8f7]">
+                        <td className="px-3 py-2 tabular-nums text-[#4d5d55]">
+                          {new Intl.DateTimeFormat("id-ID", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "Asia/Jakarta",
+                          }).format(new Date(m.createdAt))}
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="font-medium text-[#15221c]">
+                            {m.warehouseName}
+                          </div>
+                          <div className="font-mono text-[11px] text-[#5b6b63]">
+                            {m.batchCode} · ED {m.expireDate}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2">
+                          <Badge tone={meta.tone}>{meta.label}</Badge>
+                          <div className="mt-0.5 font-mono text-[11px] text-[#4d5d55]">
+                            {m.documentCode}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums text-[#4d5d55]">
+                          {formatIndonesianNumber(m.balanceBefore, 2)}
+                        </td>
+                        <td
+                          className={`px-3 py-2 text-right font-semibold tabular-nums ${
+                            D(m.qtyDelta).gte(0)
+                              ? "text-[#177a52]"
+                              : "text-rose-700"
+                          }`}
+                        >
+                          {D(m.qtyDelta).gt(0) ? "+" : ""}
+                          {formatIndonesianNumber(m.qtyDelta, 2)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-bold tabular-nums text-[#15221c]">
+                          {formatIndonesianNumber(m.balanceAfter, 2)}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -791,43 +1015,84 @@ async function StockEdSection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
-          Pemantauan produk di bawah stok minimum dan batch yang akan/sudah melewati tanggal kedaluwarsa (&le; 90 hari).
+        <p className="text-xs text-[#4d5d55]">
+          Pemantauan produk defecta di bawah stok minimum dan batch FEFO mendekati/melewati kedaluwarsa (&le; 90 hari) beserta aksi tindak lanjut.
         </p>
         <ExportButtons type="stok-ed" from={from} to={to} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Produk di Bawah / Sama dengan Stok Minimum ({report.lowStockProducts.length})
-          </h2>
+        <section className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-3">
+            <h2 className="text-sm font-bold text-[#15221c]">
+              Obat Defecta / Stok Minimum ({report.lowStockProducts.length})
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/pembelian/baru"
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-[#15221c] hover:bg-[#eef1ef]"
+              >
+                <PackagePlus className="h-3 w-3 text-[#177a52]" aria-hidden="true" />
+                Terima Faktur
+              </Link>
+              <Link
+                href="/analisis/defecta"
+                className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] hover:bg-[#126140]"
+              >
+                <ShoppingBag className="h-3 w-3" aria-hidden="true" />
+                Buat Auto-PO
+              </Link>
+            </div>
+          </div>
+
           {report.lowStockProducts.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-500">
+            <p className="px-4 py-8 text-center text-xs text-[#5b6b63]">
               Seluruh produk berada di atas stok minimum.
             </p>
           ) : (
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+              <thead className="bg-[#f7f8f7] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
                 <tr>
-                  <th className="px-2.5 py-2">Produk</th>
-                  <th className="px-2.5 py-2 text-right">Stok</th>
-                  <th className="px-2.5 py-2 text-right">Min</th>
+                  <th className="px-3 py-2">Produk</th>
+                  <th className="px-3 py-2 text-right">Status Stok</th>
+                  <th className="px-3 py-2 text-right">Min</th>
+                  <th className="px-3 py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#dfe3e0]">
                 {report.lowStockProducts.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-2.5 py-2 font-semibold text-slate-900">
-                      <Link href={`/master/produk/${p.id}`} className="hover:text-heading">
+                  <tr key={p.id} className="hover:bg-[#f7f8f7]">
+                    <td className="px-3 py-2">
+                      <Link
+                        href={`/master/produk/${p.id}`}
+                        className="font-semibold text-[#15221c] hover:text-[#177a52]"
+                      >
                         {p.name}
                       </Link>
+                      {p.sku && (
+                        <div className="font-mono text-[10px] text-[#5b6b63]">
+                          {p.sku}
+                        </div>
+                      )}
                     </td>
-                    <td className="px-2.5 py-2 text-right font-semibold tabular-nums text-rose-700">
-                      {formatIndonesianNumber(p.stockTotal, 2)} {p.unitLabel}
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      <StockStatusBadge
+                        stockBase={p.stockTotal}
+                        minStock={p.stockMinimum}
+                        unitLabel={p.unitLabel}
+                      />
                     </td>
-                    <td className="px-2.5 py-2 text-right tabular-nums text-slate-600">
+                    <td className="px-3 py-2 text-right tabular-nums text-[#4d5d55]">
                       {p.stockMinimum} {p.unitLabel}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <Link
+                        href="/analisis/defecta"
+                        className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#177a52] hover:underline"
+                      >
+                        Order PO
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -836,39 +1101,63 @@ async function StockEdSection({
           )}
         </section>
 
-        <section className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Batch Mendekati / Lewat ED (&le; 90 Hari) ({report.expiringLots.length})
-          </h2>
+        <section className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-3">
+            <h2 className="text-sm font-bold text-[#15221c]">
+              Batch Mendekati / Lewat ED (&le; 90h) ({report.expiringLots.length})
+            </h2>
+            <Link
+              href="/persediaan/kadaluarsa"
+              className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] hover:bg-[#126140]"
+            >
+              <Flame className="h-3 w-3" aria-hidden="true" />
+              Kelola &amp; Musnahkan ED
+            </Link>
+          </div>
+
           {report.expiringLots.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-500">
+            <p className="px-4 py-8 text-center text-xs text-[#5b6b63]">
               Tidak ada batch aktif yang mendekati kedaluwarsa dalam 90 hari.
             </p>
           ) : (
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+              <thead className="bg-[#f7f8f7] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
                 <tr>
-                  <th className="px-2.5 py-2">Produk &amp; Batch</th>
-                  <th className="px-2.5 py-2">ED</th>
-                  <th className="px-2.5 py-2 text-right">Sisa</th>
+                  <th className="px-3 py-2">Produk &amp; Batch</th>
+                  <th className="px-3 py-2">ED</th>
+                  <th className="px-3 py-2 text-right">Sisa</th>
+                  <th className="px-3 py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#dfe3e0]">
                 {report.expiringLots.map((lot) => (
-                  <tr key={lot.id}>
-                    <td className="px-2.5 py-2">
-                      <div className="font-semibold text-slate-900">{lot.productName}</div>
-                      <div className="font-mono text-[11px] text-slate-500">
+                  <tr key={lot.id} className="hover:bg-[#f7f8f7]">
+                    <td className="px-3 py-2">
+                      <Link
+                        href={`/master/produk/${lot.productId}`}
+                        className="font-semibold text-[#15221c] hover:text-[#177a52]"
+                      >
+                        {lot.productName}
+                      </Link>
+                      <div className="font-mono text-[11px] text-[#5b6b63]">
                         {lot.batchCode} · {lot.warehouseName}
                       </div>
                     </td>
-                    <td className="px-2.5 py-2 tabular-nums">
-                      <Badge tone={lot.daysLeft <= 0 ? "rose" : "amber"}>
-                        {lot.expireDate} ({lot.daysLeft}h)
-                      </Badge>
+                    <td className="px-3 py-2 tabular-nums">
+                      <ExpiryBadge expireDate={lot.expireDate} />
                     </td>
-                    <td className="px-2.5 py-2 text-right font-semibold tabular-nums">
-                      {formatIndonesianNumber(lot.qtyRemaining, 2)} {lot.unitLabel}
+                    <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#15221c]">
+                      {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
+                      {lot.unitLabel}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <Link
+                        href="/persediaan/kadaluarsa"
+                        className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-rose-700 hover:underline"
+                      >
+                        Tindak Lanjut
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -895,85 +1184,93 @@ async function SipnapSection({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[#4d5d55]">
           Catatan mutasi masuk &amp; keluar produk golongan{" "}
-          <span className="font-semibold">NARKOTIKA</span> dan{" "}
-          <span className="font-semibold">PSIKOTROPIKA</span> beserta identitas pasien &amp; dokter (SIP).
+          <span className="font-semibold text-[#15221c]">NARKOTIKA</span> dan{" "}
+          <span className="font-semibold text-[#15221c]">PSIKOTROPIKA</span> beserta identitas pasien &amp; dokter (SIP).
         </p>
         <a
           href={`/api/reports/sipnap?from=${from}&to=${to}&format=csv`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Export CSV SIPNAP
         </a>
       </div>
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
             <tr>
-              <th className="px-3 py-2.5">Tanggal</th>
+              <th className="px-3.5 py-2.5">Tanggal</th>
               <th className="px-3 py-2.5">Produk &amp; Golongan</th>
               <th className="px-3 py-2.5">Mutasi &amp; Dokumen</th>
               <th className="px-3 py-2.5 text-right">Qty</th>
               <th className="px-3 py-2.5">Batch / ED</th>
               <th className="px-3 py-2.5">Pasien</th>
-              <th className="px-3 py-2.5">Dokter &amp; SIP</th>
+              <th className="px-3.5 py-2.5">Dokter &amp; SIP</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#dfe3e0]">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
+                <td
+                  colSpan={7}
+                  className="px-3 py-8 text-center text-[#5b6b63]"
+                >
                   Belum ada mutasi Narkotika atau Psikotropika pada periode ini.
                 </td>
               </tr>
             ) : (
-              rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-3 py-2 tabular-nums text-slate-500">
-                    {new Intl.DateTimeFormat("id-ID", {
-                      dateStyle: "short",
-                      timeZone: "Asia/Jakarta",
-                    }).format(new Date(r.date))}
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="font-semibold text-slate-900">{r.productName}</div>
-                    <DrugClassBadge classification={r.drugClassification} />
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="font-mono text-[11px] font-semibold text-slate-800">
-                      {r.mutationType}
-                    </div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      {r.documentCode}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums">
-                    {formatIndonesianNumber(r.qtyDelta, 2)} {r.unitLabel}
-                  </td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-600">
-                    {r.batchCode} · {r.expireDate}
-                  </td>
-                  <td className="px-3 py-2 text-slate-700">
-                    <div>{r.customerName ?? "-"}</div>
-                    {r.customerAddress && (
-                      <div className="text-[11px] text-slate-400">
-                        {r.customerAddress}
+              rows.map((r) => {
+                const meta = getMutationTypeMeta(r.mutationType);
+                return (
+                  <tr key={r.id} className="hover:bg-[#f7f8f7]">
+                    <td className="px-3.5 py-2.5 tabular-nums text-[#4d5d55]">
+                      {new Intl.DateTimeFormat("id-ID", {
+                        dateStyle: "short",
+                        timeZone: "Asia/Jakarta",
+                      }).format(new Date(r.date))}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="font-semibold text-[#15221c]">
+                        {r.productName}
                       </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-slate-700">
-                    <div>{r.physicianName ?? "-"}</div>
-                    {r.physicianSip && (
-                      <div className="font-mono text-[11px] text-slate-500">
-                        SIP: {r.physicianSip}
+                      <div className="mt-0.5">
+                        <DrugClassBadge classification={r.drugClassification} />
                       </div>
-                    )}
-                  </td>
-                </tr>
-              ))
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <Badge tone={meta.tone}>{meta.label}</Badge>
+                      <div className="mt-0.5 font-mono text-[11px] text-[#4d5d55]">
+                        {r.documentCode}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
+                      {formatIndonesianNumber(r.qtyDelta, 2)} {r.unitLabel}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#4d5d55]">
+                      {r.batchCode} · {r.expireDate}
+                    </td>
+                    <td className="px-3 py-2.5 text-[#3f4f47]">
+                      <div>{r.customerName ?? "-"}</div>
+                      {r.customerAddress && (
+                        <div className="text-[11px] text-[#5b6b63]">
+                          {r.customerAddress}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-[#3f4f47]">
+                      <div>{r.physicianName ?? "-"}</div>
+                      {r.physicianSip && (
+                        <div className="font-mono text-[11px] text-[#5b6b63]">
+                          SIP: {r.physicianSip}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -985,13 +1282,22 @@ async function SipnapSection({
 export default function LaporanPage(props: PageProps<"/laporan">) {
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
-          Laporan Keuangan, Stok &amp; SIPNAP
-        </h1>
-        <p className="text-xs text-slate-500">
-          Laba-rugi bersih, rincian penjualan &amp; pembelian, kartu stok periodik, pemantauan ED, pelaporan SIPNAP, serta export CSV/Excel.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+            Laporan Keuangan, Stok &amp; SIPNAP
+          </h1>
+          <p className="text-xs text-[#4d5d55]">
+            Laba-rugi bersih, rincian penjualan &amp; pembelian, kartu stok periodik, peringatan defecta &amp; ED, serta SIPNAP.
+          </p>
+        </div>
+
+        <Link
+          href="/"
+          className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+        >
+          Dashboard Operasional
+        </Link>
       </div>
 
       <Suspense fallback={<TableSkeleton rows={6} />}>

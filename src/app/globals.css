@@ -7,17 +7,17 @@
   --chrome-border: #addcc4;
   --chrome-ink: #104930;
   --chrome-muted: #2e6d51;
-  --background: #f5fbf8;
-  --foreground: #0f291e;
+  --background: #f3f5f3;
+  --foreground: #15221c;
   --heading: #125236;
-  --surface: #ffffff;
-  --surface-subtle: #f1f9f5;
-  --muted: #e8f5ee;
-  --muted-foreground: #4c6b5c;
-  --border: #dbece3;
+  --surface: #fafbfa;
+  --surface-subtle: #f7f8f7;
+  --muted: #eef1ef;
+  --muted-foreground: #4d5d55;
+  --border: #dfe3e0;
   --primary: #177a52;
   --primary-hover: #126140;
-  --primary-soft: #d9f3e6;
+  --primary-soft: #ebf4ef;
   --ring: #177a52;
 }
 
@@ -44,6 +44,41 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
+@layer base {
+  ::selection {
+    background-color: #ebf4ef;
+    color: #15221c;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: #177a52;
+  }
+
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234d5d55' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.875rem 0.875rem;
+    padding-right: 2.25rem;
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #177a52;
+    outline-offset: 2px;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -59,7 +94,7 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  box-shadow: 0 2px 10px -3px rgb(16 73 48 / 0.07);
+  box-shadow: none;
 }
 
 .chrome-scroll::-webkit-scrollbar {
@@ -85,7 +120,6 @@ body {
     scroll-behavior: auto !important;
   }
 }
-
 
 @media print {
   @page {

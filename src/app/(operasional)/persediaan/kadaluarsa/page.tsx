@@ -2,8 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ExpiredStockManager } from "@/components/inventory/expired-stock-manager";
-import { TableSkeleton } from "@/components/ui/table-shell";
 import { AccessDenied } from "@/components/layout/access-denied";
+import { TableSkeleton } from "@/components/ui/table-shell";
 import { getPageApotekContext } from "@/lib/apotek-context";
 import { hasRolePermission } from "@/lib/auth/permissions";
 import {
@@ -37,20 +37,28 @@ export default function StokKadaluarsaPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
             Stok Kedaluwarsa &amp; Pemusnahan Batch
           </h1>
-          <p className="text-xs text-slate-500">
-            Pantau batch mendekati atau melewati tanggal kedaluwarsa serta catat pemusnahan obat dengan berita acara dan jurnal kerugian.
+          <p className="text-xs text-[#4d5d55]">
+            Pantau batch mendekati atau melewati tanggal ED, audit kartu stok per batch, serta catat berita acara pemusnahan.
           </p>
         </div>
 
-        <Link
-          href="/laporan?tab=stok-ed"
-          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50"
-        >
-          Lihat Ringkasan ED
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/master/produk"
+            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          >
+            Master Obat
+          </Link>
+          <Link
+            href="/laporan?tab=stok-ed"
+            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3.5 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          >
+            Ringkasan ED
+          </Link>
+        </div>
       </div>
 
       <Suspense fallback={<TableSkeleton rows={6} />}>

@@ -296,8 +296,8 @@ export function B2bInvoiceForm({
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
               <tr>
-                <th className="px-2.5 py-2">Produk</th>
-                <th className="px-2.5 py-2">Satuan</th>
+                <th className="min-w-[220px] px-2.5 py-2">Produk</th>
+                <th className="min-w-[116px] px-2.5 py-2">Satuan</th>
                 <th className="px-2.5 py-2 w-24">Qty</th>
                 <th className="px-2.5 py-2 text-right">Harga Satuan</th>
                 <th className="px-2.5 py-2 w-32">Diskon/Unit</th>

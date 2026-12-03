@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T16:05:00Z",
+  "title": "Design System: Apotek Utama",
+  "extensions": {
+    "colorMeta": {
+      "primary-emerald": {
+        "role": "primary",
+        "displayName": "Clinical Emerald",
+        "canonical": "oklch(50% 0.13 158)",
+        "tonalRamp": ["#0c281c", "#103a28", "#125236", "#177a52", "#2d9469", "#5cb78e", "#addcc4", "#ebf4ef"]
+      },
+      "primary-emerald-deep": {
+        "role": "primary",
+        "displayName": "Clinical Emerald Deep",
+        "canonical": "oklch(43% 0.11 158)",
+        "tonalRamp": ["#091f15", "#0e3122", "#10452e", "#126140", "#227d57", "#4ea37d", "#9cd1b8", "#e0f0e8"]
+      },
+      "terminal-slab": {
+        "role": "secondary",
+        "displayName": "Terminal Slab Slate",
+        "canonical": "oklch(22% 0.025 162)",
+        "tonalRamp": ["#0a110e", "#15221c", "#21342b", "#324b3f", "#4d675b", "#778e83", "#b8c7bf", "#e8efec"]
+      },
+      "canvas-sage": {
+        "role": "neutral",
+        "displayName": "Canvas Sage",
+        "canonical": "oklch(96% 0.005 150)",
+        "tonalRamp": ["#15221c", "#3f4f47", "#5b6b63", "#88978f", "#b9c4be", "#dfe3e0", "#f3f5f3", "#fafbfa"]
+      },
+      "surface-paper": {
+        "role": "neutral",
+        "displayName": "Surface Paper",
+        "canonical": "oklch(98.5% 0.003 150)",
+        "tonalRamp": ["#15221c", "#3f4f47", "#5b6b63", "#8e9c95", "#c8d1cc", "#e8ece9", "#f7f8f7", "#fafbfa"]
+      },
+      "semantic-narkotika": {
+        "role": "semantic",
+        "displayName": "Narkotika Crimson",
+        "canonical": "oklch(50% 0.20 27)",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fecaca", "#fef2f2"]
+      },
+      "semantic-psikotropika": {
+        "role": "semantic",
+        "displayName": "Psikotropika Violet",
+        "canonical": "oklch(49% 0.21 304)",
+        "tonalRamp": ["#2e1065", "#4c1d95", "#6b21a8", "#7e22ce", "#9333ea", "#c084fc", "#e9d5ff", "#faf5ff"]
+      },
+      "semantic-fefo-amber": {
+        "role": "semantic",
+        "displayName": "FEFO Amber",
+        "canonical": "oklch(58% 0.16 62)",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Total & Terminal Display", "purpose": "High-contrast grand totals and settlement KPIs with tabular alignment." },
+      "headline": { "displayName": "Workstation Headline", "purpose": "Compact page titles at top of POS, inventory, and purchasing shells." },
+      "title": { "displayName": "Item & Tab Title", "purpose": "Product names, active navigation tabs, and section headings." },
+      "body": { "displayName": "Clinical Body", "purpose": "Active ingredients, supplier names, and inline customer/physician notes." },
+      "label": { "displayName": "Batch & Keycap Label", "purpose": "FEFO dates, batch identifiers, SKU codes, and keyboard hints." },
+      "micro": { "displayName": "Terminal Slab Micro-Caption", "purpose": "Compact uppercase section headers, voucher prefixes, and keycap glyphs (10px)." }
+    },
+    "shadows": [
+      { "name": "flat-rest", "value": "none", "purpose": "Default zero-shadow state for dense operational cards and split panes." },
+      { "name": "modal-scrim", "value": "0 20px 44px -12px rgba(21, 34, 28, 0.22)", "purpose": "Reserved strictly for F1 shortcut dialogs and expired-batch alert confirmations." }
+    ],
+    "motion": [
+      { "name": "ease-pos", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Snappy state feedback on unit chips, mode tabs, and inline disclosures." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Checkout Button",
+      "kind": "button",
+      "refersTo": "button-terminal-action",
+      "description": "High-visibility settlement CTA anchored inside the dark Total Tagihan footer.",
+      "html": "<button class=\"ds-btn-checkout\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/></svg><span>Bayar · F2</span></button>",
+      "css": ".ds-btn-checkout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 10px 18px; border-radius: 8px; border: none; background: #177a52; color: #fafbfa; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; cursor: pointer; transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-checkout:hover { background: #126140; } .ds-btn-checkout:focus-visible { outline: 2px solid #addcc4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Quick Packaging Unit Chip",
+      "kind": "chip",
+      "refersTo": "chip-unit",
+      "description": "One-click unit selector displaying package label and tabular price directly inside catalog rows.",
+      "html": "<button class=\"ds-unit-chip\"><span class=\"ds-unit-name\">Strip</span><span class=\"ds-unit-price\">Rp 2.500</span></button>",
+      "css": ".ds-unit-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #cfd6d2; background: #f7f8f7; color: #15221c; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 12px; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; } .ds-unit-chip:hover { border-color: #177a52; background: #ebf4ef; } .ds-unit-chip:focus-visible { outline: 2px solid #177a52; outline-offset: 1px; } .ds-unit-name { font-weight: 600; } .ds-unit-price { font-weight: 700; font-variant-numeric: tabular-nums; color: #177a52; }"
+    },
+    {
+      "name": "Barcode & Product Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Auto-focused scanner & fuzzy lookup field with embedded keyboard navigation hint.",
+      "html": "<div class=\"ds-search-wrap\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5b6b63\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"text\" placeholder=\"Scan barcode atau ketik nama obat [F3]\" /><kbd class=\"ds-kbd\">↑↓ · ↵</kbd></div>",
+      "css": ".ds-search-wrap { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #cfd6d2; background: #fafbfa; transition: border-color 140ms ease, box-shadow 140ms ease; } .ds-search-wrap:focus-within { border-color: #177a52; box-shadow: 0 0 0 3px #ebf4ef; } .ds-search-input { flex: 1; border: none; background: transparent; color: #15221c; font-size: 13px; outline: none; } .ds-search-input::placeholder { color: #5b6b63; } .ds-kbd { padding: 2px 6px; border-radius: 6px; border: 1px solid #dfe3e0; background: #eef1ef; color: #4d5d55; font-family: 'JetBrains Mono', monospace; font-size: 11px; }"
+    },
+    {
+      "name": "Pharmacy Semantic Badges",
+      "kind": "chip",
+      "refersTo": "badge-semantics",
+      "description": "Distinct regulatory drug classification and FEFO urgency pills with non-colliding color coding.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-narkotika\"><i class=\"ds-dot\"></i>Narkotika</span><span class=\"ds-badge ds-badge-psiko\">Psikotropika</span><span class=\"ds-badge ds-badge-fefo\">PCM-2611 · ED 28 Nov 28</span><span class=\"ds-badge ds-badge-ok\">Tersedia · 70 Strip</span></div>",
+      "css": ".ds-badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 9999px; border: 1px solid #d8ddda; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-dot { width: 6px; height: 6px; border-radius: 9999px; background: #b91c1c; display: inline-block; } .ds-badge-narkotika { background: #fee2e2; border-color: #f87171; color: #450a0a; font-weight: 700; } .ds-badge-psiko { background: #faf5ff; border-color: #d8b4fe; color: #581c87; } .ds-badge-fefo { background: #fffbeb; border-color: #fcd34d; color: #78350f; } .ds-badge-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }"
+    },
+    {
+      "name": "Terminal Settlement Slab",
+      "kind": "card",
+      "refersTo": "card-total-slab",
+      "description": "High-contrast dark summary footer displaying live total due and change above the desktop fold.",
+      "html": "<div class=\"ds-total-slab\"><div><div class=\"ds-slab-label\">TOTAL TAGIHAN (2 BARIS)</div><div class=\"ds-slab-amount\">Rp 24.500</div></div><div style=\"text-align:right\"><div class=\"ds-slab-label\">Kembalian</div><div class=\"ds-slab-change\">Rp 25.500</div></div></div>",
+      "css": ".ds-total-slab { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: #15221c; color: #fafbfa; } .ds-slab-label { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: #b9cbc1; text-transform: uppercase; } .ds-slab-amount { margin-top: 2px; font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; } .ds-slab-change { margin-top: 2px; font-size: 16px; font-weight: 700; color: #6ee7b7; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dispensary Ledger",
+    "overview": "Apotek Utama is designed for multi-hour pharmacy counter shifts where eye comfort, numerical scanning speed, and zero-mistake drug safety matter more than decorative flair. Instead of blinding #ffffff cards floating over #000000 shadows, the visual language pairs calm off-white sage paper canvases with crisp hairline borders, clinical emerald action anchors, and a high-contrast dark slate ledger slab strictly reserved for final checkout settlement.\n\nEvery operational screen treats inventory, pricing, batch expiry, and regulated dispensing as a tactile, keyboard-ready ledger. Prices, stock quantities, and conversion ratios lock into aligned tabular columns so pharmacists and cashiers can compare packaging tiers, FEFO batch dates, and change amounts at a glance under counter lighting.",
+    "keyCharacteristics": [
+      "Shift-safe warm-sage neutral surfaces calibrated to reduce glare during 8-hour POS shifts.",
+      "Proportional split-pane workstation density with independent scroll regions and above-the-fold checkout actions.",
+      "Mandatory tabular-nums alignment paired with monospace batch, SKU, and keyboard-shortcut hints.",
+      "Unambiguous semantic color separation across FEFO expiry states, stock thresholds, and Indonesian drug classifications (OOT, Prekursor, Psikotropika, Narkotika)."
+    ],
+    "rules": [
+      { "name": "The Shift-Safe Canvas Rule", "section": "colors", "body": "Never fill workstation canvases or data cards with pure #ffffff or pure #000000. Use Canvas Sage (#f3f5f3) behind Surface Paper (#fafbfa) panels to eliminate harsh halation over long shifts." },
+      { "name": "The Reserved Regulatory Spectrum Rule", "section": "colors", "body": "Never reuse crimson, violet, or amber for decorative badges or promo marketing; those hues belong solely to Narkotika/SIPNAP, Psikotropika, stock depletion, and FEFO expiry urgency." },
+      { "name": "The Single High-Contrast Anchor Rule", "section": "colors", "body": "Restrict the dark Terminal Slab (#15221c) footer to the settlement block (Total Tagihan + primary Bayar CTA) so the cashier's eye snaps immediately to the final amount and trigger." },
+      { "name": "The Universal Tabular Numeral Rule", "section": "typography", "body": "Every currency amount, discount rate, batch date, stock level, conversion multiplier, and receipt calculation must carry tabular-nums (font-variant-numeric: tabular-nums) so digits align vertically while values update live." },
+      { "name": "The Self-Hosted Font Invariant", "section": "typography", "body": "Bundle variable .woff2 font files directly via next/font/local so production and offline on-premise pharmacy deployments never block on external font CDNs." },
+      { "name": "The Flat-By-Default Rule", "section": "elevation", "body": "Never stack drop shadows inside nested ERP panels; separate zones with 1px #dfe3e0 hairlines and subtle #f7f8f7 / #eef1ef surface shifts." }
+    ],
+    "dos": [
+      "Do enforce tabular-nums on every price, stock badge, percentage, and receipt figure across all POS and ERP tables.",
+      "Do highlight NARKOTIKA (#b91c1c crimson + indicator dot) distinctly from PSIKOTROPIKA (#7e22ce violet) and OBAT_KERAS (#be123c rose).",
+      "Do keep Total Tagihan and primary checkout triggers pinned inside the first 800px desktop viewport without stacked confirmation modals.",
+      "Do preview the nearest FEFO batch code and expiry date on both catalog rows and cart items before checkout commits stock."
+    ],
+    "donts": [
+      "Don't render pure #ffffff backgrounds on large multi-hour cashier surfaces or pure #000000 drop shadows.",
+      "Don't trigger window.confirm, window.alert, or stacked payment popups during standard Tunai, QRIS, Transfer, or EDC checkouts.",
+      "Don't round or convert exact Decimal monetary values using native JavaScript number arithmetic in pricing or tax displays."
+    ]
+  }
+}

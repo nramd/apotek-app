@@ -18,15 +18,18 @@ export default function OperasionalError({
 
   return (
     <div className="mx-auto max-w-lg py-10">
-      <div className="erp-card space-y-4 border-amber-200 p-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+      <div
+        role="alert"
+        className="space-y-4 rounded-xl border border-amber-200 bg-[#fafbfa] p-6 text-center"
+      >
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h1 className="text-lg font-bold text-heading">
+          <h1 className="text-lg font-bold text-[#15221c]">
             Terjadi Kendala Saat Memuat Halaman
           </h1>
-          <p className="text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-[#4d5d55]">
             {error.message ||
               "Sistem mengalami gangguan sementara atau Anda tidak memiliki akses ke sumber daya ini."}
           </p>
@@ -38,7 +41,7 @@ export default function OperasionalError({
           </Button>
           <Link
             href="/"
-            className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-4 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
           >
             Ke Beranda
           </Link>

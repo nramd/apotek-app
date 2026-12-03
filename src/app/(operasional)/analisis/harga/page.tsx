@@ -26,25 +26,29 @@ async function PricingLoader({
   return (
     <div className="space-y-4">
       <form
-        className="erp-card flex flex-wrap items-end gap-3 p-3.5 text-xs"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3.5 text-xs"
         method="get"
       >
         <div>
-          <label className="mb-1 block font-semibold text-slate-700">
+          <label
+            htmlFor="minMarginPercent"
+            className="mb-1 block font-semibold text-[#3f4f47]"
+          >
             Target Margin Minimal (%)
           </label>
           <input
+            id="minMarginPercent"
             type="number"
             name="minMarginPercent"
             min={0}
             max={90}
             defaultValue={data.minMarginPercent}
-            className="h-8 w-28 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            className="h-8 w-28 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c]"
           />
         </div>
         <button
           type="submit"
-          className="h-8 cursor-pointer rounded-lg bg-chrome px-3 text-xs font-semibold text-white hover:bg-chrome-deep"
+          className="h-8 cursor-pointer rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
         >
           Terapkan Batas Margin
         </button>

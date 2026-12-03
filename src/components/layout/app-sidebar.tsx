@@ -60,7 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
     icon: ShoppingCart,
     matchPrefixes: ["/kasir", "/penjualan"],
     items: [
-      { label: "Kasir POS FEFO", href: "/kasir", badge: "F2" },
+      { label: "Kasir POS FEFO", href: "/kasir" },
       { label: "Sesi / Shift Kasir", href: "/kasir/sesi" },
       { label: "Riwayat Penjualan", href: "/penjualan" },
       { label: "Faktur Penjualan B2B", href: "/penjualan/faktur/baru" },

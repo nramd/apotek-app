@@ -1,8 +1,15 @@
 import "server-only";
-import { ContactType, Prisma } from "@prisma/client";
+import {
+  ContactType,
+  PaymentMethod,
+  Prisma,
+  PurchaseInvoiceStatus,
+  PurchaseOrderStatus,
+} from "@prisma/client";
 import type { ApotekContext } from "@/lib/apotek-context";
 import { AppError } from "@/lib/api/errors";
 import type { PageMeta } from "@/lib/api/response";
+import { D, roundMoney } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 import type { PurchaseListQuery } from "@/lib/validation/purchasing";
 import type {
@@ -290,5 +297,70 @@ export async function getPurchaseFormLookups(
         divisor: u.divisor.toFixed(6),
       })),
     })),
+  };
+}
+
+export type PurchaseWorkspaceSummary = {
+  monthInvoiceCount: number;
+  monthTotalValue: string;
+  draftCount: number;
+  creditDueSoonCount: number;
+  openPoCount: number;
+};
+
+export async function getPurchaseWorkspaceSummary(
+  ctx: ApotekContext,
+): Promise<PurchaseWorkspaceSummary> {
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+  const monthStart = new Date(`${todayStr.slice(0, 7)}-01T00:00:00.000+07:00`);
+  const in7Days = new Date(`${todayStr}T23:59:59.999+07:00`);
+  in7Days.setUTCDate(in7Days.getUTCDate() + 7);
+
+  const [monthAgg, draftCount, creditDueSoonCount, openPoCount] =
+    await Promise.all([
+      prisma.purchaseInvoice.aggregate({
+        where: {
+          apotekId: ctx.apotek.id,
+          isVoided: false,
+          status: PurchaseInvoiceStatus.POSTED,
+          invoiceDate: { gte: monthStart },
+        },
+        _count: { _all: true },
+        _sum: { grandTotal: true },
+      }),
+      prisma.purchaseInvoice.count({
+        where: {
+          apotekId: ctx.apotek.id,
+          isVoided: false,
+          status: PurchaseInvoiceStatus.DRAFT,
+        },
+      }),
+      prisma.purchaseInvoice.count({
+        where: {
+          apotekId: ctx.apotek.id,
+          isVoided: false,
+          status: PurchaseInvoiceStatus.POSTED,
+          paymentMethod: PaymentMethod.KREDIT,
+          paymentDueDate: { lte: in7Days },
+        },
+      }),
+      prisma.purchaseOrder.count({
+        where: {
+          apotekId: ctx.apotek.id,
+          status: {
+            in: [PurchaseOrderStatus.SENT, PurchaseOrderStatus.PARTIAL_RECEIVED],
+          },
+        },
+      }),
+    ]);
+
+  return {
+    monthInvoiceCount: monthAgg._count._all,
+    monthTotalValue: roundMoney(D(monthAgg._sum.grandTotal ?? 0)).toFixed(2),
+    draftCount,
+    creditDueSoonCount,
+    openPoCount,
   };
 }

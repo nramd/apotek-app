@@ -71,8 +71,9 @@ async function ParetoLoader({
           />
           <select
             name="metric"
+            aria-label="Metrik pengurutan Pareto"
             defaultValue={metric}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
           >
             <option value="REVENUE">Berdasarkan Omzet (Rp)</option>
             <option value="QTY">Berdasarkan Qty Terjual</option>

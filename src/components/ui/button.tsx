@@ -5,15 +5,15 @@ type Size = "sm" | "md";
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    "bg-primary text-white shadow-xs hover:bg-primary-hover focus-visible:ring-ring disabled:bg-primary/45",
+    "bg-[#177a52] text-[#fafbfa] hover:bg-[#126140] focus-visible:ring-[#177a52] disabled:bg-[#177a52]/45",
   cobalt:
-    "bg-heading text-white shadow-xs hover:bg-[#0d3d28] focus-visible:ring-heading disabled:bg-heading/45",
+    "bg-[#15221c] text-[#fafbfa] hover:bg-[#21342b] focus-visible:ring-[#177a52] disabled:bg-[#15221c]/45",
   secondary:
-    "border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-300 focus-visible:ring-slate-400 disabled:bg-slate-100",
+    "border border-[#cfd6d2] bg-[#fafbfa] text-[#15221c] hover:bg-[#eef1ef] hover:border-[#b9c4be] focus-visible:ring-[#177a52] disabled:bg-[#eef1ef] disabled:text-[#5b6b63]",
   danger:
-    "bg-rose-600 text-white shadow-xs hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-300",
+    "bg-rose-600 text-[#fafbfa] hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-300",
   ghost:
-    "text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400",
+    "text-[#3f4f47] hover:bg-[#eef1ef] hover:text-[#15221c] focus-visible:ring-[#177a52]",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {

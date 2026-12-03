@@ -1,18 +1,38 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Flame, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileClock,
+  Flame,
+  Search,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useMemo, useState } from "react";
+import { StockCardDrawer } from "@/components/products/stock-card-drawer";
+import { Badge, ExpiryBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { DecimalInput } from "@/components/ui/money-input";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
+import { D, roundMoney } from "@/lib/decimal";
 import type {
   ExpiredDisposalDto,
   ExpiringLotRow,
 } from "@/server/inventory/dto";
 import type { WarehouseDto } from "@/server/master/queries";
+
+const HORIZON_PILLS: {
+  id: "expired" | "30" | "90" | "180" | "all";
+  label: string;
+}[] = [
+  { id: "expired", label: "Lewat ED" },
+  { id: "30", label: "≤ 30 Hari" },
+  { id: "90", label: "≤ 90 Hari" },
+  { id: "180", label: "≤ 180 Hari" },
+  { id: "all", label: "Semua Aktif" },
+];
 
 export function ExpiredStockManager({
   initialLots,
@@ -28,10 +48,15 @@ export function ExpiredStockManager({
   const [disposals, setDisposals] = useState(initialDisposals);
   const [tab, setTab] = useState<"lots" | "history">("lots");
   const [warehouseId, setWarehouseId] = useState("");
-  const [horizon, setHorizon] = useState<"all" | "expired" | "30" | "90" | "180">("180");
+  const [horizon, setHorizon] = useState<
+    "all" | "expired" | "30" | "90" | "180"
+  >("180");
   const [q, setQ] = useState("");
 
-  // Modal / form pemusnahan
+  // Drawer Kartu Stok & Batch FEFO
+  const [drawerProductId, setDrawerProductId] = useState<string | null>(null);
+
+  // Slide-over drawer pemusnahan batch
   const [selectedLot, setSelectedLot] = useState<ExpiringLotRow | null>(null);
   const [qtyDisposed, setQtyDisposed] = useState("");
   const [method, setMethod] = useState("Pemusnahan B3 / Pihak Ketiga");
@@ -40,6 +65,40 @@ export function ExpiredStockManager({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedLot) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setSelectedLot(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedLot]);
+
+  const urgencySummary = useMemo(() => {
+    let expiredCount = 0;
+    let criticalCount = 0;
+    let warningCount = 0;
+    let riskValue = D(0);
+    for (const l of lots) {
+      if (warehouseId && l.warehouseId !== warehouseId) continue;
+      if (l.daysLeft <= 0) expiredCount += 1;
+      else if (l.daysLeft <= 30) criticalCount += 1;
+      else if (l.daysLeft <= 90) warningCount += 1;
+      if (l.daysLeft <= 180) {
+        riskValue = roundMoney(riskValue.add(D(l.stockValue)));
+      }
+    }
+    return {
+      expiredCount,
+      criticalCount,
+      warningCount,
+      riskValue: riskValue.toFixed(2),
+    };
+  }, [lots, warehouseId]);
 
   const filteredLots = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -127,224 +186,225 @@ export function ExpiredStockManager({
 
   return (
     <div className="space-y-4">
-      {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
-          {errorMsg}
-        </div>
-      )}
       {successMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
-          <CheckCircle2 className="h-4 w-4 text-primary" />
+          <CheckCircle2 className="h-4 w-4 text-[#177a52]" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200">
+      {/* Ringkasan Urgensi Batch */}
+      <div className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
-          onClick={() => setTab("lots")}
-          className={`-mb-px cursor-pointer border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
-            tab === "lots"
-              ? "border-primary text-primary"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          onClick={() => {
+            setTab("lots");
+            setHorizon("expired");
+          }}
+          className="flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-left transition-colors hover:bg-rose-100/70"
         >
-          Batch Mendekati / Lewat ED ({lots.length})
+          <span className="font-medium text-rose-900">Sudah Kedaluwarsa</span>
+          <span className="text-sm font-bold tabular-nums text-rose-700">
+            {urgencySummary.expiredCount} batch
+          </span>
         </button>
         <button
           type="button"
-          onClick={() => setTab("history")}
-          className={`-mb-px cursor-pointer border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
-            tab === "history"
-              ? "border-primary text-primary"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          onClick={() => {
+            setTab("lots");
+            setHorizon("30");
+          }}
+          className="flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-[#fafbfa] px-3.5 py-2.5 text-left transition-colors hover:bg-rose-50/60"
         >
-          Riwayat Pemusnahan ({disposals.length})
+          <span className="font-medium text-[#4d5d55]">Kritis ≤ 30 Hari</span>
+          <span className="text-sm font-bold tabular-nums text-rose-700">
+            {urgencySummary.criticalCount} batch
+          </span>
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setTab("lots");
+            setHorizon("90");
+          }}
+          className="flex cursor-pointer items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left transition-colors hover:bg-amber-100/70"
+        >
+          <span className="font-medium text-amber-900">Waspada ≤ 90 Hari</span>
+          <span className="text-sm font-bold tabular-nums text-amber-800">
+            {urgencySummary.warningCount} batch
+          </span>
+        </button>
+        <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5">
+          <span className="font-medium text-[#4d5d55]">Nilai Risiko ED ≤180h</span>
+          <span className="text-sm font-bold tabular-nums text-[#15221c]">
+            {formatRupiah(urgencySummary.riskValue)}
+          </span>
+        </div>
+      </div>
+
+      {/* Mode Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] pb-2">
+        <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setTab("lots")}
+            className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
+              tab === "lots"
+                ? "bg-[#fafbfa] text-[#15221c]"
+                : "text-[#4d5d55] hover:text-[#15221c]"
+            }`}
+          >
+            Batch Mendekati / Lewat ED ({lots.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("history")}
+            className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
+              tab === "history"
+                ? "bg-[#fafbfa] text-[#15221c]"
+                : "text-[#4d5d55] hover:text-[#15221c]"
+            }`}
+          >
+            Riwayat Pemusnahan ({disposals.length})
+          </button>
+        </div>
       </div>
 
       {tab === "lots" ? (
         <>
-          <div className="erp-card flex flex-wrap items-center gap-2 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3">
             <div className="relative min-w-[220px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+              <Search
+                className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#5b6b63]"
+                aria-hidden="true"
+              />
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari nama produk, SKU, atau nomor batch..."
-                className="pl-8"
+                className="bg-[#fafbfa] pl-8"
               />
             </div>
 
-            <Select
-              value={warehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
-              className="w-44"
-            >
-              <option value="">Semua Gudang</option>
-              {warehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </Select>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex flex-wrap rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+                {HORIZON_PILLS.map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setHorizon(pill.id)}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                      horizon === pill.id
+                        ? "bg-[#177a52] text-[#fafbfa]"
+                        : "text-[#4d5d55] hover:text-[#15221c]"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
 
-            <Select
-              value={horizon}
-              onChange={(e) =>
-                setHorizon(e.target.value as typeof horizon)
-              }
-              className="w-48"
-            >
-              <option value="expired">Sudah Kedaluwarsa (&le; 0h)</option>
-              <option value="30">ED &le; 30 Hari</option>
-              <option value="90">ED &le; 90 Hari</option>
-              <option value="180">ED &le; 180 Hari</option>
-              <option value="all">Semua Batch Aktif</option>
-            </Select>
+              <Select
+                aria-label="Filter gudang kedaluwarsa"
+                value={warehouseId}
+                onChange={(e) => setWarehouseId(e.target.value)}
+                className="w-40 bg-[#fafbfa]"
+              >
+                <option value="">Semua Gudang</option>
+                {warehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
 
-          {selectedLot && (
-            <form
-              onSubmit={handleDisposeSubmit}
-              className="erp-card border-rose-200 bg-rose-50/30 p-4 space-y-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 pb-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-rose-900">
-                  <AlertTriangle className="h-4 w-4 text-rose-600" />
-                  <span>
-                    Pemusnahan Batch ED: {selectedLot.productName} (Batch{" "}
-                    {selectedLot.batchCode} · ED {selectedLot.expireDate})
-                  </span>
-                </div>
-                <span className="text-xs text-slate-600">
-                  Sisa: {formatIndonesianNumber(selectedLot.qtyRemaining, 2)}{" "}
-                  {selectedLot.unitLabel}
-                </span>
-              </div>
-
-              <div className="grid gap-3 md:grid-cols-3">
-                <Field label={`Qty Dimusnahkan (${selectedLot.unitLabel})`} required>
-                  <DecimalInput
-                    dp={4}
-                    value={qtyDisposed}
-                    onChange={setQtyDisposed}
-                  />
-                </Field>
-                <Field label="Metode Pemusnahan" required>
-                  <Input
-                    value={method}
-                    onChange={(e) => setMethod(e.target.value)}
-                  />
-                </Field>
-                <Field label="Saksi / Petugas Berita Acara">
-                  <Input
-                    value={witnessName}
-                    onChange={(e) => setWitnessName(e.target.value)}
-                    placeholder="Nama apoteker / saksi Dinkes"
-                  />
-                </Field>
-              </div>
-
-              <Field label="Catatan Berita Acara">
-                <Textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </Field>
-
-              <div className="flex justify-end gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() => setSelectedLot(null)}
-                >
-                  Batal
-                </Button>
-                <Button type="submit" variant="danger" disabled={submitting}>
-                  <Flame className="h-3.5 w-3.5" />
-                  {submitting ? "Memproses..." : "Musnahkan Stok"}
-                </Button>
-              </div>
-            </form>
-          )}
-
-          <div className="erp-card overflow-hidden">
+          <div className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-100 text-xs">
-                <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+                <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
                   <tr>
-                    <th className="px-3 py-2.5">Produk &amp; SKU</th>
+                    <th className="px-3.5 py-2.5">Produk &amp; SKU</th>
                     <th className="px-3 py-2.5">Gudang &amp; Rak</th>
-                    <th className="px-3 py-2.5">No. Batch</th>
-                    <th className="px-3 py-2.5">Tgl Kadaluarsa</th>
+                    <th className="px-3 py-2.5">Batch &amp; Tgl ED</th>
                     <th className="px-3 py-2.5 text-right">Sisa Stok</th>
                     <th className="px-3 py-2.5 text-right">Nilai HPP</th>
-                    <th className="px-3 py-2.5 text-right">Aksi</th>
+                    <th className="px-3.5 py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#dfe3e0]">
                   {filteredLots.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={7}
-                        className="px-3 py-8 text-center text-slate-500"
+                        colSpan={6}
+                        className="px-3 py-8 text-center text-[#5b6b63]"
                       >
                         Tidak ada batch aktif pada rentang filter ini.
                       </td>
                     </tr>
                   ) : (
                     filteredLots.map((lot) => (
-                      <tr key={lot.id} className="hover:bg-surface-subtle/70">
-                        <td className="px-3 py-2.5">
-                          <div className="font-semibold text-slate-900">
+                      <tr
+                        key={lot.id}
+                        className="transition-colors hover:bg-[#f7f8f7]"
+                      >
+                        <td className="px-3.5 py-2.5">
+                          <div className="font-semibold text-[#15221c]">
                             {lot.productName}
                           </div>
-                          <div className="font-mono text-[11px] text-slate-400">
+                          <div className="font-mono text-[11px] text-[#5b6b63]">
                             {lot.sku ?? "-"}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-slate-600">
+                        <td className="px-3 py-2.5 text-[#3f4f47]">
                           <div>{lot.warehouseName}</div>
                           {lot.rackName && (
-                            <div className="text-[11px] text-slate-400">
-                              {lot.rackName}
+                            <div className="text-[11px] text-[#5b6b63]">
+                              {lot.rackName.toLowerCase().startsWith("rak")
+                                ? lot.rackName
+                                : `Rak ${lot.rackName}`}
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 font-mono font-semibold text-slate-800">
-                          {lot.batchCode}
-                        </td>
                         <td className="px-3 py-2.5 tabular-nums">
-                          <Badge
-                            tone={
-                              lot.daysLeft <= 0
-                                ? "rose"
-                                : lot.daysLeft <= 90
-                                  ? "amber"
-                                  : "slate"
-                            }
-                          >
-                            {lot.expireDate} ({lot.daysLeft}h)
-                          </Badge>
+                          <ExpiryBadge
+                            expireDate={lot.expireDate}
+                            batchCode={lot.batchCode}
+                          />
+                          <div className="mt-0.5 text-[10px] text-[#5b6b63]">
+                            ED {lot.expireDate} ({lot.daysLeft} hari)
+                          </div>
                         </td>
-                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
                           {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
                           {lot.unitLabel}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
                           {formatRupiah(lot.stockValue)}
                         </td>
-                        <td className="px-3 py-2.5 text-right">
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => openDisposeForm(lot)}
-                          >
-                            <Flame className="h-3 w-3" />
-                            Musnahkan
-                          </Button>
+                        <td className="px-3.5 py-2.5 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setDrawerProductId(lot.productId)}
+                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:border-[#177a52] hover:bg-[#ebf4ef]"
+                            >
+                              <FileClock
+                                className="h-3 w-3 text-[#177a52]"
+                                aria-hidden="true"
+                              />
+                              Kartu Stok
+                            </button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => openDisposeForm(lot)}
+                            >
+                              <Flame className="h-3 w-3" aria-hidden="true" />
+                              Musnahkan
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -355,37 +415,40 @@ export function ExpiredStockManager({
           </div>
         </>
       ) : (
-        <div className="erp-card overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-100 text-xs">
-              <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
+              <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
                 <tr>
-                  <th className="px-3 py-2.5">Kode &amp; Tanggal</th>
+                  <th className="px-3.5 py-2.5">Kode &amp; Tanggal</th>
                   <th className="px-3 py-2.5">Produk &amp; Batch</th>
                   <th className="px-3 py-2.5">Gudang</th>
                   <th className="px-3 py-2.5 text-right">Qty Dimusnahkan</th>
                   <th className="px-3 py-2.5 text-right">Nilai Kerugian</th>
-                  <th className="px-3 py-2.5">Metode &amp; Saksi</th>
+                  <th className="px-3.5 py-2.5">Metode &amp; Saksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#dfe3e0]">
                 {disposals.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-3 py-8 text-center text-slate-500"
+                      className="px-3 py-8 text-center text-[#5b6b63]"
                     >
                       Belum ada riwayat pemusnahan stok kedaluwarsa.
                     </td>
                   </tr>
                 ) : (
                   disposals.map((d) => (
-                    <tr key={d.id} className="hover:bg-surface-subtle/70">
-                      <td className="px-3 py-2.5">
-                        <div className="font-mono font-bold text-slate-900">
+                    <tr
+                      key={d.id}
+                      className="transition-colors hover:bg-[#f7f8f7]"
+                    >
+                      <td className="px-3.5 py-2.5">
+                        <div className="font-mono font-bold text-[#15221c]">
                           {d.code}
                         </div>
-                        <div className="text-[11px] tabular-nums text-slate-400">
+                        <div className="text-[11px] tabular-nums text-[#5b6b63]">
                           {new Intl.DateTimeFormat("id-ID", {
                             dateStyle: "short",
                             timeStyle: "short",
@@ -394,26 +457,26 @@ export function ExpiredStockManager({
                         </div>
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-[#15221c]">
                           {d.productName}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-[11px] text-[#4d5d55]">
                           {d.batchCode} · ED {d.expireDate}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600">
+                      <td className="px-3 py-2.5 text-[#3f4f47]">
                         {d.warehouseName}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
                         {formatIndonesianNumber(d.qtyDisposed, 2)} {d.unitLabel}
                       </td>
                       <td className="px-3 py-2.5 text-right font-bold tabular-nums text-rose-700">
                         {formatRupiah(d.totalLossValue)}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600">
+                      <td className="px-3.5 py-2.5 text-[#3f4f47]">
                         <div>{d.method}</div>
                         {d.witnessName && (
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-[11px] text-[#5b6b63]">
                             Saksi: {d.witnessName}
                           </div>
                         )}
@@ -426,6 +489,127 @@ export function ExpiredStockManager({
           </div>
         </div>
       )}
+
+      {/* Slide-Over Drawer Pemusnahan Batch */}
+      {selectedLot && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-[#15221c]/35 backdrop-blur-[1px]"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setSelectedLot(null);
+            }
+          }}
+        >
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Pemusnahan Batch ${selectedLot.batchCode}`}
+            className="flex h-full w-full max-w-lg flex-col border-l border-[#dfe3e0] bg-[#fafbfa] text-[#15221c]"
+          >
+            <header className="flex items-start justify-between gap-3 border-b border-[#dfe3e0] bg-[#f3f5f3] px-5 py-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Badge tone="rose">
+                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                    Berita Acara Pemusnahan
+                  </Badge>
+                  <ExpiryBadge
+                    expireDate={selectedLot.expireDate}
+                    batchCode={selectedLot.batchCode}
+                  />
+                </div>
+                <h2 className="text-lg font-bold tracking-tight text-[#15221c]">
+                  {selectedLot.productName}
+                </h2>
+                <p className="text-xs tabular-nums text-[#4d5d55]">
+                  {selectedLot.warehouseName} · Sisa:{" "}
+                  <span className="font-semibold text-[#15221c]">
+                    {formatIndonesianNumber(selectedLot.qtyRemaining, 2)}{" "}
+                    {selectedLot.unitLabel}
+                  </span>{" "}
+                  (Nilai {formatRupiah(selectedLot.stockValue)})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedLot(null)}
+                aria-label="Tutup form pemusnahan"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] text-[#3f4f47] hover:bg-[#eef1ef]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </header>
+
+            <form
+              onSubmit={handleDisposeSubmit}
+              className="flex flex-1 flex-col justify-between overflow-y-auto px-5 py-4"
+            >
+              <div className="space-y-4">
+                {errorMsg && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <Field
+                  label={`Qty Dimusnahkan (${selectedLot.unitLabel})`}
+                  required
+                >
+                  <DecimalInput
+                    dp={4}
+                    value={qtyDisposed}
+                    onChange={setQtyDisposed}
+                  />
+                </Field>
+
+                <Field label="Metode Pemusnahan" required>
+                  <Input
+                    value={method}
+                    onChange={(e) => setMethod(e.target.value)}
+                  />
+                </Field>
+
+                <Field label="Saksi / Petugas Berita Acara">
+                  <Input
+                    value={witnessName}
+                    onChange={(e) => setWitnessName(e.target.value)}
+                    placeholder="Nama apoteker / saksi Dinkes"
+                  />
+                </Field>
+
+                <Field label="Catatan Berita Acara">
+                  <Textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Nomor berita acara atau keterangan tambahan..."
+                  />
+                </Field>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#dfe3e0] pt-4">
+                <Button
+                  variant="secondary"
+                  onClick={() => setSelectedLot(null)}
+                >
+                  Batal
+                </Button>
+                <Button type="submit" variant="danger" disabled={submitting}>
+                  <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                  {submitting ? "Memproses..." : "Musnahkan Stok Batch"}
+                </Button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      )}
+
+      <StockCardDrawer
+        productId={drawerProductId}
+        initialTab="fefo"
+        onClose={() => setDrawerProductId(null)}
+      />
     </div>
   );
 }

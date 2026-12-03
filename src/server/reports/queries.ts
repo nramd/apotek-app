@@ -3,6 +3,7 @@ import {
   CashTransactionCategory,
   DrugClassification,
   PurchaseInvoiceStatus,
+  PurchaseOrderStatus,
   StockMutationType,
 } from "@prisma/client";
 import type { ApotekContext } from "@/lib/apotek-context";
@@ -790,5 +791,87 @@ export async function getStockCardReport(
     ledgerRows,
     warehouses,
     products: products.map((p) => ({ id: p.id, name: p.name, sku: p.sku })),
+  };
+}
+
+export type ReportOperationalSnapshot = {
+  totalStockAssetValue: string;
+  activeBatchCount: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+  expiring90DaysCount: number;
+  expiring90DaysValue: string;
+  openPoCount: number;
+};
+
+export async function getReportOperationalSnapshot(
+  ctx: ApotekContext,
+): Promise<ReportOperationalSnapshot> {
+  const now = new Date();
+  const in90Days = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+
+  const [products, activeLots, openPoCount] = await Promise.all([
+    prisma.product.findMany({
+      where: { apotekId: ctx.apotek.id, deletedAt: null },
+      select: { id: true, stockMinimum: true },
+    }),
+    prisma.stockLot.findMany({
+      where: { apotekId: ctx.apotek.id, qtyRemaining: { gt: 0 } },
+      select: {
+        productId: true,
+        qtyRemaining: true,
+        unitCost: true,
+        expireDate: true,
+      },
+    }),
+    prisma.purchaseOrder.count({
+      where: {
+        apotekId: ctx.apotek.id,
+        status: {
+          in: [PurchaseOrderStatus.SENT, PurchaseOrderStatus.PARTIAL_RECEIVED],
+        },
+      },
+    }),
+  ]);
+
+  let totalStockAssetValue = D(0);
+  let expiring90DaysCount = 0;
+  let expiring90DaysValue = D(0);
+  const qtyByProduct = new Map<string, ReturnType<typeof D>>();
+
+  for (const lot of activeLots) {
+    const qty = D(lot.qtyRemaining);
+    const val = roundMoney(qty.mul(D(lot.unitCost)));
+    totalStockAssetValue = roundMoney(totalStockAssetValue.add(val));
+    qtyByProduct.set(
+      lot.productId,
+      roundQty((qtyByProduct.get(lot.productId) ?? D(0)).add(qty)),
+    );
+    if (lot.expireDate <= in90Days) {
+      expiring90DaysCount += 1;
+      expiring90DaysValue = roundMoney(expiring90DaysValue.add(val));
+    }
+  }
+
+  let lowStockCount = 0;
+  let outOfStockCount = 0;
+  for (const p of products) {
+    const stock = qtyByProduct.get(p.id) ?? D(0);
+    if (stock.eq(0)) {
+      outOfStockCount += 1;
+    }
+    if (stock.lte(p.stockMinimum)) {
+      lowStockCount += 1;
+    }
+  }
+
+  return {
+    totalStockAssetValue: totalStockAssetValue.toFixed(2),
+    activeBatchCount: activeLots.length,
+    lowStockCount,
+    outOfStockCount,
+    expiring90DaysCount,
+    expiring90DaysValue: expiring90DaysValue.toFixed(2),
+    openPoCount,
   };
 }

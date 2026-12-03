@@ -20,46 +20,39 @@ async function ProductConditionBar() {
   const cond = await getProductConditionSummary(ctx);
 
   return (
-    <section className="erp-card p-4">
-      <div className="mb-2.5 flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-heading">
-          Kondisi Produk
-        </h2>
-        <span className="text-[11px] text-slate-400">
-          Ringkasan status penjualan &amp; persediaan katalog
+    <section className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+      <Link
+        href="/master/produk"
+        className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5 transition-colors hover:border-[#cfd6d2] hover:bg-[#f7f8f7]"
+      >
+        <span className="font-medium text-[#4d5d55]">Produk Aktif Dijual</span>
+        <span className="text-sm font-bold tabular-nums text-[#177a52]">
+          {cond.sellableCount} SKU
         </span>
-      </div>
-      <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center justify-between rounded-lg bg-surface-subtle px-3 py-2">
-          <span className="text-slate-600">Produk Dijual</span>
-          <span className="font-bold tabular-nums text-primary">
-            {cond.sellableCount} produk
-          </span>
-        </div>
-        <div className="flex items-center justify-between rounded-lg bg-surface-subtle px-3 py-2">
-          <span className="text-slate-600">Produk Tidak Dijual</span>
-          <span className="font-bold tabular-nums text-slate-700">
-            {cond.notSellableCount} produk
-          </span>
-        </div>
-        <Link
-          href="/master/produk?stock=low"
-          className="flex items-center justify-between rounded-lg bg-amber-50/70 px-3 py-2 transition-colors hover:bg-amber-100/70"
-        >
-          <span className="text-amber-900">Stok Hampir Habis</span>
-          <span className="font-bold tabular-nums text-amber-800">
-            {cond.lowStockCount} produk
-          </span>
-        </Link>
-        <Link
-          href="/master/produk?stock=empty"
-          className="flex items-center justify-between rounded-lg bg-rose-50/70 px-3 py-2 transition-colors hover:bg-rose-100/70"
-        >
-          <span className="text-rose-900">Stok Habis (0)</span>
-          <span className="font-bold tabular-nums text-rose-700">
-            {cond.outOfStockCount} produk
-          </span>
-        </Link>
+      </Link>
+      <Link
+        href="/master/produk?stock=low"
+        className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 transition-colors hover:bg-amber-100/70"
+      >
+        <span className="font-medium text-amber-900">Stok Menipis</span>
+        <span className="text-sm font-bold tabular-nums text-amber-800">
+          {cond.lowStockCount} SKU
+        </span>
+      </Link>
+      <Link
+        href="/master/produk?stock=empty"
+        className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 transition-colors hover:bg-rose-100/70"
+      >
+        <span className="font-medium text-rose-900">Stok Kosong (0)</span>
+        <span className="text-sm font-bold tabular-nums text-rose-700">
+          {cond.outOfStockCount} SKU
+        </span>
+      </Link>
+      <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3.5 py-2.5">
+        <span className="font-medium text-[#4d5d55]">Produk Non-Aktif</span>
+        <span className="text-sm font-bold tabular-nums text-[#3f4f47]">
+          {cond.notSellableCount} SKU
+        </span>
       </div>
     </section>
   );
@@ -98,14 +91,14 @@ async function ProductListContent({
     : { page: 1, pageSize: 25, stock: "all" as const };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
+      <ProductConditionBar />
       <ProductFilters
         initialQ={query.q ?? ""}
         initialClassification={query.classification ?? ""}
         initialStock={query.stock}
       />
       <ProductTable query={query} />
-      <ProductConditionBar />
     </div>
   );
 }
@@ -115,34 +108,40 @@ export default function MasterProdukPage(props: PageProps<"/master/produk">) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
-            Master Produk &amp; Katalog Obat
+          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+            Master Obat &amp; Katalog Produk
           </h1>
-          <p className="text-xs text-slate-500">
-            Kelola multi-satuan, harga bertingkat, lokasi rak, dan pantau total stok aktif FEFO.
+          <p className="text-xs text-[#4d5d55]">
+            Pantau golongan obat, stok multi-satuan, HNA &amp; harga jual, serta buka kartu stok batch FEFO tanpa meninggalkan tabel.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href="/master/produk/import"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+            href="/analisis/defecta"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
           >
-            <FileSpreadsheet className="h-4 w-4 text-primary" />
+            Cek Defecta
+          </Link>
+          <Link
+            href="/master/produk/import"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-[#177a52]" aria-hidden="true" />
             Import CSV/Excel
           </Link>
           <Link
             href="/master/produk/barcode"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
           >
-            <Barcode className="h-4 w-4 text-heading" />
+            <Barcode className="h-4 w-4 text-[#3f4f47]" aria-hidden="true" />
             Cetak Barcode
           </Link>
           <Link
             href="/master/produk/baru"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah Produk
           </Link>
         </div>

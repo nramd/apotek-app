@@ -51,15 +51,18 @@ export function PurchaseFilters({
         e.preventDefault();
         pushFilters({ q, paymentMethod, includeVoided });
       }}
-      className="flex flex-wrap items-center gap-3 erp-card p-3"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3"
     >
       <div className="relative min-w-[220px] flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+        <Search
+          className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#5b6b63]"
+          aria-hidden="true"
+        />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari nomor faktur, PO, atau nama supplier..."
-          className="pl-8 pr-8"
+          placeholder="Cari nomor faktur, PO, atau nama supplier PBF..."
+          className="bg-[#fafbfa] pl-8 pr-8"
         />
         {q && (
           <button
@@ -69,9 +72,9 @@ export function PurchaseFilters({
               pushFilters({ q: "", paymentMethod, includeVoided });
             }}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-2.5 text-slate-400 hover:text-slate-700"
+            className="absolute right-2 top-2.5 cursor-pointer text-[#5b6b63] hover:text-[#15221c]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -84,7 +87,7 @@ export function PurchaseFilters({
           setPaymentMethod(next);
           pushFilters({ q, paymentMethod: next, includeVoided });
         }}
-        className="w-40"
+        className="w-40 bg-[#fafbfa]"
       >
         <option value="">Semua Metode</option>
         {PAYMENT_METHODS.map((pm) => (

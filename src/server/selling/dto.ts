@@ -120,6 +120,12 @@ export type KasirPosLookups = {
     priceSellType: PriceSellType;
     stockTotalBase: string;
     nearestExpireDate: string | null;
+    fefoLots: {
+      id: string;
+      batchCode: string;
+      expireDate: string;
+      qtyRemaining: string;
+    }[];
     units: {
       id: string;
       code: string;
@@ -164,6 +170,7 @@ export type KasirPosLookups = {
     physicianName: string;
     grandTotal: string;
     summaryText: string;
+    hasSipnapItem: boolean;
   }[];
   heldCarts: HeldSaleCartDto[];
   activeBundles: ProductBundleDto[];

@@ -5,6 +5,7 @@ import { formatIndonesianNumber, parseDecimalInput } from "@/lib/currency";
 
 type BaseDecimalInputProps = {
   id?: string;
+  "aria-label"?: string;
   value: string;
   onChange: (canonicalValue: string) => void;
   dp?: number;
@@ -16,6 +17,7 @@ type BaseDecimalInputProps = {
 
 function FormattedNumberInput({
   id,
+  "aria-label": ariaLabel,
   value,
   onChange,
   dp = 2,
@@ -42,6 +44,7 @@ function FormattedNumberInput({
       )}
       <input
         id={id}
+        aria-label={ariaLabel}
         type="text"
         inputMode="decimal"
         disabled={disabled}
@@ -72,7 +75,7 @@ function FormattedNumberInput({
             onChange(parsed);
           }
         }}
-        className={`h-9 w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-2.5 text-right text-sm tabular-nums text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${
+        className={`h-9 w-full rounded-lg border border-[#cfd6d2] bg-[#fafbfa] py-1.5 pr-2.5 text-right text-sm tabular-nums text-[#15221c] placeholder:text-[#5b6b63] transition-colors focus:border-[#177a52] focus:outline-none focus:ring-2 focus:ring-[#177a52]/20 disabled:cursor-not-allowed disabled:bg-[#eef1ef] disabled:text-[#5b6b63] ${
           prefix ? "pl-8" : "pl-2.5"
         } ${className}`}
       />

@@ -80,8 +80,9 @@ async function AuditLogLoader({
         <form className="flex flex-wrap items-center gap-2 text-xs" method="get">
           <select
             name="action"
+            aria-label="Filter jenis aktivitas audit"
             defaultValue={action ?? ""}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
           >
             <option value="">Semua Jenis Aktivitas</option>
             {Object.entries(AUDIT_ACTION_META).map(([key, meta]) => (
