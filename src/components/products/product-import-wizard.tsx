@@ -107,14 +107,14 @@ export function ProductImportWizard({
   return (
     <div className="space-y-4">
       <div className="erp-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
             <FileSpreadsheet className="h-5 w-5 text-primary" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-bold text-heading">
                 Unggah CSV atau Tempel (Paste) Langsung dari Excel
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Mendukung pemisah koma (<code>,</code>), titik koma (<code>;</code>), atau tab dari copy-paste spreadsheet (maks. 500 baris per import).
               </p>
             </div>
@@ -133,7 +133,7 @@ export function ProductImportWizard({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Pilih Berkas (.csv / .txt)">
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-surface-subtle px-3 text-xs font-medium text-slate-700 hover:border-primary">
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-3 text-xs font-medium text-foreground-secondary hover:border-primary">
               <Upload className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Pilih file CSV dari komputer...</span>
               <input
@@ -226,7 +226,7 @@ export function ProductImportWizard({
             </span>
           </div>
           {result.skipped.length > 0 && (
-            <ul className="list-disc space-y-0.5 pl-5 text-slate-700">
+            <ul className="list-disc space-y-0.5 pl-5 text-foreground-secondary">
               {result.skipped.slice(0, 10).map((s) => (
                 <li key={`${s.lineNumber}-${s.name}`}>
                   Baris {s.lineNumber} ({s.name}): {s.reason}
@@ -263,14 +263,14 @@ export function ProductImportWizard({
 
       {parsed.rows.length > 0 && (
         <div className="erp-card overflow-hidden">
-          <div className="border-b border-slate-100 bg-surface-subtle px-4 py-3">
+          <div className="border-b border-border bg-surface-subtle px-4 py-3">
             <h3 className="text-xs font-bold uppercase tracking-wide text-heading">
               Pratinjau Data Import ({parsed.rows.length} baris)
             </h3>
           </div>
           <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-surface-subtle text-[11px] uppercase text-slate-500">
+            <thead className="border-b border-border bg-surface-subtle text-[11px] uppercase text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">#</th>
                 <th className="px-3 py-2.5">Nama Produk</th>
@@ -283,24 +283,24 @@ export function ProductImportWizard({
                 <th className="px-3 py-2.5">Batch &amp; ED</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {parsed.rows.slice(0, 50).map((row) => (
                 <tr key={`${row.lineNumber}-${row.name}`}>
-                  <td className="px-3 py-2 tabular-nums text-slate-500">
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">
                     {row.lineNumber}
                   </td>
-                  <td className="px-3 py-2 font-semibold text-slate-800">
+                  <td className="px-3 py-2 font-semibold text-foreground">
                     {row.name}
                     {row.categoryName && (
-                      <div className="text-[11px] font-normal text-slate-500">
+                      <div className="text-[11px] font-normal text-muted-foreground">
                         {row.categoryName}
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-600">
+                  <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
                     <div>{row.sku ?? "-"}</div>
                     {row.barcode && (
-                      <div className="text-slate-400">{row.barcode}</div>
+                      <div className="text-quiet">{row.barcode}</div>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -318,7 +318,7 @@ export function ProductImportWizard({
                   <td className="px-3 py-2 text-right font-semibold tabular-nums">
                     {row.initialStock}
                   </td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-600">
+                  <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
                     {Number(row.initialStock) > 0
                       ? `${row.batchCode ?? "Auto"} · ${row.expireDate ?? "+2 thn"}`
                       : "-"}

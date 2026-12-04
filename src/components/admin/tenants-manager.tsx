@@ -128,7 +128,7 @@ export function TenantsManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Total Tenant Apotek
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -136,7 +136,7 @@ export function TenantsManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Tenant Aktif / Trial
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -150,7 +150,7 @@ export function TenantsManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Ditangguhkan / Jatuh Tempo
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
@@ -166,7 +166,7 @@ export function TenantsManager({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted-foreground">
           Panel pengelola SaaS: daftarkan apotek pelanggan baru, atur paket, perpanjang masa aktif +30 hari, atau tangguhkan ke mode Read-Only.
         </p>
         <Button
@@ -193,7 +193,7 @@ export function TenantsManager({
 
       {showForm && (
         <form onSubmit={handleCreateTenant} className="erp-card space-y-4 p-4">
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-bold text-heading">
+          <h2 className="border-b border-border pb-2 text-sm font-bold text-heading">
             Onboarding Tenant Apotek Baru + Akun Owner
           </h2>
           <div className="grid gap-3 md:grid-cols-4">
@@ -293,8 +293,8 @@ export function TenantsManager({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3.5 py-2.5">Tenant &amp; Owner</th>
                 <th className="px-3.5 py-2.5">Paket</th>
@@ -304,7 +304,7 @@ export function TenantsManager({
                 <th className="px-3.5 py-2.5 text-right">Aksi Cepat</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-border bg-surface">
               {tenants.map((t) => {
                 const statusTone =
                   t.subscriptionStatus === "ACTIVE"
@@ -321,8 +321,8 @@ export function TenantsManager({
                       <div className="font-mono text-[11px] font-bold text-primary">
                         {t.code}
                       </div>
-                      <div className="font-semibold text-slate-900">{t.name}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-semibold text-foreground">{t.name}</div>
+                      <div className="text-[11px] text-muted-foreground">
                         Owner: {t.ownerEmail ?? "-"}
                       </div>
                     </td>
@@ -348,16 +348,16 @@ export function TenantsManager({
                     <td className="px-3.5 py-2.5">
                       <Badge tone={statusTone}>{t.subscriptionStatus}</Badge>
                     </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-600">
+                    <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
                       {t.subscriptionEndsAt
                         ? t.subscriptionEndsAt.slice(0, 10)
                         : "Tidak dibatasi"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-600">
+                    <td className="px-3.5 py-2.5 text-right tabular-nums text-muted-foreground">
                       <div>
                         User: {t.activeUsersCount} / {t.maxUsers}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-quiet">
                         {t.productCount} produk · {t.salesCount} trx
                       </div>
                     </td>

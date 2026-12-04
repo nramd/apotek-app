@@ -40,7 +40,7 @@ export default function UtangUsahaPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Utang Usaha ke Supplier / PBF (Account Payable)
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Pantau faktur pembelian kredit jatuh tempo, catat cicilan/pelunasan, dan potong saldo akun kas secara atomik.
         </p>
       </div>

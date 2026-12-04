@@ -1034,7 +1034,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </span>
           <Link
             href="/kasir/sesi"
-            className="rounded-lg border border-rose-300 bg-[#fafbfa] px-2.5 py-1 font-semibold text-rose-800 hover:bg-rose-100"
+            className="rounded-lg border border-rose-300 bg-surface px-2.5 py-1 font-semibold text-rose-800 hover:bg-rose-100"
           >
             Buka Sesi Kasir
           </Link>
@@ -1117,7 +1117,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   {completedSale.mutations.map((m) => (
                     <span
                       key={m.id}
-                      className="rounded border border-emerald-300 bg-[#fafbfa] px-1.5 py-0.5 font-mono tabular-nums"
+                      className="rounded border border-emerald-300 bg-surface px-1.5 py-0.5 font-mono tabular-nums"
                     >
                       {m.batchCode} ({m.expireDate}, {D(m.qtyDelta).abs().toFixed()})
                     </span>
@@ -1137,7 +1137,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             </Link>
             <Link
               href={`/penjualan/${completedSale.id}/etiket`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400 bg-[#fafbfa] px-3 font-semibold text-emerald-900 hover:bg-emerald-100"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400 bg-surface px-3 font-semibold text-emerald-900 hover:bg-emerald-100"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               Cetak Etiket
@@ -1154,17 +1154,17 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       )}
 
       {/* Split-Pane Workstation (Square POS × Linear) */}
-      <div className="grid gap-3 rounded-2xl border border-[#dfe3e0] bg-[#f3f5f3] p-2.5 sm:p-3 lg:h-[calc(100dvh-152px)] lg:min-h-[600px] lg:grid-cols-[minmax(0,1.28fr)_430px] xl:grid-cols-[minmax(0,1.35fr)_460px]">
+      <div className="grid gap-3 rounded-2xl border border-border bg-muted/45 p-2.5 sm:p-3 lg:h-[calc(100dvh-152px)] lg:min-h-[600px] lg:grid-cols-[minmax(0,1.28fr)_430px] xl:grid-cols-[minmax(0,1.35fr)_460px]">
         {/* ================= PANE KIRI: SEARCH, NAVIGASI PANAH, SATUAN & BATCH FEFO ================= */}
         <section
           aria-label="Katalog dan Pencarian Obat"
-          className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]"
+          className="erp-card flex min-h-0 flex-col overflow-hidden"
         >
           {/* Search / Scan Bar (autoFocus) + Mode Tabs */}
-          <div className="space-y-2.5 border-b border-[#e4e7e5] bg-[#f7f8f7] p-3">
+          <div className="space-y-2.5 border-b border-border bg-surface-subtle p-3">
             <form onSubmit={handleSearchFormSubmit} className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#4d5d55]"
+                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
@@ -1195,7 +1195,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   }
                 }}
                 placeholder="Scan barcode atau ketik nama obat / zat aktif / SKU [F3 · ↑↓ · Enter]..."
-                className="h-9.5 w-full rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-9 pr-24 text-sm text-[#15221c] placeholder:text-[#5b6b63] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="h-9.5 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-24 text-sm text-foreground placeholder:text-quiet focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
               <div className="absolute right-2 top-1.5 flex items-center gap-1">
                 {search && (
@@ -1207,12 +1207,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       setHighlightedIndex(0);
                       searchInputRef.current?.focus();
                     }}
-                    className="cursor-pointer rounded px-1.5 py-1 text-[11px] font-semibold text-[#4d5d55] hover:bg-[#e7ece9] hover:text-[#15221c]"
+                    className="cursor-pointer rounded px-1.5 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     Bersihkan
                   </button>
                 )}
-                <kbd className="hidden rounded border border-[#d6dbd8] bg-[#eef1ef] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#3f4f47] sm:inline">
+                <kbd className="hidden rounded border border-border-strong bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground-secondary sm:inline">
                   ↑↓ ↵
                 </kbd>
               </div>
@@ -1223,7 +1223,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               <div
                 role="tablist"
                 aria-label="Sumber Item POS"
-                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs"
+                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted p-0.5 text-xs"
               >
                 <button
                   type="button"
@@ -1232,8 +1232,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => setLeftTab("catalog")}
                   className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                     leftTab === "catalog"
-                      ? "bg-[#fafbfa] text-[#15221c] shadow-2xs"
-                      : "text-[#4d5d55] hover:text-[#15221c]"
+                      ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   Katalog Obat ({lookups.products.length})
@@ -1245,8 +1245,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => setLeftTab("rx")}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition-colors ${
                     leftTab === "rx"
-                      ? "bg-[#fafbfa] text-[#15221c] shadow-2xs"
-                      : "text-[#4d5d55] hover:text-[#15221c]"
+                      ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Pill className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -1259,8 +1259,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => setLeftTab("bundles")}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition-colors ${
                     leftTab === "bundles"
-                      ? "bg-[#fafbfa] text-[#15221c] shadow-2xs"
-                      : "text-[#4d5d55] hover:text-[#15221c]"
+                      ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Package className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -1276,12 +1276,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                   leftTab === "held"
                     ? "border-amber-400 bg-amber-50 text-amber-950"
-                    : "border-[#d6dbd8] bg-[#fafbfa] text-[#2c3f36] hover:bg-[#eef1ef]"
+                    : "border-border-strong bg-surface text-foreground-secondary hover:bg-muted"
                 }`}
               >
                 <Clock className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
                 <span className="tabular-nums">Antrean Tunda ({heldCarts.length})</span>
-                <kbd className="hidden rounded border border-[#d6dbd8] bg-[#eef1ef] px-1 py-0.5 font-mono text-[10px] text-[#3f4f47] sm:inline">
+                <kbd className="hidden rounded border border-border-strong bg-muted px-1 py-0.5 font-mono text-[10px] text-foreground-secondary sm:inline">
                   ⇧F4
                 </kbd>
               </button>
@@ -1308,14 +1308,14 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       className={`cursor-pointer rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
                         catalogFilter === f.id
                           ? "border-primary bg-primary text-white"
-                          : "border-[#d6dbd8] bg-[#fafbfa] text-[#4d5d55] hover:border-[#b9c4be] hover:text-[#15221c]"
+                          : "border-border-strong bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
                       }`}
                     >
                       {f.label}
                     </button>
                   ))}
                 </div>
-                <span className="tabular-nums text-[#4d5d55]">
+                <span className="tabular-nums text-muted-foreground">
                   Menampilkan {filteredProducts.length} produk
                 </span>
               </div>
@@ -1327,7 +1327,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             {leftTab === "catalog" && (
               <div className="space-y-1.5">
                 {filteredProducts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-10 text-center text-xs text-[#4d5d55]">
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-10 text-center text-xs text-muted-foreground">
                     <p>
                       {search.trim()
                         ? `Produk "${search.trim()}" tidak ditemukan pada filter aktif.`
@@ -1367,19 +1367,19 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         onMouseEnter={() => setHighlightedIndex(index)}
                         className={`rounded-xl border px-3 py-2.5 transition-colors ${
                           isHighlighted
-                            ? "border-primary/70 bg-[#ebf4ef]"
-                            : "border-[#e2e5e3] bg-[#fafbfa] hover:border-[#c8d1cc]"
+                            ? "border-primary/70 bg-[var_primary_soft]"
+                            : "border-border bg-surface hover:border-border-strong"
                         } ${!hasStock ? "opacity-80" : ""}`}
                       >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           {/* Info Obat & Batch FEFO */}
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <span className="text-[13px] font-bold leading-snug text-[#15221c]">
+                              <span className="text-[13px] font-bold leading-snug text-foreground">
                                 {p.name}
                               </span>
                               {p.zatAktif && (
-                                <span className="text-[11px] font-medium text-[#4d5d55]">
+                                <span className="text-[11px] font-medium text-muted-foreground">
                                   · {p.zatAktif}
                                 </span>
                               )}
@@ -1407,12 +1407,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                 />
                               )}
                               {fefoLots.length > 1 && (
-                                <span className="text-[11px] font-medium tabular-nums text-[#4d5d55]">
+                                <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
                                   +{fefoLots.length - 1} batch lain
                                 </span>
                               )}
                               {(p.sku || p.barcode) && (
-                                <span className="font-mono text-[11px] tabular-nums text-[#4d5d55]">
+                                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                                   {p.sku ?? p.barcode}
                                 </span>
                               )}
@@ -1441,8 +1441,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                     }
                                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
                                       unit.isDefault
-                                        ? "border-primary/45 bg-[#fafbfa] font-semibold text-[#15221c] hover:border-primary hover:bg-primary hover:text-white"
-                                        : "border-[#d6dbd8] bg-[#f3f5f3] font-medium text-[#2c3f36] hover:border-primary hover:bg-primary hover:text-white"
+                                        ? "border-primary/45 bg-surface font-semibold text-foreground hover:border-primary hover:bg-primary hover:text-white"
+                                        : "border-border-strong bg-surface-subtle font-medium text-foreground-secondary hover:border-primary hover:bg-primary hover:text-white"
                                     }`}
                                   >
                                     <span>{unit.label}</span>
@@ -1480,7 +1480,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             {leftTab === "rx" && (
               <div className="space-y-2">
                 {lookups.openPrescriptions.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-10 text-center text-xs text-[#4d5d55]">
+                  <div className="rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-10 text-center text-xs text-muted-foreground">
                     Tidak ada resep berstatus OPEN saat ini.{" "}
                     <Link
                       href="/resep/baru"
@@ -1497,8 +1497,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         key={rx.id}
                         className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3 text-xs transition-colors ${
                           checked
-                            ? "border-primary bg-[#ebf4ef]"
-                            : "border-[#e2e5e3] bg-[#fafbfa] hover:border-[#c8d1cc]"
+                            ? "border-primary bg-[var_primary_soft]"
+                            : "border-border bg-surface hover:border-border-strong"
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
@@ -1520,17 +1520,17 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                           />
                           <div className="space-y-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono font-bold tabular-nums text-[#15221c]">
+                              <span className="font-mono font-bold tabular-nums text-foreground">
                                 {rx.prescriptionCode}
                               </span>
-                              <span className="font-semibold text-[#15221c]">
+                              <span className="font-semibold text-foreground">
                                 · {rx.customerName}
                               </span>
                               {rx.hasSipnapItem && (
                                 <Badge tone="crimson">Wajib SIPNAP</Badge>
                               )}
                             </div>
-                            <p className="text-[11px] text-[#4d5d55]">
+                            <p className="text-[11px] text-muted-foreground">
                               {formatPhysicianName(rx.physicianName)} ·{" "}
                               {rx.summaryText}
                             </p>
@@ -1549,7 +1549,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             {leftTab === "bundles" && (
               <div className="grid gap-2 sm:grid-cols-2">
                 {(lookups.activeBundles?.length ?? 0) === 0 ? (
-                  <div className="col-span-full rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-10 text-center text-xs text-[#4d5d55]">
+                  <div className="col-span-full rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-10 text-center text-xs text-muted-foreground">
                     Belum ada paket bundling aktif.
                   </div>
                 ) : (
@@ -1558,18 +1558,18 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       key={b.id}
                       type="button"
                       onClick={() => addBundleToCart(b.id)}
-                      className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-[#e2e5e3] bg-[#fafbfa] p-3 text-left transition-colors hover:border-primary hover:bg-[#ebf4ef]"
+                      className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-primary hover:bg-[var_primary_soft]"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#15221c]">
+                          <span className="text-xs font-bold text-foreground">
                             {b.name}
                           </span>
                           <span className="font-mono text-xs font-bold tabular-nums text-primary">
                             {formatRupiah(b.bundlePrice)}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#4d5d55]">
+                        <p className="mt-1 text-[11px] text-muted-foreground">
                           {b.items
                             .map(
                               (it) =>
@@ -1634,9 +1634,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 )}
 
                 {heldCarts.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-10 text-center text-xs text-[#4d5d55]">
+                  <div className="rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-10 text-center text-xs text-muted-foreground">
                     Belum ada transaksi yang ditunda. Tekan{" "}
-                    <kbd className="rounded border border-[#d6dbd8] bg-[#eef1ef] px-1.5 py-0.5 font-mono text-[10px]">
+                    <kbd className="rounded border border-border-strong bg-muted px-1.5 py-0.5 font-mono text-[10px]">
                       F4
                     </kbd>{" "}
                     saat keranjang terisi untuk menahan transaksi.
@@ -1645,16 +1645,16 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   heldCarts.map((h) => (
                     <div
                       key={h.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e5e3] bg-[#fafbfa] px-3 py-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs"
                     >
                       <div>
-                        <div className="font-semibold text-[#15221c]">
+                        <div className="font-semibold text-foreground">
                           <span className="font-mono tabular-nums">{h.code}</span>{" "}
                           · {h.label}
                         </div>
-                        <div className="tabular-nums text-[11px] text-[#4d5d55]">
+                        <div className="tabular-nums text-[11px] text-muted-foreground">
                           {h.itemCount} item · Estimasi{" "}
-                          <strong className="font-mono text-[#15221c]">
+                          <strong className="font-mono text-foreground">
                             {formatRupiah(h.grandTotalPreview)}
                           </strong>
                         </div>
@@ -1687,10 +1687,10 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         {/* ================= PANE KANAN: KERANJANG & PEMBAYARAN CEPAT ================= */}
         <aside
           aria-label="Keranjang dan Pembayaran POS"
-          className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]"
+          className="erp-card flex min-h-0 flex-col overflow-hidden"
         >
           {/* 1. Compact Identity Bar + Inline Searchable Selectors */}
-          <div className="border-b border-[#e4e7e5] bg-[#f7f8f7] px-3 py-2">
+          <div className="border-b border-border bg-surface-subtle px-3 py-2">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                 <button
@@ -1702,14 +1702,14 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                     className="h-3.5 w-3.5 shrink-0 text-primary"
                     aria-hidden="true"
                   />
-                  <span className="truncate font-semibold text-[#15221c]">
+                  <span className="truncate font-semibold text-foreground">
                     {selectedCustomer
                       ? selectedCustomer.name
                       : "Umum (Walk-in)"}
                   </span>
                 </button>
                 {selectedPhysician && (
-                  <span className="truncate text-[11px] text-[#4d5d55]">
+                  <span className="truncate text-[11px] text-muted-foreground">
                     · {formatPhysicianName(selectedPhysician.name)}
                   </span>
                 )}
@@ -1717,7 +1717,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               <button
                 type="button"
                 onClick={() => setShowIdentityEditor((v) => !v)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#d6dbd8] bg-[#fafbfa] px-2 py-0.5 text-[11px] font-semibold text-[#2c3f36] hover:bg-[#eef1ef]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border-strong bg-surface px-2 py-0.5 text-[11px] font-semibold text-foreground-secondary hover:bg-muted"
               >
                 <span>{showIdentityEditor ? "Tutup" : "Pasien / Dokter"}</span>
                 {showIdentityEditor ? (
@@ -1729,9 +1729,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             </div>
 
             {(showIdentityEditor || requiresSipnap) && (
-              <div className="mt-2 grid gap-2 border-t border-[#e4e7e5] pt-2 sm:grid-cols-2">
+              <div className="mt-2 grid gap-2 border-t border-border pt-2 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground-secondary">
                     <label htmlFor="pos-customer-select">Pelanggan [F7]</label>
                     {selectedCustomer?.membershipCode && (
                       <Badge tone="sky">
@@ -1765,7 +1765,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 <div className="space-y-1">
                   <label
                     htmlFor="pos-physician-select"
-                    className="block text-[11px] font-semibold text-[#3f4f47]"
+                    className="block text-[11px] font-semibold text-foreground-secondary"
                   >
                     Dokter Peresep [F6]
                   </label>
@@ -1829,12 +1829,12 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           {/* 2. Scrollable Cart Items */}
           <div className="chrome-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">
             {!hasCartContent ? (
-              <div className="flex h-full min-h-[130px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-6 text-center text-xs text-[#4d5d55]">
+              <div className="flex h-full min-h-[130px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-6 text-center text-xs text-muted-foreground">
                 <ShoppingCart
-                  className="h-5 w-5 text-[#4d5d55]"
+                  className="h-5 w-5 text-muted-foreground"
                   aria-hidden="true"
                 />
-                <p className="font-semibold text-[#15221c]">
+                <p className="font-semibold text-foreground">
                   Keranjang masih kosong
                 </p>
                 <p className="text-[11px]">
@@ -1868,16 +1868,16 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         className={`rounded-xl border px-2.5 py-2 text-xs ${
                           exceedsTotalStock
                             ? "border-rose-300 bg-rose-50/70"
-                            : "border-[#e2e5e3] bg-[#f7f8f7]"
+                            : "border-border bg-surface-subtle"
                         }`}
                       >
                         {/* Row 1: Title + Subtotal + Remove */}
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold leading-snug text-[#15221c]">
+                            <p className="font-bold leading-snug text-foreground">
                               {product.name}
                             </p>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#4d5d55]">
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                               <span className="font-mono tabular-nums">
                                 @ {formatRupiah(resolved.priceSellPerPackage)}
                               </span>
@@ -1893,7 +1893,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                           </div>
 
                           <div className="flex shrink-0 items-center gap-1.5">
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#15221c]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-foreground">
                               {formatRupiah(subtotal)}
                             </span>
                             <button
@@ -1904,7 +1904,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                   prev.filter((c) => c.key !== line.key),
                                 )
                               }
-                              className="cursor-pointer rounded p-1 text-[#4d5d55] hover:bg-rose-100 hover:text-rose-800"
+                              className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-rose-100 hover:text-rose-800"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -1926,7 +1926,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                   ),
                                 )
                               }
-                              className="h-7 cursor-pointer rounded-md border border-[#cfd6d2] bg-[#fafbfa] pl-2 pr-7 bg-[right_0.45rem_center] text-xs font-medium text-[#15221c]"
+                              className="h-7 cursor-pointer rounded-md border border-border-strong bg-surface pl-2 pr-7 bg-[right_0.45rem_center] text-xs font-medium text-foreground"
                             >
                               {product.units.map((u) => (
                                 <option key={u.id} value={u.id}>
@@ -1935,7 +1935,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                               ))}
                             </select>
 
-                            <div className="inline-flex items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa]">
+                            <div className="inline-flex items-center rounded-lg border border-border-strong bg-surface">
                               <button
                                 type="button"
                                 aria-label={`Kurangi qty ${product.name}`}
@@ -1951,7 +1951,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                     ),
                                   )
                                 }
-                                className="cursor-pointer px-1.5 py-1 text-[#3f4f47] hover:text-[#15221c]"
+                                className="cursor-pointer px-1.5 py-1 text-foreground-secondary hover:text-foreground"
                               >
                                 <Minus className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -1984,7 +1984,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                                     ),
                                   )
                                 }
-                                className="cursor-pointer px-1.5 py-1 text-[#3f4f47] hover:text-[#15221c]"
+                                className="cursor-pointer px-1.5 py-1 text-foreground-secondary hover:text-foreground"
                               >
                                 <Plus className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -2001,7 +2001,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                             className={`cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
                               hasManualOverride
                                 ? "border-sky-300 bg-sky-50 text-sky-900"
-                                : "border-[#d6dbd8] bg-[#fafbfa] text-[#4d5d55] hover:text-[#15221c]"
+                                : "border-border-strong bg-surface text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {product.priceSellType === PriceSellType.MANUAL
@@ -2012,10 +2012,10 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
 
                         {/* Inline Item Discount / Manual Price */}
                         {showLineExtras && (
-                          <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#e2e5e3] pt-2">
+                          <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-2">
                             {product.priceSellType === PriceSellType.MANUAL && (
                               <div>
-                                <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                                <span className="block text-[10px] font-semibold text-muted-foreground">
                                   Harga Manual / {unit.label}
                                 </span>
                                 <MoneyInput
@@ -2038,7 +2038,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                               </div>
                             )}
                             <div>
-                              <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                              <span className="block text-[10px] font-semibold text-muted-foreground">
                                 Diskon / {unit.label}
                               </span>
                               <MoneyInput
@@ -2060,20 +2060,20 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         )}
 
                         {/* Row 3: FEFO Batch Preview & Stock Guard */}
-                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] tabular-nums text-[#4d5d55]">
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] tabular-nums text-muted-foreground">
                           <span>
                             Potong:{" "}
-                            <strong className="font-mono text-[#15221c]">
+                            <strong className="font-mono text-foreground">
                               {formatIndonesianNumber(baseQty, 2)}
                             </strong>{" "}
                             / Stok{" "}
-                            <strong className="font-mono text-[#15221c]">
+                            <strong className="font-mono text-foreground">
                               {formatIndonesianNumber(product.stockTotalBase, 2)}
                             </strong>
                           </span>
                           <div className="flex flex-wrap items-center gap-1">
                             {primaryLot && (
-                              <span className="font-mono text-[11px] text-[#3f4f47]">
+                              <span className="font-mono text-[11px] text-foreground-secondary">
                                 FEFO: {primaryLot.batchCode} ({primaryLot.expireDate})
                               </span>
                             )}
@@ -2096,18 +2096,18 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 {computedBundles.map((b) => (
                   <div
                     key={b.bundleId}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#e2e5e3] bg-[#f7f8f7] px-2.5 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-subtle px-2.5 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="font-bold text-[#15221c]">
+                      <p className="font-bold text-foreground">
                         [Paket] {b.bundle.name}
                       </p>
-                      <p className="text-[11px] tabular-nums text-[#4d5d55]">
+                      <p className="text-[11px] tabular-nums text-muted-foreground">
                         Qty {b.qty} × {formatRupiah(b.bundle.bundlePrice)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold tabular-nums text-[#15221c]">
+                      <span className="font-mono font-bold tabular-nums text-foreground">
                         {formatRupiah(b.subtotal)}
                       </span>
                       <button
@@ -2118,7 +2118,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                             prev.filter((sb) => sb.bundleId !== b.bundleId),
                           )
                         }
-                        className="cursor-pointer rounded p-1 text-[#4d5d55] hover:bg-rose-100 hover:text-rose-800"
+                        className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-rose-100 hover:text-rose-800"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -2129,17 +2129,17 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 {selectedPrescriptions.map((rx) => (
                   <div
                     key={rx.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-[#ebf4ef] px-2.5 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-[var_primary_soft] px-2.5 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="font-bold text-[#15221c]">
+                      <p className="font-bold text-foreground">
                         [Resep]{" "}
                         <span className="font-mono tabular-nums">
                           {rx.prescriptionCode}
                         </span>{" "}
                         · {rx.customerName}
                       </p>
-                      <p className="text-[11px] text-[#4d5d55]">
+                      <p className="text-[11px] text-muted-foreground">
                         {formatPhysicianName(rx.physicianName)} ·{" "}
                         {rx.summaryText}
                       </p>
@@ -2156,7 +2156,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                             prev.filter((id) => id !== rx.id),
                           )
                         }
-                        className="cursor-pointer rounded p-1 text-[#4d5d55] hover:bg-rose-100 hover:text-rose-800"
+                        className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-rose-100 hover:text-rose-800"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -2168,17 +2168,17 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </div>
 
           {/* 3. Collapsible Extras (Diskon, Voucher, Tuslah/Embalase, Ongkir, Catatan) */}
-          <div className="border-t border-[#e4e7e5] bg-[#f7f8f7] px-3 py-1.5">
+          <div className="border-t border-border bg-surface-subtle px-3 py-1.5">
             <button
               type="button"
               onClick={() => setShowExtrasEditor((v) => !v)}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 py-0.5 text-left text-xs font-semibold text-[#2c3f36] hover:text-primary"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 py-0.5 text-left text-xs font-semibold text-foreground-secondary hover:text-primary"
             >
               <span className="inline-flex items-center gap-1.5">
                 <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Diskon, Voucher &amp; Tuslah / Embalase</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums text-[11px] text-[#4d5d55]">
+              <span className="inline-flex items-center gap-1.5 tabular-nums text-[11px] text-muted-foreground">
                 {totalDiscountApplied.gt(0) && (
                   <span className="font-mono text-rose-700">
                     -{formatRupiah(totalDiscountApplied)}
@@ -2198,10 +2198,10 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             </button>
 
             {showExtrasEditor && (
-              <div className="mt-2 space-y-2 border-t border-[#e4e7e5] pb-1 pt-2 text-xs">
+              <div className="mt-2 space-y-2 border-t border-border pb-1 pt-2 text-xs">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                    <span className="block text-[10px] font-semibold text-muted-foreground">
                       Diskon Nota
                     </span>
                     <div className="mt-0.5 flex gap-1">
@@ -2211,7 +2211,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         onChange={(e) =>
                           setDiscountType(e.target.value as DiscountType)
                         }
-                        className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2 pr-7 bg-[right_0.45rem_center] text-xs text-[#15221c]"
+                        className="h-8 cursor-pointer rounded-lg border border-border-strong bg-surface pl-2 pr-7 bg-[right_0.45rem_center] text-xs text-foreground"
                       >
                         <option value={DiscountType.FIXED}>Rp</option>
                         <option value={DiscountType.PERCENT}>%</option>
@@ -2235,7 +2235,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   </div>
 
                   <div>
-                    <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                    <span className="block text-[10px] font-semibold text-muted-foreground">
                       Kode Voucher
                     </span>
                     <div className="mt-0.5 flex gap-1">
@@ -2286,7 +2286,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
 
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                    <span className="block text-[10px] font-semibold text-muted-foreground">
                       Embalase
                     </span>
                     <MoneyInput
@@ -2297,7 +2297,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                    <span className="block text-[10px] font-semibold text-muted-foreground">
                       Tuslah / Servis
                     </span>
                     <MoneyInput
@@ -2308,7 +2308,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-semibold text-[#4d5d55]">
+                    <span className="block text-[10px] font-semibold text-muted-foreground">
                       Ongkir
                     </span>
                     <MoneyInput
@@ -2332,11 +2332,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </div>
 
           {/* 4. Quick Payment Channel Selector & Instant Amount Controls (Square POS Style) */}
-          <div className="space-y-2 border-t border-[#e4e7e5] bg-[#fafbfa] px-3 py-2.5">
+          <div className="space-y-2 border-t border-border bg-surface px-3 py-2.5">
             <div
               role="tablist"
               aria-label="Metode Pembayaran Cepat"
-              className="grid grid-cols-5 gap-1 rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-[11px]"
+              className="grid grid-cols-5 gap-1 rounded-lg border border-border bg-muted p-0.5 text-[11px]"
             >
               {(
                 [
@@ -2355,8 +2355,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => selectPaymentMode(id)}
                   className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 py-1.5 font-semibold transition-colors ${
                     paymentMode === id
-                      ? "bg-[#fafbfa] text-[#15221c] shadow-2xs"
-                      : "text-[#4d5d55] hover:text-[#15221c]"
+                      ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -2377,7 +2377,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   <button
                     type="button"
                     onClick={() => setCashQuickAmount(grandTotal.toFixed(0))}
-                    className="h-9 shrink-0 cursor-pointer rounded-lg border border-primary/40 bg-[#ebf4ef] px-2.5 text-xs font-bold text-heading hover:bg-primary hover:text-white"
+                    className="h-9 shrink-0 cursor-pointer rounded-lg border border-primary-border bg-primary-soft px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
                   >
                     Pas (F10)
                   </button>
@@ -2393,7 +2393,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       key={chip.val}
                       type="button"
                       onClick={() => setCashQuickAmount(chip.val)}
-                      className="cursor-pointer rounded-md border border-[#d6dbd8] bg-[#f3f5f3] py-1 font-mono text-[#15221c] transition-colors hover:border-primary hover:bg-[#ebf4ef]"
+                      className="cursor-pointer rounded-md border border-border-strong bg-surface-subtle py-1 font-mono text-foreground transition-colors hover:border-primary hover:bg-[var_primary_soft]"
                     >
                       {chip.label}
                     </button>
@@ -2404,11 +2404,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
 
             {paymentMode === "qris" && (
               <div className="space-y-1.5 text-xs">
-                <div className="flex items-center justify-between rounded-lg border border-[#d6dbd8] bg-[#f3f5f3] px-3 py-2">
-                  <span className="font-semibold text-[#3f4f47]">
+                <div className="flex items-center justify-between rounded-lg border border-border-strong bg-surface-subtle px-3 py-2">
+                  <span className="font-semibold text-foreground-secondary">
                     Nominal QRIS Pas
                   </span>
-                  <span className="font-mono text-sm font-bold tabular-nums text-[#15221c]">
+                  <span className="font-mono text-sm font-bold tabular-nums text-foreground">
                     {formatRupiah(effPayQris)}
                   </span>
                 </div>
@@ -2423,13 +2423,13 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             )}
 
             {(paymentMode === "transfer" || paymentMode === "edc") && (
-              <div className="flex items-center justify-between rounded-lg border border-[#d6dbd8] bg-[#f3f5f3] px-3 py-2 text-xs">
-                <span className="font-semibold text-[#3f4f47]">
+              <div className="flex items-center justify-between rounded-lg border border-border-strong bg-surface-subtle px-3 py-2 text-xs">
+                <span className="font-semibold text-foreground-secondary">
                   {paymentMode === "transfer"
                     ? "Nominal Transfer Bank Pas"
                     : "Nominal Kartu Debit / EDC Pas"}
                 </span>
-                <span className="font-mono text-sm font-bold tabular-nums text-[#15221c]">
+                <span className="font-mono text-sm font-bold tabular-nums text-foreground">
                   {formatRupiah(
                     paymentMode === "transfer" ? effPayTransfer : effPayEdc,
                   )}
@@ -2440,7 +2440,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
             {paymentMode === "split" && (
               <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                 <div>
-                  <span className="block font-semibold text-[#4d5d55]">
+                  <span className="block font-semibold text-muted-foreground">
                     Tunai
                   </span>
                   <MoneyInput
@@ -2451,7 +2451,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   />
                 </div>
                 <div>
-                  <span className="block font-semibold text-[#4d5d55]">
+                  <span className="block font-semibold text-muted-foreground">
                     QRIS
                   </span>
                   <MoneyInput
@@ -2462,7 +2462,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   />
                 </div>
                 <div>
-                  <span className="block font-semibold text-[#4d5d55]">
+                  <span className="block font-semibold text-muted-foreground">
                     Transfer Bank
                   </span>
                   <MoneyInput
@@ -2473,7 +2473,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   />
                 </div>
                 <div>
-                  <span className="block font-semibold text-[#4d5d55]">
+                  <span className="block font-semibold text-muted-foreground">
                     EDC / Kredit
                   </span>
                   <div className="mt-0.5 flex gap-1">
@@ -2502,18 +2502,18 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </div>
 
           {/* 5. Sticky High-Contrast Checkout Footer */}
-          <div className="space-y-2 border-t border-[#cfd6d2] bg-[#15221c] px-3 py-2.5 text-[#f8faf9]">
+          <div className="space-y-2 border-t border-rail-border bg-slab px-3.5 py-3 text-slab-ink">
             <div className="flex items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#b9cbc1]">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slab-muted">
                   Total Tagihan ({totalLineCount} baris)
                 </p>
-                <p className="font-mono text-2xl font-bold leading-none tracking-tight tabular-nums text-[#f8faf9]">
+                <p className="font-mono text-2xl font-bold leading-none tracking-tight tabular-nums text-slab-ink">
                   {formatRupiah(grandTotal.toFixed(2))}
                 </p>
               </div>
               <div className="text-right tabular-nums">
-                <p className="text-[11px] font-medium text-[#b9cbc1]">
+                <p className="text-[11px] font-medium text-slab-muted">
                   {balanceDiff.lt(0) ? "Kurang Bayar" : "Kembalian"}
                 </p>
                 <p
@@ -2534,7 +2534,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 variant="primary"
                 disabled={!canCheckout}
                 onClick={() => void submitCheckout(false)}
-                className="h-10 flex-1 text-sm font-bold"
+                className="h-10 flex-1 !bg-[#2563eb] hover:!bg-[#1d4ed8] text-sm font-bold shadow-[0_2px_10px_rgba(37,99,235,0.35)]"
               >
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                 {submitting ? "Memproses..." : "Bayar · F2"}
@@ -2544,7 +2544,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 type="button"
                 disabled={holding || !hasCartContent}
                 onClick={() => void handleHoldCart()}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#324b3f] bg-[#21342b] px-3 text-xs font-semibold text-[#e8f0ec] transition-colors hover:bg-[#2b4237] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-rail-border bg-slab-elevated px-3 text-xs font-semibold text-slab-ink transition-colors hover:bg-[#313440] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{holding ? "..." : "Tunda · F4"}</span>
@@ -2565,7 +2565,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => setConfirmReset(true)}
                   title="Reset keranjang & pembayaran"
                   aria-label="Reset keranjang dan pembayaran"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#324b3f] bg-transparent text-[#c7d7ce] transition-colors hover:bg-[#21342b] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-rail-border bg-transparent text-slab-muted transition-colors hover:bg-slab-elevated hover:text-slab-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -2576,11 +2576,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       </div>
 
       {/* Footer Status & Shortcut Trigger */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3 py-1.5 text-[11px] text-[#4d5d55]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 text-[11px] text-muted-foreground">
         <div className="flex flex-wrap items-center gap-3">
           <span>
             Gudang aktif:{" "}
-            <strong className="inline-flex items-center gap-1 text-[#15221c]">
+            <strong className="inline-flex items-center gap-1 text-foreground">
               <Warehouse className="h-3 w-3 text-primary" aria-hidden="true" />
               {lookups.warehouse.name}
             </strong>
@@ -2594,7 +2594,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
         <button
           type="button"
           onClick={() => setShowShortcutHelp(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d6dbd8] bg-[#f3f5f3] px-2.5 py-1 font-semibold text-[#15221c] hover:bg-[#e8ece9]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-surface-subtle px-2.5 py-1 font-semibold text-foreground hover:bg-muted"
         >
           <Keyboard className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span>Shortcut (F1)</span>
@@ -2607,9 +2607,9 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="ed-alert-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#15221c]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slab/55 backdrop-blur-[2px] p-4"
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-amber-300 bg-[#fafbfa] p-5 shadow-xl">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-amber-300 bg-surface p-5 shadow-xl">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -2617,11 +2617,11 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
               <div className="space-y-1">
                 <h2
                   id="ed-alert-title"
-                  className="text-sm font-bold text-[#15221c]"
+                  className="text-sm font-bold text-foreground"
                 >
                   Peringatan Batch Kedaluwarsa / ED Dekat
                 </h2>
-                <p className="text-xs leading-relaxed text-[#4d5d55]">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   {edWarningMsg}
                 </p>
               </div>
@@ -2654,18 +2654,18 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           aria-modal="true"
           aria-labelledby="pos-shortcut-title"
           onClick={() => setShowShortcutHelp(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#15221c]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slab/55 backdrop-blur-[2px] p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-[#dfe3e0] bg-[#fafbfa] p-5 shadow-xl"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#e4e7e5] pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Keyboard className="h-4 w-4 text-primary" aria-hidden="true" />
                 <h2
                   id="pos-shortcut-title"
-                  className="text-sm font-bold text-[#15221c]"
+                  className="text-sm font-bold text-foreground"
                 >
                   Panduan Shortcut Keyboard POS
                 </h2>
@@ -2674,13 +2674,13 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 type="button"
                 aria-label="Tutup panduan shortcut"
                 onClick={() => setShowShortcutHelp(false)}
-                className="cursor-pointer rounded-md p-1 text-[#4d5d55] hover:bg-[#eef1ef] hover:text-[#15221c]"
+                className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="divide-y divide-[#e4e7e5] text-xs">
+            <div className="divide-y divide-border text-xs">
               {[
                 {
                   key: "F3 / Ctrl+K / Shift+↵",
@@ -2723,8 +2723,8 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   key={item.key}
                   className="flex items-center justify-between gap-3 py-2"
                 >
-                  <span className="text-[#3f4f47]">{item.desc}</span>
-                  <kbd className="shrink-0 rounded border border-[#cfd6d2] bg-[#eef1ef] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#15221c]">
+                  <span className="text-foreground-secondary">{item.desc}</span>
+                  <kbd className="shrink-0 rounded border border-border-strong bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground">
                     {item.key}
                   </kbd>
                 </div>

@@ -55,20 +55,20 @@ export function UserMenu({
 
   const roleTone =
     user.role === "OWNER"
-      ? "emerald"
+      ? "cobalt"
       : user.role === "APOTEKER"
         ? "sky"
         : "slate";
 
   return (
-    <div className="flex shrink-0 items-center gap-2 border-l border-chrome-border pl-2.5">
+    <div className="flex shrink-0 items-center gap-2 border-l border-border pl-2.5">
       {memberships.length > 1 && (
         <select
           aria-label="Pilih cabang apotek"
           disabled={busy}
           value={activeApotekId}
           onChange={(e) => void handleSwitchApotek(e.target.value)}
-          className="h-7 max-w-[152px] cursor-pointer rounded-md border border-chrome-border bg-[#fafbfa] pl-2 pr-7 bg-[right_0.45rem_center] text-[11px] font-semibold text-chrome-ink"
+          className="h-7 max-w-[152px] cursor-pointer rounded-md border border-border-strong bg-surface bg-[right_0.45rem_center] pl-2 pr-7 text-[11px] font-semibold text-foreground"
         >
           {memberships.map((m) => (
             <option key={m.apotekId} value={m.apotekId}>
@@ -79,9 +79,9 @@ export function UserMenu({
       )}
 
       <div className="hidden items-center gap-1.5 leading-tight lg:flex">
-        <UserCircle2 className="h-4 w-4 text-chrome-muted" aria-hidden="true" />
+        <UserCircle2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <div className="max-w-[120px]">
-          <p className="truncate text-[11px] font-bold text-chrome-ink">
+          <p className="truncate text-[11px] font-bold text-foreground">
             {user.fullName}
           </p>
         </div>
@@ -92,9 +92,9 @@ export function UserMenu({
         href="/akun/keamanan"
         title="Keamanan & Ubah Password"
         aria-label="Keamanan & Ubah Password"
-        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-chrome-border bg-[#fafbfa]/90 px-2 text-[11px] font-semibold text-chrome-ink transition-colors hover:bg-[#fafbfa]"
+        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-subtle"
       >
-        <KeyRound className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+        <KeyRound className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         <span className="hidden xl:inline">Password</span>
       </Link>
 
@@ -103,7 +103,7 @@ export function UserMenu({
         disabled={busy}
         onClick={() => void handleLogout()}
         title="Keluar dari akun"
-        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-chrome-border bg-[#fafbfa]/90 px-2 text-[11px] font-semibold text-chrome-ink transition-colors hover:bg-rose-50 hover:text-rose-700"
+        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2 text-[11px] font-semibold text-foreground transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
       >
         <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">Keluar</span>

@@ -153,7 +153,7 @@ export function VoucherManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Total Voucher
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -161,7 +161,7 @@ export function VoucherManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Voucher Aktif
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -169,17 +169,17 @@ export function VoucherManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Total Redeem
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
             {totalRedeemed} transaksi
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted-foreground">
           Kode voucher divalidasi langsung di Kasir POS (syarat minimal belanja, kuota global, batas per pasien, dan membership).
         </p>
         <Button
@@ -206,7 +206,7 @@ export function VoucherManager({
 
       {showForm && (
         <form onSubmit={handleSubmit} className="erp-card space-y-4 p-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+          <div className="flex items-center gap-2 border-b border-border pb-2.5">
             <TicketPercent className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-bold text-heading">
               Form Voucher Diskon Baru
@@ -366,8 +366,8 @@ export function VoucherManager({
       ) : (
         <div className="erp-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3.5 py-2.5">Kode &amp; Nama</th>
                   <th className="px-3.5 py-2.5">Potongan</th>
@@ -377,16 +377,16 @@ export function VoucherManager({
                   <th className="px-3.5 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-border bg-surface">
                 {vouchers.map((v) => (
-                  <tr key={v.id} className="hover:bg-slate-50/70">
+                  <tr key={v.id} className="hover:bg-surface-subtle/70">
                     <td className="px-3.5 py-2.5 align-top">
                       <div className="font-mono text-[11px] font-bold text-primary">
                         {v.code}
                       </div>
-                      <div className="font-semibold text-slate-900">{v.name}</div>
+                      <div className="font-semibold text-foreground">{v.name}</div>
                       {v.notes && (
-                        <div className="mt-0.5 text-[11px] text-slate-500">
+                        <div className="mt-0.5 text-[11px] text-muted-foreground">
                           {v.notes}
                         </div>
                       )}
@@ -398,12 +398,12 @@ export function VoucherManager({
                           : formatRupiah(v.discountValue)}
                       </div>
                       {v.maxDiscountValue && (
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-muted-foreground">
                           Maks {formatRupiah(v.maxDiscountValue)}
                         </div>
                       )}
                     </td>
-                    <td className="px-3.5 py-2.5 align-top text-slate-600">
+                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
                       <div>Min. belanja {formatRupiah(v.minPurchaseAmount)}</div>
                       <div className="mt-0.5 flex flex-wrap gap-1">
                         {v.requireCustomer && (
@@ -419,11 +419,11 @@ export function VoucherManager({
                         )}
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 align-top text-slate-600">
+                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
                       <div>
                         {v.startsAt} s/d {v.endsAt}
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                         Terpakai: {v.usedCount} / {v.quota ?? "∞"}
                       </div>
                     </td>

@@ -33,7 +33,7 @@ export default function ImportProdukPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/master/produk"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary shadow-2xs transition-colors hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -41,7 +41,7 @@ export default function ImportProdukPage() {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Import Master Obat &amp; Saldo Awal (CSV / Excel)
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Impor ratusan SKU obat sekaligus beserta harga beli, harga jual, satuan dasar, dan batch stok awal FEFO.
           </p>
         </div>

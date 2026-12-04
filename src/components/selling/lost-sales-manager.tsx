@@ -115,7 +115,7 @@ export function LostSalesManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="erp-card p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Kasus Penjualan Tertolak
           </p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-heading">
@@ -123,7 +123,7 @@ export function LostSalesManager({
           </p>
         </div>
         <div className="erp-card p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Estimasi Potensi Omzet Hilang
           </p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700">
@@ -152,7 +152,7 @@ export function LostSalesManager({
 
       {showForm && (
         <form onSubmit={handleSubmit} className="erp-card p-4 space-y-3">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <AlertCircle className="h-4 w-4 text-amber-600" />
             Catat Permintaan Obat Tertolak (Lost Sales)
           </h2>
@@ -250,8 +250,8 @@ export function LostSalesManager({
       )}
 
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">Kode</th>
               <th className="px-3 py-2.5">Waktu</th>
@@ -261,23 +261,23 @@ export function LostSalesManager({
               <th className="px-3 py-2.5 text-right">Potensi Omzet</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {initialItems.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
-                  className="px-3 py-8 text-center text-xs text-slate-500"
+                  className="px-3 py-8 text-center text-xs text-muted-foreground"
                 >
                   Belum ada catatan penjualan tertolak.
                 </td>
               </tr>
             ) : (
               initialItems.map((it) => (
-                <tr key={it.id} className="hover:bg-slate-50/80">
-                  <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                <tr key={it.id} className="hover:bg-surface-subtle/80">
+                  <td className="px-3 py-2 font-mono font-semibold text-foreground">
                     {it.code}
                   </td>
-                  <td className="px-3 py-2 tabular-nums text-slate-600">
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">
                     {new Intl.DateTimeFormat("id-ID", {
                       dateStyle: "short",
                       timeStyle: "short",
@@ -285,11 +285,11 @@ export function LostSalesManager({
                     }).format(new Date(it.occurredAt))}
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-semibold text-slate-900">
+                    <div className="font-semibold text-foreground">
                       {it.productName}
                     </div>
                     {it.notes && (
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-quiet">
                         {it.notes}
                       </div>
                     )}
@@ -301,7 +301,7 @@ export function LostSalesManager({
                     {formatIndonesianNumber(it.requestedQty, 2)}{" "}
                     {it.packagingLabel ?? ""}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900">
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">
                     {formatRupiah(it.estimatedPotentialValue)}
                   </td>
                 </tr>

@@ -172,20 +172,20 @@ export function AdjustmentManager({
       {/* Rekap 3 Kartu */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Baris Penyesuaian Positif (+)</p>
+          <p className="text-xs text-muted-foreground">Baris Penyesuaian Positif (+)</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-primary">
             {positiveCount} item
           </p>
         </div>
         <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Baris Penyesuaian Negatif (-)</p>
+          <p className="text-xs text-muted-foreground">Baris Penyesuaian Negatif (-)</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
             {negativeCount} item
           </p>
         </div>
         <div className="erp-card p-4">
-          <p className="text-xs text-slate-500">Net Selisih Nilai Persediaan</p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="text-xs text-muted-foreground">Net Selisih Nilai Persediaan</p>
+          <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
             {formatRupiah(netDiff.toFixed(2))}
           </p>
         </div>
@@ -251,7 +251,7 @@ export function AdjustmentManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-foreground-secondary">
                 Daftar Batch {loadingLots ? "(Memuat lot...)" : ""}
               </span>
               <Button
@@ -277,7 +277,7 @@ export function AdjustmentManager({
             </div>
 
             {lots.length === 0 ? (
-              <p className="rounded-lg bg-surface-subtle p-3 text-xs text-slate-500">
+              <p className="rounded-lg bg-surface-subtle p-3 text-xs text-muted-foreground">
                 Belum ada batch stok aktif di gudang ini.
               </p>
             ) : (
@@ -285,7 +285,7 @@ export function AdjustmentManager({
                 {lines.map((line, idx) => (
                   <div
                     key={line.key}
-                    className="grid gap-2 rounded-lg border border-slate-200 p-2.5 md:grid-cols-[2fr_120px_130px_1.2fr_40px]"
+                    className="grid gap-2 rounded-lg border border-border p-2.5 md:grid-cols-[2fr_120px_130px_1.2fr_40px]"
                   >
                     <Select
                       value={line.stockLotId}
@@ -383,8 +383,8 @@ export function AdjustmentManager({
       {/* Tabel Riwayat Penyesuaian */}
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Kode &amp; Tanggal</th>
                 <th className="px-3 py-2.5">Gudang</th>
@@ -393,10 +393,10 @@ export function AdjustmentManager({
                 <th className="px-3 py-2.5 text-right">Selisih Nilai (HPP)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-slate-500">
+                  <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
                     Belum ada riwayat penyesuaian stok manual.
                   </td>
                 </tr>
@@ -404,20 +404,20 @@ export function AdjustmentManager({
                 items.map((adj) => (
                   <tr key={adj.id} className="hover:bg-surface-subtle/70">
                     <td className="px-3 py-2.5">
-                      <div className="font-mono font-bold text-slate-900">
+                      <div className="font-mono font-bold text-foreground">
                         {adj.code}
                       </div>
-                      <div className="text-[11px] tabular-nums text-slate-400">
+                      <div className="text-[11px] tabular-nums text-quiet">
                         {adj.adjustmentDate.slice(0, 10)}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-700">
+                    <td className="px-3 py-2.5 text-foreground-secondary">
                       {adj.warehouseName}
                     </td>
                     <td className="px-3 py-2.5">
                       <Badge tone="slate">{REASON_LABELS[adj.reason]}</Badge>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600">
+                    <td className="px-3 py-2.5 text-muted-foreground">
                       {adj.items
                         .map(
                           (it) =>

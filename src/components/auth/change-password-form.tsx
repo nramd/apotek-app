@@ -69,7 +69,7 @@ export function ChangePasswordForm({
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <div className="erp-card p-5 sm:p-6 space-y-4">
-        <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-start gap-3 border-b border-border pb-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -77,8 +77,8 @@ export function ChangePasswordForm({
             <h1 className="text-base font-bold text-heading">
               Keamanan &amp; Ubah Password
             </h1>
-            <p className="text-xs text-slate-500">
-              Akun aktif: <span className="font-semibold text-slate-700">{userName}</span>{" "}
+            <p className="text-xs text-muted-foreground">
+              Akun aktif: <span className="font-semibold text-foreground-secondary">{userName}</span>{" "}
               (<span className="font-mono">{userEmail}</span> · {userRole})
             </p>
           </div>

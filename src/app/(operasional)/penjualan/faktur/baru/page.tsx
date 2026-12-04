@@ -24,7 +24,7 @@ export default function FakturPenjualanB2bPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/penjualan"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -32,7 +32,7 @@ export default function FakturPenjualanB2bPage() {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Faktur Penjualan B2B / Kredit
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Terbitkan faktur penjualan kredit dengan jatuh tempo (TOP), DP opsional, dan alokasi FEFO atomik.
           </p>
         </div>

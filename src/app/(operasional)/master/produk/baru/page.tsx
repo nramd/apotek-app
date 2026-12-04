@@ -25,7 +25,7 @@ export default function TambahProdukPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/master/produk"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface shadow-2xs transition-colors text-foreground-secondary hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -33,7 +33,7 @@ export default function TambahProdukPage() {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Tambah Produk Baru
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Lengkapi identitas obat, multi-satuan, serta tier harga jual.
           </p>
         </div>

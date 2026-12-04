@@ -204,12 +204,12 @@ export function B2bInvoiceForm({
       )}
 
       <section className="erp-card p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-          <h2 className="text-sm font-semibold text-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+          <h2 className="text-sm font-semibold text-foreground">
             1. Pelanggan &amp; Termin Piutang (TOP)
           </h2>
           {customer && (
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-muted-foreground">
               Limit Piutang Pelanggan:{" "}
               <b className="text-primary">
                 {formatRupiah(customer.totalReceivableLimit)}
@@ -267,7 +267,7 @@ export function B2bInvoiceForm({
 
       <section className="erp-card p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             2. Item Faktur (Alokasi Batch FEFO)
           </h2>
           <Button
@@ -292,9 +292,9 @@ export function B2bInvoiceForm({
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-slate-200">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+        <div className="overflow-x-auto rounded-md border border-border">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
               <tr>
                 <th className="min-w-[220px] px-2.5 py-2">Produk</th>
                 <th className="min-w-[116px] px-2.5 py-2">Satuan</th>
@@ -305,7 +305,7 @@ export function B2bInvoiceForm({
                 <th className="px-2.5 py-2 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {items.map((it, idx) => {
                 const prod = productMap.get(it.productId);
                 const comp = computedLines[idx];
@@ -417,7 +417,7 @@ export function B2bInvoiceForm({
 
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             3. Potongan, Ongkir &amp; Uang Muka
           </h2>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -442,19 +442,19 @@ export function B2bInvoiceForm({
 
         <div className="erp-card flex flex-col justify-between p-4 text-xs">
           <div className="space-y-2">
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-muted-foreground">
               <span>Subtotal Item</span>
-              <span className="font-semibold tabular-nums text-slate-900">
+              <span className="font-semibold tabular-nums text-foreground">
                 {formatRupiah(subtotalSum.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+            <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-foreground">
               <span>Grand Total Faktur</span>
               <span className="tabular-nums text-primary">
                 {formatRupiah(grandTotal.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-muted-foreground">
               <span>Sisa Piutang (Kredit)</span>
               <span className="font-bold tabular-nums text-amber-700">
                 {formatRupiah(creditAmount.toFixed(2))}

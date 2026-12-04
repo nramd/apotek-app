@@ -45,7 +45,7 @@ export default function MutasiAntarGudangPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Perpindahan / Mutasi Stok Antar Gudang
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Pindahkan batch stok antar gudang secara atomik dengan mempertahankan nomor batch, tanggal ED, dan HPP asli.
         </p>
       </div>

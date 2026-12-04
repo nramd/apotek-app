@@ -7,16 +7,17 @@ import {
   type SemanticTone,
 } from "@/lib/pharmacy-semantics";
 
-type Tone = SemanticTone;
+type Tone = SemanticTone | "cobalt";
 
 const TONE_CLASSES: Record<Tone, string> = {
-  slate: "border-[#d8ddda] bg-[#eef1ef] text-[#3f4f47]",
-  emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  sky: "border-sky-200 bg-sky-50 text-sky-800",
-  amber: "border-amber-300 bg-amber-50 text-amber-900",
-  rose: "border-rose-200 bg-rose-50 text-rose-800",
-  purple: "border-purple-300 bg-purple-50 text-purple-900",
-  crimson: "border-red-400 bg-red-100 text-red-950 font-bold",
+  slate: "border-[#dad4c8] bg-[#ece8e0] text-[#3b3936]",
+  cobalt: "border-primary-border bg-primary-soft text-primary",
+  emerald: "border-[#b7e1c8] bg-[#eaf6ef] text-[#115e3b]",
+  sky: "border-[#bae0f5] bg-[#ecf5fc] text-[#075985]",
+  amber: "border-[#f5cf87] bg-[#fef5e7] text-[#92400e]",
+  rose: "border-[#f8c4d0] bg-[#fdf0f3] text-[#9f1239]",
+  purple: "border-[#dfc5f8] bg-[#f5eefc] text-[#6b21a8]",
+  crimson: "border-[#f29b9b] bg-[#fee2e2] text-[#7f1d1d] font-bold",
 };
 
 export function Badge({
@@ -30,7 +31,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

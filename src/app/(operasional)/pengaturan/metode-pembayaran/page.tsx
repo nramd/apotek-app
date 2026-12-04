@@ -31,7 +31,7 @@ export default function MetodePembayaranPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Metode Pembayaran &amp; Potongan MDR
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Petakan setiap kanal pembayaran POS &amp; faktur ke akun kas/bank tujuan beserta persentase potongan biaya MDR.
         </p>
       </div>

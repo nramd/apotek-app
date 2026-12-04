@@ -33,7 +33,7 @@ export default function VoucherDiskonPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Voucher Diskon Belanja
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Buat kode voucher potongan persentase atau nominal dengan batas minimal belanja, kuota, dan syarat pasien/member.
         </p>
       </div>

@@ -41,7 +41,7 @@ export default function DetailBerkasResepPage(
       <div className="flex items-center gap-3">
         <Link
           href="/resep/penerimaan"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -49,7 +49,7 @@ export default function DetailBerkasResepPage(
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Detail Berkas Resep &amp; Penebusan Iter
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Pantau kuota iterasi, buat antrean penebusan bertahap ke kasir, dan cetak Copy Resep.
           </p>
         </div>

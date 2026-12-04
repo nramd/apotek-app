@@ -54,7 +54,7 @@ export default function ReturPembelianPage(
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Retur Pembelian ke Supplier / PBF
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kembalikan barang batch tertentu ke supplier, catat mutasi PURCHASE_RETURN_OUT, dan sesuaikan nota kredit / kas.
         </p>
       </div>

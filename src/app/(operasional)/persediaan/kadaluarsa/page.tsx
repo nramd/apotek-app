@@ -37,10 +37,10 @@ export default function StokKadaluarsaPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
             Stok Kedaluwarsa &amp; Pemusnahan Batch
           </h1>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="text-xs text-muted-foreground">
             Pantau batch mendekati atau melewati tanggal ED, audit kartu stok per batch, serta catat berita acara pemusnahan.
           </p>
         </div>
@@ -48,13 +48,13 @@ export default function StokKadaluarsaPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/master/produk"
-            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Master Obat
           </Link>
           <Link
             href="/laporan?tab=stok-ed"
-            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3.5 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Ringkasan ED
           </Link>

@@ -24,7 +24,7 @@ export default function MasterGudangPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Gudang
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola daftar gudang penyimpanan dan tentukan gudang default aktif untuk penerimaan faktur &amp; kasir POS.
         </p>
       </div>

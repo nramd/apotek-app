@@ -45,7 +45,7 @@ export default function PenyesuaianStokPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Penyesuaian Stok Manual
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Koreksi penambahan atau pengurangan stok batch akibat rusak, pecah, hilang, sampel, atau selisih hitung cepat.
         </p>
       </div>

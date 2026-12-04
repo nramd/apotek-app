@@ -36,7 +36,7 @@ export default function PenggunaPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Manajemen Pengguna &amp; Role Apotek
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola akun staf (OWNER, APOTEKER, KASIR) sesuai batas kuota paket apotek Anda.
         </p>
       </div>

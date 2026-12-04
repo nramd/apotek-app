@@ -188,7 +188,7 @@ export function PrescriptionFileManager({
 
       {showForm && (
         <form onSubmit={handleSubmit} className="erp-card p-4 space-y-4">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <FileText className="h-4 w-4 text-primary" />
             Penerimaan Berkas Resep &amp; Pengaturan Iter
           </h2>
@@ -242,7 +242,7 @@ export function PrescriptionFileManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-foreground-secondary">
                 Daftar Obat pada Resep
               </p>
               <Button
@@ -266,9 +266,9 @@ export function PrescriptionFileManager({
                 Tambah Obat
               </Button>
             </div>
-            <div className="overflow-x-auto rounded-md border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+            <div className="overflow-x-auto rounded-md border border-border">
+              <table className="min-w-full divide-y divide-border text-xs">
+                <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                   <tr>
                     <th className="px-2.5 py-2">Produk</th>
                     <th className="px-2.5 py-2">Satuan</th>
@@ -277,7 +277,7 @@ export function PrescriptionFileManager({
                     <th className="px-2.5 py-2 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {items.map((it, idx) => {
                     const prod = productMap.get(it.productId);
                     return (
@@ -403,8 +403,8 @@ export function PrescriptionFileManager({
       )}
 
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">No. Berkas</th>
               <th className="px-3 py-2.5">Tanggal</th>
@@ -415,12 +415,12 @@ export function PrescriptionFileManager({
               <th className="px-3 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {filtered.length === 0 ? (
               <tr>
                 <td
                   colSpan={7}
-                  className="px-3 py-8 text-center text-xs text-slate-500"
+                  className="px-3 py-8 text-center text-xs text-muted-foreground"
                 >
                   Belum ada berkas resep yang dicatat.
                 </td>
@@ -429,26 +429,26 @@ export function PrescriptionFileManager({
               filtered.map((f) => {
                 const st = STATUS_BADGE[f.handlingStatus];
                 return (
-                  <tr key={f.id} className="hover:bg-slate-50/80">
+                  <tr key={f.id} className="hover:bg-surface-subtle/80">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-1.5">
                         <Link
                           href={`/resep/penerimaan/${f.id}`}
-                          className="font-mono font-semibold text-slate-900 hover:text-heading"
+                          className="font-mono font-semibold text-foreground hover:text-heading"
                         >
                           {f.prescriptionCode}
                         </Link>
                         {f.hasSipnap && <Badge tone="purple">SIPNAP</Badge>}
                       </div>
                     </td>
-                    <td className="px-3 py-2 tabular-nums text-slate-600">
+                    <td className="px-3 py-2 tabular-nums text-muted-foreground">
                       {f.prescriptionDate}
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-medium text-slate-900">
+                      <div className="font-medium text-foreground">
                         {f.customerName}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-muted-foreground">
                         dr. {f.physicianName}
                       </div>
                     </td>
@@ -460,13 +460,13 @@ export function PrescriptionFileManager({
                     <td className="px-3 py-2">
                       <Badge tone={st.tone}>{st.label}</Badge>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       {f.itemCount} obat · {f.prescriptionCount}x tebus
                     </td>
                     <td className="px-3 py-2 text-right">
                       <Link
                         href={`/resep/penerimaan/${f.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                       >
                         <Eye className="h-3 w-3" />
                         Detail &amp; Tebus

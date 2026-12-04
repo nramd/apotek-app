@@ -229,7 +229,7 @@ export function BundleManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Total Paket Bundling
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -237,7 +237,7 @@ export function BundleManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Paket Aktif
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -245,17 +245,17 @@ export function BundleManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Total Terjual di POS
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
             {totalSold} paket
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted-foreground">
           Bundling menggabungkan beberapa produk dalam 1 harga paket khusus dan tetap memotong batch FEFO tiap komponen saat checkout.
         </p>
         <Button
@@ -283,11 +283,11 @@ export function BundleManager({
 
       {showForm && (
         <form onSubmit={handleSubmit} className="erp-card space-y-4 p-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
             <h2 className="text-sm font-bold text-heading">
               Form Paket Bundling Baru
             </h2>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               Estimasi Normal: <strong>{formatRupiah(estimatedRegularTotal.toFixed(2))}</strong>
               {estimatedSavings.gt(0) && (
                 <span className="ml-2 text-emerald-700">
@@ -364,7 +364,7 @@ export function BundleManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-slate-700">
+              <p className="text-xs font-bold text-foreground-secondary">
                 Komponen Produk Dalam Paket
               </p>
               <Button
@@ -378,7 +378,7 @@ export function BundleManager({
               </Button>
             </div>
 
-            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+            <div className="space-y-2 rounded-lg border border-border bg-surface-subtle/70 p-3">
               {items.map((row) => {
                 const prod = productMap.get(row.productId);
                 const unit = prod?.units.find((u) => u.id === row.packagingUnitId);
@@ -433,7 +433,7 @@ export function BundleManager({
                         required
                       />
                     </Field>
-                    <div className="pb-2 text-right text-xs font-semibold tabular-nums text-slate-600">
+                    <div className="pb-2 text-right text-xs font-semibold tabular-nums text-muted-foreground">
                       {formatRupiah(estLine.toFixed(2))}
                     </div>
                     <Button
@@ -477,8 +477,8 @@ export function BundleManager({
       ) : (
         <div className="erp-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3.5 py-2.5">Paket</th>
                   <th className="px-3.5 py-2.5">Komponen</th>
@@ -488,22 +488,22 @@ export function BundleManager({
                   <th className="px-3.5 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-border bg-surface">
                 {bundles.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/70">
+                  <tr key={b.id} className="hover:bg-surface-subtle/70">
                     <td className="px-3.5 py-2.5 align-top">
                       <div className="font-mono text-[11px] font-bold text-primary">
                         {b.code}
                       </div>
-                      <div className="font-semibold text-slate-900">{b.name}</div>
+                      <div className="font-semibold text-foreground">{b.name}</div>
                       {b.description && (
-                        <div className="mt-0.5 text-[11px] text-slate-500">
+                        <div className="mt-0.5 text-[11px] text-muted-foreground">
                           {b.description}
                         </div>
                       )}
                     </td>
                     <td className="px-3.5 py-2.5 align-top">
-                      <ul className="space-y-0.5 text-slate-700">
+                      <ul className="space-y-0.5 text-foreground-secondary">
                         {b.items.map((it) => (
                           <li key={it.id}>
                             <span className="font-semibold">
@@ -515,10 +515,10 @@ export function BundleManager({
                       </ul>
                     </td>
                     <td className="px-3.5 py-2.5 align-top text-right tabular-nums">
-                      <div className="font-bold text-slate-900">
+                      <div className="font-bold text-foreground">
                         {formatRupiah(b.bundlePrice)}
                       </div>
-                      <div className="text-[11px] text-slate-400 line-through">
+                      <div className="text-[11px] text-quiet line-through">
                         {formatRupiah(b.regularTotal)}
                       </div>
                       {D(b.savingsAmount).gt(0) && (
@@ -527,11 +527,11 @@ export function BundleManager({
                         </div>
                       )}
                     </td>
-                    <td className="px-3.5 py-2.5 align-top text-slate-600">
+                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
                       <div>
                         {b.startsAt ?? "Kapan saja"} s/d {b.endsAt ?? "Seterusnya"}
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                         Terpakai: {b.usedCount} / {b.quota ?? "∞"}
                       </div>
                     </td>

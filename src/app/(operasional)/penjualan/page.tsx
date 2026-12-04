@@ -59,8 +59,8 @@ async function SalesHistoryLoader({
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">No. Struk & PIN</th>
               <th className="px-3 py-2.5">Sesi & Waktu</th>
@@ -73,31 +73,31 @@ async function SalesHistoryLoader({
               <th className="px-3 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {items.map((item) => {
               const profit = D(item.grandTotal).sub(D(item.totalCogs));
               return (
                 <tr
                   key={item.id}
-                  className={item.isVoided ? "bg-rose-50/40 text-slate-500" : "hover:bg-slate-50/80"}
+                  className={item.isVoided ? "bg-rose-50/40 text-muted-foreground" : "hover:bg-surface-subtle/80"}
                 >
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <Link
                         href={`/penjualan/${item.id}`}
-                        className="font-mono font-semibold text-slate-900 hover:text-heading"
+                        className="font-mono font-semibold text-foreground hover:text-heading"
                       >
                         {item.sysInvoiceCode}
                       </Link>
                       {item.isVoided && <Badge tone="rose">VOID</Badge>}
                     </div>
-                    <p className="font-mono text-[10px] text-slate-400">
+                    <p className="font-mono text-[10px] text-quiet">
                       PIN: {item.accessCode}
                     </p>
                   </td>
-                  <td className="px-3 py-2 tabular-nums text-slate-600">
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">
                     <div className="font-mono">{item.sessionCode}</div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-quiet">
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "short",
                         timeStyle: "short",
@@ -105,17 +105,17 @@ async function SalesHistoryLoader({
                       }).format(new Date(item.userCreatedAt))}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-slate-700">
+                  <td className="px-3 py-2 text-foreground-secondary">
                     {item.customerName ?? (
-                      <span className="text-slate-400">Umum</span>
+                      <span className="text-quiet">Umum</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-slate-700">{item.paymentSummary}</td>
+                  <td className="px-3 py-2 text-foreground-secondary">{item.paymentSummary}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{item.itemCount}</td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900">
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">
                     {formatRupiah(item.grandTotal)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">
+                  <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                     {formatRupiah(item.totalCogs)}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold tabular-nums text-primary">
@@ -124,7 +124,7 @@ async function SalesHistoryLoader({
                   <td className="px-3 py-2 text-right">
                     <Link
                       href={`/penjualan/${item.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                     >
                       <Eye className="h-3 w-3" />
                       Detail
@@ -149,7 +149,7 @@ export default function RiwayatPenjualanPage(props: PageProps<"/penjualan">) {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Riwayat Transaksi Penjualan (POS)
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Pantau omzet, HPP aktual per batch FEFO, laba kotor, dan pembatalan struk.
           </p>
         </div>

@@ -10,26 +10,26 @@ export function StockLotsPanel({
   defaultUnitLabel: string;
 }) {
   return (
-    <section className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+    <section className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-bold text-[#15221c]">
+          <h2 className="text-sm font-bold text-foreground">
             Stok Aktif per Batch (Urutan FEFO)
           </h2>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="text-xs text-muted-foreground">
             Diurutkan berdasarkan tanggal kedaluwarsa terdekat (First Expired First Out).
           </p>
         </div>
       </div>
 
       {lots.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-6 text-center text-xs text-[#4d5d55]">
+        <p className="rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-6 text-center text-xs text-muted-foreground">
           Belum ada lot stok aktif untuk produk ini.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#dfe3e0]">
-          <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-            <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">Urutan &amp; Batch</th>
                 <th className="px-3 py-2">Gudang</th>
@@ -39,40 +39,40 @@ export function StockLotsPanel({
                 <th className="px-3 py-2 text-right">HPP / {defaultUnitLabel}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#dfe3e0] bg-[#fafbfa]">
+            <tbody className="divide-y divide-border bg-surface">
               {lots.map((lot, idx) => (
                 <tr
                   key={lot.id}
-                  className={idx === 0 ? "bg-[#ebf4ef]/45" : "hover:bg-[#f7f8f7]"}
+                  className={idx === 0 ? "bg-primary-soft/45" : "hover:bg-surface-subtle"}
                 >
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`inline-flex h-5 items-center rounded px-1.5 font-mono text-[10px] font-bold tabular-nums ${
                           idx === 0
-                            ? "bg-[#177a52] text-[#fafbfa]"
-                            : "bg-[#eef1ef] text-[#3f4f47]"
+                            ? "bg-primary text-[#fdfcfa]"
+                            : "bg-muted text-foreground-secondary"
                         }`}
                       >
                         #{idx + 1}
                       </span>
-                      <span className="font-mono font-semibold text-[#15221c]">
+                      <span className="font-mono font-semibold text-foreground">
                         {lot.batchCode}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-[#3f4f47]">{lot.warehouseName}</td>
+                  <td className="px-3 py-2 text-foreground-secondary">{lot.warehouseName}</td>
                   <td className="px-3 py-2 tabular-nums">
                     <ExpiryBadge expireDate={lot.expireDate} />
                   </td>
-                  <td className="px-3 py-2 tabular-nums text-[#5b6b63]">
+                  <td className="px-3 py-2 tabular-nums text-quiet">
                     {lot.suppliedAt}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#15221c]">
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">
                     {formatIndonesianNumber(lot.qtyRemaining, 2)} /{" "}
                     {formatIndonesianNumber(lot.qtyInitial, 2)} {defaultUnitLabel}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-[#3f4f47]">
+                  <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                     {formatRupiah(lot.unitCost)}
                   </td>
                 </tr>

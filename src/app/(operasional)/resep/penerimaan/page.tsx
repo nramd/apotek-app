@@ -33,7 +33,7 @@ export default function PenerimaanResepPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Penerimaan Berkas Resep &amp; Kontrol Iter
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Catat berkas resep asli dengan batas pengulangan (Iter), pantau kuota penebusan bertahap, dan cetak Copy Resep.
         </p>
       </div>

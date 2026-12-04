@@ -134,9 +134,9 @@ export function SaleReturnManager({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 erp-card p-3">
-        <div className="text-xs text-slate-600">
+        <div className="text-xs text-muted-foreground">
           Struk penjualan valid yang masih memiliki sisa item dapat diretur:{" "}
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-foreground">
             {returnableSales.length} transaksi
           </span>
         </div>
@@ -164,8 +164,8 @@ export function SaleReturnManager({
 
       {showForm && selectedSale && (
         <form onSubmit={handleSubmit} className="erp-card p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h2 className="text-sm font-semibold text-foreground">
               Form Retur Penjualan (Pemulihan Stok Batch SALE_RETURN_IN)
             </h2>
             <span className="text-xs font-bold tabular-nums text-primary">
@@ -213,9 +213,9 @@ export function SaleReturnManager({
             </Field>
           </div>
 
-          <div className="overflow-x-auto rounded-md border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+          <div className="overflow-x-auto rounded-md border border-border">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
                   <th className="px-2.5 py-2">Produk</th>
                   <th className="px-2.5 py-2 text-right">Bisa Diretur</th>
@@ -224,10 +224,10 @@ export function SaleReturnManager({
                   <th className="px-2.5 py-2">Alasan Retur</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {selectedSale.items.map((it) => (
                   <tr key={it.saleItemId}>
-                    <td className="px-2.5 py-2 font-semibold text-slate-900">
+                    <td className="px-2.5 py-2 font-semibold text-foreground">
                       {it.productName}
                     </td>
                     <td className="px-2.5 py-2 text-right tabular-nums">
@@ -289,8 +289,8 @@ export function SaleReturnManager({
       )}
 
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">No. Retur</th>
               <th className="px-3 py-2.5">No. Struk Asal</th>
@@ -301,34 +301,34 @@ export function SaleReturnManager({
               <th className="px-3 py-2.5 text-right">Total Refund</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {initialReturns.length === 0 ? (
               <tr>
                 <td
                   colSpan={7}
-                  className="px-3 py-8 text-center text-xs text-slate-500"
+                  className="px-3 py-8 text-center text-xs text-muted-foreground"
                 >
                   Belum ada riwayat retur penjualan.
                 </td>
               </tr>
             ) : (
               initialReturns.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/80">
-                  <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                <tr key={r.id} className="hover:bg-surface-subtle/80">
+                  <td className="px-3 py-2 font-mono font-semibold text-foreground">
                     {r.code}
                   </td>
-                  <td className="px-3 py-2 font-mono text-slate-700">
+                  <td className="px-3 py-2 font-mono text-foreground-secondary">
                     {r.sysInvoiceCode}
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-medium text-slate-800">
+                    <div className="font-medium text-foreground">
                       {r.customerName ?? "Umum"}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-quiet">
                       {r.warehouseName}
                     </div>
                   </td>
-                  <td className="px-3 py-2 tabular-nums text-slate-600">
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">
                     {r.returnDate}
                   </td>
                   <td className="px-3 py-2">
@@ -347,7 +347,7 @@ export function SaleReturnManager({
                   <td className="px-3 py-2 text-right tabular-nums">
                     {r.itemCount}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900">
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">
                     {formatRupiah(r.totalRefund)}
                   </td>
                 </tr>

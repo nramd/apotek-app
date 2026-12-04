@@ -122,7 +122,7 @@ export function UsersManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Pengguna Aktif / Kuota Paket
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -130,7 +130,7 @@ export function UsersManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Owner &amp; Apoteker
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -142,17 +142,17 @@ export function UsersManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Kasir Aktif
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
             {users.filter((u) => u.isActive && u.role === "KASIR").length}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted-foreground">
           Atur akun login &amp; peran (OWNER akses penuh, APOTEKER klinis/stok/SP, KASIR fokus POS &amp; resep).
         </p>
         <Button
@@ -179,7 +179,7 @@ export function UsersManager({
 
       {showForm && (
         <form onSubmit={handleCreateUser} className="erp-card space-y-3 p-4">
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-bold text-heading">
+          <h2 className="border-b border-border pb-2 text-sm font-bold text-heading">
             Tambah Akun Staf Apotek
           </h2>
           <div className="grid gap-3 md:grid-cols-4">
@@ -238,8 +238,8 @@ export function UsersManager({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3.5 py-2.5">Pengguna</th>
                 <th className="px-3.5 py-2.5">Peran</th>
@@ -248,17 +248,17 @@ export function UsersManager({
                 <th className="px-3.5 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-border bg-surface">
               {users.map((u) => {
                 const isSelf = u.userId === currentUserId;
                 return (
                   <tr key={u.userId}>
                     <td className="px-3.5 py-2.5">
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-foreground">
                         {u.fullName}{" "}
                         {isSelf && <Badge tone="sky">Anda</Badge>}
                       </div>
-                      <div className="font-mono text-[11px] text-slate-500">
+                      <div className="font-mono text-[11px] text-muted-foreground">
                         {u.email}
                       </div>
                     </td>
@@ -284,7 +284,7 @@ export function UsersManager({
                         {u.isActive ? "Aktif" : "Nonaktif"}
                       </Badge>
                     </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-500">
+                    <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
                       {u.lastLoginAt
                         ? new Intl.DateTimeFormat("id-ID", {
                             dateStyle: "short",

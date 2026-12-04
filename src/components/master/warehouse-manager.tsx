@@ -178,8 +178,8 @@ export function WarehouseManager({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-14 px-3 py-2.5 text-center">No.</th>
                 <th className="px-3 py-2.5">Kode</th>
@@ -190,25 +190,25 @@ export function WarehouseManager({
                 <th className="px-3 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {filtered.map((item, idx) => (
                 <tr key={item.id} className="hover:bg-surface-subtle/70">
-                  <td className="px-3 py-2.5 text-center font-mono text-slate-400">
+                  <td className="px-3 py-2.5 text-center font-mono text-quiet">
                     {idx + 1}
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-slate-600">
+                  <td className="px-3 py-2.5 font-mono text-muted-foreground">
                     {item.code ?? "-"}
                   </td>
                   <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-2 font-semibold text-slate-900">
+                    <div className="flex items-center gap-2 font-semibold text-foreground">
                       <span>{item.name}</span>
                       {item.isDefault && <Badge tone="sky">Default</Badge>}
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                     {item.rackCount}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                     {item.activeLotCount}
                   </td>
                   <td className="px-3 py-2.5">

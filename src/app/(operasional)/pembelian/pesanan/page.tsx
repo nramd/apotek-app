@@ -43,10 +43,10 @@ export default function PesananPembelianPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+        <h1 className="text-lg font-bold tracking-tight text-foreground">
           Pesanan Pembelian &amp; Surat Pesanan (PO/SP)
         </h1>
-        <p className="text-xs text-[#4d5d55]">
+        <p className="text-xs text-muted-foreground">
           Terbitkan Surat Pesanan Reguler, Prekursor, OOT, Psikotropika, dan Narkotika beserta konversi 1-klik ke Penerimaan Faktur PBF.
         </p>
       </div>

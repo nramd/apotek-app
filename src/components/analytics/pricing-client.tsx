@@ -109,7 +109,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Total SKU Dianalisis
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -117,7 +117,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Jual Rugi / Di Bawah HNA
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
@@ -125,7 +125,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Margin Tipis (&lt; {initialData.minMarginPercent}%)
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-amber-700">
@@ -133,7 +133,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Margin Sehat
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -143,7 +143,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted-foreground">
           Bandingkan harga jual dasar OFFLINE dengan HPP/beli terakhir. Ubah harga langsung di tabel lalu klik Simpan Massal.
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -182,8 +182,8 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Produk &amp; Status</th>
                 <th className="px-3 py-2.5 text-right">Beli Acuan / Terakhir</th>
@@ -195,7 +195,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                 <th className="px-3 py-2.5 w-40 text-right">Harga Jual Baru</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-border bg-surface">
               {rows.map((r) => {
                 const tone =
                   r.status === "LOSS"
@@ -216,20 +216,20 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                         <Badge tone={tone}>{r.status}</Badge>
                         <Link
                           href={`/master/produk/${r.productId}`}
-                          className="font-semibold text-slate-900 hover:text-primary"
+                          className="font-semibold text-foreground hover:text-primary"
                         >
                           {r.productName}
                         </Link>
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                      <div className="mt-0.5 font-mono text-[11px] text-quiet">
                         {r.sku ?? "-"} · Satuan: {r.defaultUnitLabel}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       <div className="font-semibold">
                         {formatRupiah(r.referenceCost)}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-quiet">
                         Ref: {formatRupiah(r.priceBuyRef)}
                       </div>
                     </td>
@@ -250,7 +250,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                         {r.marginPercent ? `${r.marginPercent}%` : "N/A"}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-600">
+                    <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                       {formatRupiah(r.suggestedSellPrice)}
                     </td>
                     <td className="px-3 py-2">

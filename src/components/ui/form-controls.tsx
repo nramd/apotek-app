@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 const baseFieldSurface =
-  "rounded-lg border border-[#cfd6d2] bg-[#fafbfa] py-1.5 text-sm text-[#15221c] placeholder:text-[#5b6b63] transition-colors focus:border-[#177a52] focus:outline-none focus:ring-2 focus:ring-[#177a52]/20 disabled:cursor-not-allowed disabled:bg-[#eef1ef] disabled:text-[#5b6b63]";
+  "rounded-lg border border-border-strong bg-surface py-1.5 text-sm text-foreground placeholder:text-quiet transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-quiet";
 
 function widthFallback(className: string): string {
   return /(^|\s)(sm:|md:|lg:|xl:)?w-/.test(className) ? "" : "w-full";
@@ -55,11 +55,11 @@ export function Checkbox({
 }: ComponentPropsWithRef<"input"> & { label: string }) {
   return (
     <label
-      className={`inline-flex cursor-pointer items-center gap-2 text-sm text-[#3f4f47] select-none ${className}`}
+      className={`inline-flex cursor-pointer items-center gap-2 text-sm text-foreground-secondary select-none ${className}`}
     >
       <input
         type="checkbox"
-        className="h-4 w-4 rounded border-[#cfd6d2] text-[#177a52] focus:ring-[#177a52]"
+        className="h-4 w-4 rounded border-border-strong text-primary accent-primary focus:ring-primary"
         {...props}
       />
       <span>{label}</span>
@@ -88,7 +88,7 @@ export function Field({
     <div className={`space-y-1 ${className}`}>
       <label
         htmlFor={htmlFor}
-        className="block text-xs font-semibold text-[#3f4f47]"
+        className="block text-xs font-semibold text-foreground-secondary"
       >
         {label}
         {required && <span className="ml-0.5 text-rose-600">*</span>}
@@ -99,7 +99,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[11px] text-[#5b6b63]">{hint}</p>
+        <p className="text-[11px] text-quiet">{hint}</p>
       ) : null}
     </div>
   );

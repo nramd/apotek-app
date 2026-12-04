@@ -31,7 +31,7 @@ export default function PenjualanTertolakPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Penjualan Tertolak (Lost Sales)
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Rekam permintaan obat yang tidak dapat dilayani (stok kosong atau belum tersedia) sebagai bahan evaluasi pengadaan.
         </p>
       </div>

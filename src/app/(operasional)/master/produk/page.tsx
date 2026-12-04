@@ -23,10 +23,10 @@ async function ProductConditionBar() {
     <section className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
       <Link
         href="/master/produk"
-        className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5 transition-colors hover:border-[#cfd6d2] hover:bg-[#f7f8f7]"
+        className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-subtle"
       >
-        <span className="font-medium text-[#4d5d55]">Produk Aktif Dijual</span>
-        <span className="text-sm font-bold tabular-nums text-[#177a52]">
+        <span className="font-medium text-muted-foreground">Produk Aktif Dijual</span>
+        <span className="text-sm font-bold tabular-nums text-status-success">
           {cond.sellableCount} SKU
         </span>
       </Link>
@@ -48,9 +48,9 @@ async function ProductConditionBar() {
           {cond.outOfStockCount} SKU
         </span>
       </Link>
-      <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3.5 py-2.5">
-        <span className="font-medium text-[#4d5d55]">Produk Non-Aktif</span>
-        <span className="text-sm font-bold tabular-nums text-[#3f4f47]">
+      <div className="flex items-center justify-between rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
+        <span className="font-medium text-muted-foreground">Produk Non-Aktif</span>
+        <span className="text-sm font-bold tabular-nums text-foreground-secondary">
           {cond.notSellableCount} SKU
         </span>
       </div>
@@ -108,10 +108,10 @@ export default function MasterProdukPage(props: PageProps<"/master/produk">) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
             Master Obat &amp; Katalog Produk
           </h1>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="text-xs text-muted-foreground">
             Pantau golongan obat, stok multi-satuan, HNA &amp; harga jual, serta buka kartu stok batch FEFO tanpa meninggalkan tabel.
           </p>
         </div>
@@ -119,27 +119,27 @@ export default function MasterProdukPage(props: PageProps<"/master/produk">) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/analisis/defecta"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Cek Defecta
           </Link>
           <Link
             href="/master/produk/import"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
-            <FileSpreadsheet className="h-4 w-4 text-[#177a52]" aria-hidden="true" />
+            <FileSpreadsheet className="h-4 w-4 text-primary" aria-hidden="true" />
             Import CSV/Excel
           </Link>
           <Link
             href="/master/produk/barcode"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
-            <Barcode className="h-4 w-4 text-[#3f4f47]" aria-hidden="true" />
+            <Barcode className="h-4 w-4 text-foreground-secondary" aria-hidden="true" />
             Cetak Barcode
           </Link>
           <Link
             href="/master/produk/baru"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah Produk

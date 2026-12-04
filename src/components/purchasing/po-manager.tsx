@@ -301,22 +301,22 @@ export function PurchaseOrderManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-56">
             <Search
-              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#5b6b63]"
+              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-quiet"
               aria-hidden="true"
             />
             <Input
               placeholder="Cari no. SP atau supplier..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-[#fafbfa] pl-8"
+              className="bg-surface pl-8"
             />
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
             {(
               [
                 { id: "", label: `Semua (${statusCounts.all})` },
@@ -331,8 +331,8 @@ export function PurchaseOrderManager({
                 onClick={() => setFilterStatus(pill.id)}
                 className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                   filterStatus === pill.id
-                    ? "bg-[#177a52] text-[#fafbfa]"
-                    : "text-[#4d5d55] hover:text-[#15221c]"
+                    ? "bg-primary text-[#fdfcfa]"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {pill.label}
@@ -344,7 +344,7 @@ export function PurchaseOrderManager({
             aria-label="Filter jenis surat pesanan"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="w-40 bg-[#fafbfa]"
+            className="w-40 bg-surface"
           >
             <option value="">Semua Jenis SP</option>
             {Object.entries(PO_TYPE_LABEL).map(([k, label]) => (
@@ -380,13 +380,13 @@ export function PurchaseOrderManager({
       {showForm && (
         <form
           onSubmit={handleCreatePo}
-          className="space-y-4 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4"
+          className="space-y-4 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4"
         >
-          <div className="flex items-center justify-between border-b border-[#dfe3e0] pb-2.5">
-            <h2 className="text-sm font-bold text-[#15221c]">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
+            <h2 className="text-sm font-bold text-foreground">
               Buat Surat Pesanan (PO / SP Resmi)
             </h2>
-            <span className="text-xs font-bold tabular-nums text-[#177a52]">
+            <span className="text-xs font-bold tabular-nums text-primary">
               Estimasi Total: {formatRupiah(estimatedTotal.toFixed(2))}
             </span>
           </div>
@@ -396,7 +396,7 @@ export function PurchaseOrderManager({
               <Select
                 value={poType}
                 onChange={(e) => setPoType(e.target.value as PurchaseOrderType)}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               >
                 {Object.entries(PO_TYPE_LABEL).map(([k, label]) => (
                   <option key={k} value={k}>
@@ -409,7 +409,7 @@ export function PurchaseOrderManager({
               <Select
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               >
                 {lookups.suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -422,7 +422,7 @@ export function PurchaseOrderManager({
               <Select
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               >
                 {lookups.warehouses.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -436,7 +436,7 @@ export function PurchaseOrderManager({
                 type="date"
                 value={orderDate}
                 onChange={(e) => setOrderDate(e.target.value)}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               />
             </Field>
             <Field label="Perkiraan Tiba (Opsional)">
@@ -444,14 +444,14 @@ export function PurchaseOrderManager({
                 type="date"
                 value={expectedDate}
                 onChange={(e) => setExpectedDate(e.target.value)}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               />
             </Field>
             <Field label="Status Awal">
               <Select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as "DRAFT" | "SENT")}
-                className="bg-[#fafbfa]"
+                className="bg-surface"
               >
                 <option value="SENT">Terkirim ke PBF (SENT)</option>
                 <option value="DRAFT">Simpan Draft (DRAFT)</option>
@@ -461,7 +461,7 @@ export function PurchaseOrderManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-[#3f4f47]">
+              <p className="text-xs font-semibold text-foreground-secondary">
                 Daftar Produk Dipesan
               </p>
               <Button
@@ -474,9 +474,9 @@ export function PurchaseOrderManager({
                 Tambah Baris
               </Button>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-[#dfe3e0]">
-              <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-                <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase text-[#4d5d55]">
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="min-w-full divide-y divide-border text-xs">
+                <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                   <tr>
                     <th className="px-2.5 py-2">Produk</th>
                     <th className="px-2.5 py-2">Satuan</th>
@@ -486,7 +486,7 @@ export function PurchaseOrderManager({
                     <th className="px-2.5 py-2 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#dfe3e0] bg-[#fafbfa]">
+                <tbody className="divide-y divide-border bg-surface">
                   {items.map((it, idx) => {
                     const prod = productMap.get(it.productId);
                     return (
@@ -612,9 +612,9 @@ export function PurchaseOrderManager({
         </form>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
-        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3.5 py-2.5">No. SP / PO</th>
               <th className="px-3 py-2.5">Jenis SP</th>
@@ -626,12 +626,12 @@ export function PurchaseOrderManager({
               <th className="px-3.5 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#dfe3e0]">
+          <tbody className="divide-y divide-border">
             {filteredOrders.length === 0 ? (
               <tr>
                 <td
                   colSpan={8}
-                  className="px-3 py-8 text-center text-xs text-[#5b6b63]"
+                  className="px-3 py-8 text-center text-xs text-quiet"
                 >
                   Belum ada Surat Pesanan (PO/SP) yang cocok dengan filter.
                 </td>
@@ -646,11 +646,11 @@ export function PurchaseOrderManager({
                 return (
                   <tr
                     key={po.id}
-                    className="transition-colors hover:bg-[#f7f8f7]"
+                    className="transition-colors hover:bg-surface-subtle"
                   >
-                    <td className="px-3.5 py-2.5 font-mono font-semibold text-[#15221c]">
+                    <td className="px-3.5 py-2.5 font-mono font-semibold text-foreground">
                       {po.poCode}
-                      <div className="font-sans text-[10px] font-normal text-[#5b6b63]">
+                      <div className="font-sans text-[10px] font-normal text-quiet">
                         {po.warehouseName}
                       </div>
                     </td>
@@ -659,13 +659,13 @@ export function PurchaseOrderManager({
                         {PO_TYPE_LABEL[po.poType]}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5 font-medium text-[#15221c]">
+                    <td className="px-3 py-2.5 font-medium text-foreground">
                       {po.supplierName}
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums text-[#3f4f47]">
+                    <td className="px-3 py-2.5 tabular-nums text-foreground-secondary">
                       <div>{po.orderDate}</div>
                       {po.expectedDate && (
-                        <div className="text-[10px] text-[#5b6b63]">
+                        <div className="text-[10px] text-quiet">
                           Est: {po.expectedDate}
                         </div>
                       )}
@@ -673,17 +673,17 @@ export function PurchaseOrderManager({
                     <td className="px-3 py-2.5">
                       <Badge tone={st.tone}>{st.label}</Badge>
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-foreground-secondary">
                       {po.itemCount}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-bold tabular-nums text-[#15221c]">
+                    <td className="px-3 py-2.5 text-right font-bold tabular-nums text-foreground">
                       {formatRupiah(po.estimatedTotal)}
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
                       <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                         <Link
                           href={`/pembelian/pesanan/${po.id}/cetak`}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-medium text-[#15221c] hover:bg-[#eef1ef]"
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-medium text-foreground hover:bg-muted"
                         >
                           <Printer className="h-3 w-3" aria-hidden="true" />
                           Cetak SP
@@ -703,7 +703,7 @@ export function PurchaseOrderManager({
                         {canReceive && (
                           <Link
                             href={`/pembelian/baru?poId=${po.id}`}
-                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
                           >
                             <FileCheck2 className="h-3 w-3" aria-hidden="true" />
                             Terima Faktur PBF
@@ -719,14 +719,14 @@ export function PurchaseOrderManager({
                                 onClick={() =>
                                   handleStatusAction(po.id, "CANCELLED")
                                 }
-                                className="inline-flex h-7 cursor-pointer items-center rounded-lg bg-rose-600 px-2 text-[11px] font-semibold text-[#fafbfa] hover:bg-rose-700"
+                                className="inline-flex h-7 cursor-pointer items-center rounded-lg bg-rose-600 px-2 text-[11px] font-semibold text-[#fdfcfa] hover:bg-rose-700"
                               >
                                 Yakin Batal?
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmCancelId(null)}
-                                className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-[11px] font-medium text-[#4d5d55] hover:bg-[#eef1ef]"
+                                className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-border-strong bg-surface px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted"
                               >
                                 Tidak
                               </button>

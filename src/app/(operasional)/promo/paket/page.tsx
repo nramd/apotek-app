@@ -39,7 +39,7 @@ export default function PaketBundlingPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Paket &amp; Bundling Produk
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola paket penjualan bundling dengan harga spesial dan alokasi stok FEFO otomatis per komponen.
         </p>
       </div>

@@ -26,14 +26,14 @@ export default function PengaturanProfilPage() {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Profil &amp; Legalitas Apotek
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Data identitas outlet, SIA, NPWP, APJ (STRA/SIPA), APING, serta rekening bank untuk header cetak dokumen.
           </p>
         </div>
 
         <Link
           href="/pengaturan/konfigurasi"
-          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50"
+          className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-foreground-secondary shadow-2xs transition-colors hover:bg-surface-subtle"
         >
           Konfigurasi Sistem →
         </Link>

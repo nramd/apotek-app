@@ -36,7 +36,7 @@ async function PrescriptionDetailLoader({
       <div className="flex flex-wrap items-start justify-between gap-3 erp-card p-4">
         <div className="space-y-1 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-base font-bold text-slate-900">
+            <span className="font-mono text-base font-bold text-foreground">
               {rx.prescriptionCode}
             </span>
             <Badge
@@ -52,11 +52,11 @@ async function PrescriptionDetailLoader({
             </Badge>
             {rx.hasSipnap && <Badge tone="purple">SIPNAP</Badge>}
           </div>
-          <p className="text-slate-700">
+          <p className="text-foreground-secondary">
             Pasien: <span className="font-semibold">{rx.customerName}</span>{" "}
             {rx.customerAddress ? `(${rx.customerAddress})` : ""}
           </p>
-          <p className="text-slate-700">
+          <p className="text-foreground-secondary">
             Dokter: <span className="font-semibold">{rx.physicianName}</span> ·
             SIP: <span className="font-mono">{rx.physicianSip}</span>
           </p>
@@ -64,7 +64,7 @@ async function PrescriptionDetailLoader({
 
         <div className="flex flex-col items-end gap-2">
           <div className="text-right">
-            <p className="text-[11px] text-slate-500">Total Resep</p>
+            <p className="text-[11px] text-muted-foreground">Total Resep</p>
             <p className="text-xl font-bold tabular-nums text-primary">
               {formatRupiah(rx.grandTotal)}
             </p>
@@ -86,12 +86,12 @@ async function PrescriptionDetailLoader({
 
       {rx.items.length > 0 && (
         <section className="erp-card p-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
+          <h2 className="mb-3 text-sm font-semibold text-foreground">
             Obat Non-Racikan
           </h2>
-          <div className="overflow-x-auto rounded-md border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="overflow-x-auto rounded-md border border-border">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2">Produk</th>
                   <th className="px-3 py-2">Golongan</th>
@@ -100,10 +100,10 @@ async function PrescriptionDetailLoader({
                   <th className="px-3 py-2 text-right">Subtotal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {rx.items.map((item) => (
                   <tr key={item.id}>
-                    <td className="px-3 py-2 font-semibold text-slate-900">
+                    <td className="px-3 py-2 font-semibold text-foreground">
                       {item.productName}
                     </td>
                     <td className="px-3 py-2">
@@ -113,7 +113,7 @@ async function PrescriptionDetailLoader({
                       {formatIndonesianNumber(item.qty, 2)}{" "}
                       {item.packagingUnitLabel}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="px-3 py-2 text-muted-foreground">
                       {item.notes ?? "-"}
                     </td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums">
@@ -129,32 +129,32 @@ async function PrescriptionDetailLoader({
 
       {rx.concoctions.length > 0 && (
         <section className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             Obat Racikan
           </h2>
           {rx.concoctions.map((conc) => (
             <div
               key={conc.id}
-              className="rounded-md border border-slate-200 p-3 text-xs space-y-2"
+              className="rounded-md border border-border p-3 text-xs space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-foreground">
                     {conc.name} —{" "}
                     {formatIndonesianNumber(conc.qty, 2)}{" "}
                     {conc.packagingUnitLabel}
                   </span>
                   {conc.notes && (
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-muted-foreground">
                       Signa: {conc.notes}
                     </p>
                   )}
                 </div>
-                <span className="font-bold tabular-nums text-slate-900">
+                <span className="font-bold tabular-nums text-foreground">
                   {formatRupiah(conc.grandTotal)}
                 </span>
               </div>
-              <ul className="space-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-700">
+              <ul className="space-y-1 border-t border-border pt-2 text-[11px] text-foreground-secondary">
                 {conc.components.map((comp) => (
                   <li key={comp.id} className="flex justify-between">
                     <span>
@@ -182,7 +182,7 @@ export default function DetailResepPage(props: PageProps<"/resep/[id]">) {
       <div className="flex items-center gap-3">
         <Link
           href="/resep"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface shadow-2xs transition-colors text-foreground-secondary hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -190,7 +190,7 @@ export default function DetailResepPage(props: PageProps<"/resep/[id]">) {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Detail Resep
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Rincian komposisi resep dan status penebusan di Kasir POS.
           </p>
         </div>

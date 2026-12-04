@@ -38,7 +38,7 @@ async function OpnameDetailLoader({
       <div className="flex items-center gap-3">
         <Link
           href="/persediaan/opname"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary shadow-2xs hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -46,7 +46,7 @@ async function OpnameDetailLoader({
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Detail Stok Opname: {detail.code}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Masukkan stok fisik hasil perhitungan per batch lalu finalisasi untuk menyesuaikan saldo sistem.
           </p>
         </div>

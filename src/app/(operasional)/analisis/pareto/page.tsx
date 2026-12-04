@@ -60,20 +60,20 @@ async function ParetoLoader({
             type="date"
             name="from"
             defaultValue={from}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            className="h-8 rounded-lg border border-border bg-surface px-2 text-xs"
           />
-          <span className="text-slate-400">s/d</span>
+          <span className="text-quiet">s/d</span>
           <input
             type="date"
             name="to"
             defaultValue={to}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            className="h-8 rounded-lg border border-border bg-surface px-2 text-xs"
           />
           <select
             name="metric"
             aria-label="Metrik pengurutan Pareto"
             defaultValue={metric}
-            className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
+            className="h-8 cursor-pointer rounded-lg border border-border-strong bg-surface pl-2.5 pr-8 text-xs text-foreground"
           >
             <option value="REVENUE">Berdasarkan Omzet (Rp)</option>
             <option value="QTY">Berdasarkan Qty Terjual</option>
@@ -89,14 +89,14 @@ async function ParetoLoader({
         <div className="flex items-center gap-2">
           <a
             href={`/api/reports/export?${exportQs}&format=csv`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-foreground-secondary hover:bg-surface-subtle"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
           </a>
           <a
             href={`/api/reports/export?${exportQs}&format=xls`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export Excel (.xls)
@@ -117,7 +117,7 @@ async function ParetoLoader({
                     : "95–100%"}
                 )
               </Badge>
-              <span className="text-xs font-semibold tabular-nums text-slate-600">
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
                 {c.skuCount} SKU
               </span>
             </div>
@@ -126,7 +126,7 @@ async function ParetoLoader({
                 ? formatRupiah(c.totalValue)
                 : `${formatIndonesianNumber(c.totalValue, 0)} unit`}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-muted-foreground">
               Kontribusi total: <strong>{c.sharePercent}%</strong>
             </p>
           </div>
@@ -135,8 +135,8 @@ async function ParetoLoader({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Kelas</th>
                 <th className="px-3 py-2.5">Produk</th>
@@ -147,10 +147,10 @@ async function ParetoLoader({
                 <th className="px-3 py-2.5 w-44">Kumulatif Pareto</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-border bg-surface">
               {data.rows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
+                  <td colSpan={7} className="px-3 py-8 text-center text-quiet">
                     Belum ada produk aktif.
                   </td>
                 </tr>
@@ -165,15 +165,15 @@ async function ParetoLoader({
                     <td className="px-3 py-2">
                       <Link
                         href={`/master/produk/${r.id}`}
-                        className="font-semibold text-slate-900 hover:text-primary"
+                        className="font-semibold text-foreground hover:text-primary"
                       >
                         {r.productName}
                       </Link>
-                      <div className="font-mono text-[11px] text-slate-400">
+                      <div className="font-mono text-[11px] text-quiet">
                         {r.sku ?? "-"}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       {formatIndonesianNumber(r.qtySoldBase, 0)} {r.unitLabel}
                     </td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums">
@@ -187,14 +187,14 @@ async function ParetoLoader({
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                           <div
                             className={`h-full rounded-full ${
                               r.paretoClass === "A"
-                                ? "bg-emerald-600"
+                                ? "bg-primary"
                                 : r.paretoClass === "B"
                                   ? "bg-amber-500"
-                                  : "bg-slate-400"
+                                  : "bg-quiet"
                             }`}
                             style={{
                               width: `${Math.min(100, Number(r.cumulativePercent))}%`,
@@ -224,7 +224,7 @@ export default function ParetoPage(props: PageProps<"/analisis/pareto">) {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Analisis Pareto A-B-C
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Klasifikasi produk kontributor utama (Kelas A &le; 80%, Kelas B 80–95%, Kelas C &gt; 95%) untuk prioritas pengendalian stok.
         </p>
       </div>

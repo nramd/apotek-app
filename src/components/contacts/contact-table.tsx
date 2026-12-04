@@ -88,8 +88,8 @@ export async function ContactTable({
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             {query.type === ContactType.SUPPLIER && (
               <tr>
                 <th className="px-3 py-2.5">Supplier / PBF</th>
@@ -123,36 +123,36 @@ export async function ContactTable({
               </tr>
             )}
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {items.map((item) => {
               if (query.type === ContactType.SUPPLIER) {
                 const s = item.supplier;
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80">
+                  <tr key={item.id} className="hover:bg-surface-subtle/80">
                     <td className="px-3 py-2">
                       <Link
                         href={`/master/kontak/${item.id}`}
-                        className="font-semibold text-slate-900 hover:text-heading"
+                        className="font-semibold text-foreground hover:text-heading"
                       >
                         {item.name}
                       </Link>
                       {item.phone && (
-                        <p className="text-[11px] text-slate-500">{item.phone}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.phone}</p>
                       )}
                     </td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-600">
+                    <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
                       <div>{s?.pbfCode ?? "-"}</div>
                       {s?.npwp && (
-                        <div className="text-slate-400">NPWP: {s.npwp}</div>
+                        <div className="text-quiet">NPWP: {s.npwp}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       {s?.creditPaymentDueInDays ?? 0} hari
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       {formatRupiah(s?.minimalOrder ?? "0")}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                    <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">
                       {s?.returnBeforeExpiredInMonths ?? 0} bln
                     </td>
                     <td className="px-3 py-2">
@@ -161,7 +161,7 @@ export async function ContactTable({
                     <td className="px-3 py-2 text-right">
                       <Link
                         href={`/master/kontak/${item.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                       >
                         <Pencil className="h-3 w-3" />
                         Detail
@@ -174,46 +174,46 @@ export async function ContactTable({
               if (query.type === ContactType.CUSTOMER) {
                 const c = item.customer;
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80">
+                  <tr key={item.id} className="hover:bg-surface-subtle/80">
                     <td className="px-3 py-2 font-mono font-semibold text-primary">
                       {c?.medicalRecordCode ?? "-"}
                     </td>
-                    <td className="px-3 py-2 font-mono text-slate-600">
+                    <td className="px-3 py-2 font-mono text-muted-foreground">
                       {c?.contactCode ?? "-"}
                     </td>
                     <td className="px-3 py-2">
                       <Link
                         href={`/master/kontak/${item.id}`}
-                        className="font-semibold text-slate-900 hover:text-heading"
+                        className="font-semibold text-foreground hover:text-heading"
                       >
                         {item.name}
                       </Link>
                       {item.address && (
-                        <p className="max-w-xs truncate text-[11px] text-slate-500">
+                        <p className="max-w-xs truncate text-[11px] text-muted-foreground">
                           {item.address}
                         </p>
                       )}
                     </td>
-                    <td className="px-3 py-2 tabular-nums text-slate-700">
+                    <td className="px-3 py-2 tabular-nums text-foreground-secondary">
                       {c?.sex ?? "-"} · {computeAgeLabel(c?.birthDate)}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="px-3 py-2 text-muted-foreground">
                       {item.phone ?? "-"}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="px-3 py-2 text-muted-foreground">
                       {c?.memberId ? (
                         <Badge tone="sky">
                           {c.membershipCode ? `${c.membershipCode} · ` : ""}
                           {c.memberId}
                         </Badge>
                       ) : (
-                        <span className="text-slate-400">Umum</span>
+                        <span className="text-quiet">Umum</span>
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">
                       <Link
                         href={`/master/kontak/${item.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                       >
                         <Pencil className="h-3 w-3" />
                         Detail
@@ -226,22 +226,22 @@ export async function ContactTable({
               const p = item.physician;
               const sipnapReady = Boolean(item.address?.trim() && p?.sip?.trim());
               return (
-                <tr key={item.id} className="hover:bg-slate-50/80">
+                <tr key={item.id} className="hover:bg-surface-subtle/80">
                   <td className="px-3 py-2">
                     <Link
                       href={`/master/kontak/${item.id}`}
-                      className="font-semibold text-slate-900 hover:text-heading"
+                      className="font-semibold text-foreground hover:text-heading"
                     >
                       {item.name}
                     </Link>
                   </td>
-                  <td className="px-3 py-2 font-mono font-semibold text-slate-800">
+                  <td className="px-3 py-2 font-mono font-semibold text-foreground">
                     {p?.sip ?? "-"}
                   </td>
-                  <td className="px-3 py-2 text-slate-600">
+                  <td className="px-3 py-2 text-muted-foreground">
                     {p?.specialization ?? "-"}
                   </td>
-                  <td className="px-3 py-2 text-slate-600">
+                  <td className="px-3 py-2 text-muted-foreground">
                     {item.phone ?? "-"}
                   </td>
                   <td className="px-3 py-2">
@@ -254,7 +254,7 @@ export async function ContactTable({
                   <td className="px-3 py-2 text-right">
                     <Link
                       href={`/master/kontak/${item.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                     >
                       <Pencil className="h-3 w-3" />
                       Detail

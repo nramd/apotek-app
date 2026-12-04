@@ -51,7 +51,7 @@ async function AuditLogLoader({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Log Ditampilkan
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-heading">
@@ -59,7 +59,7 @@ async function AuditLogLoader({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Aksi Sensitif / Kritikal
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
@@ -67,7 +67,7 @@ async function AuditLogLoader({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase text-slate-500">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Aktivitas Login
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-sky-700">
@@ -82,7 +82,7 @@ async function AuditLogLoader({
             name="action"
             aria-label="Filter jenis aktivitas audit"
             defaultValue={action ?? ""}
-            className="h-8 cursor-pointer rounded-lg border border-[#cfd6d2] bg-[#fafbfa] pl-2.5 pr-8 text-xs text-[#15221c]"
+            className="h-8 cursor-pointer rounded-lg border border-border-strong bg-surface pl-2.5 pr-8 text-xs text-foreground"
           >
             <option value="">Semua Jenis Aktivitas</option>
             {Object.entries(AUDIT_ACTION_META).map(([key, meta]) => (
@@ -96,7 +96,7 @@ async function AuditLogLoader({
             name="q"
             defaultValue={q}
             placeholder="Cari email, kode dokumen, atau deskripsi..."
-            className="h-8 w-64 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+            className="h-8 w-64 rounded-lg border border-border bg-surface px-2.5 text-xs"
           />
           <button
             type="submit"
@@ -109,14 +109,14 @@ async function AuditLogLoader({
         <div className="flex items-center gap-2">
           <a
             href={`/api/reports/export?${exportParams.toString()}&format=csv`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-foreground-secondary hover:bg-surface-subtle"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
           </a>
           <a
             href={`/api/reports/export?${exportParams.toString()}&format=xls`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export Excel (.xls)
@@ -126,8 +126,8 @@ async function AuditLogLoader({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3.5 py-2.5">Waktu (WIB)</th>
                 <th className="px-3.5 py-2.5">Pengguna &amp; Role</th>
@@ -136,10 +136,10 @@ async function AuditLogLoader({
                 <th className="px-3.5 py-2.5">IP / Entitas</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-border bg-surface">
               {data.items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3.5 py-8 text-center text-slate-400">
+                  <td colSpan={5} className="px-3.5 py-8 text-center text-quiet">
                     Belum ada catatan audit log sesuai filter.
                   </td>
                 </tr>
@@ -148,7 +148,7 @@ async function AuditLogLoader({
                   const meta = getAuditActionMeta(item.action);
                   return (
                     <tr key={item.id}>
-                      <td className="whitespace-nowrap px-3.5 py-2.5 tabular-nums text-slate-600">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 tabular-nums text-muted-foreground">
                         {new Intl.DateTimeFormat("id-ID", {
                           dateStyle: "short",
                           timeStyle: "medium",
@@ -156,22 +156,22 @@ async function AuditLogLoader({
                         }).format(new Date(item.createdAt))}
                       </td>
                       <td className="px-3.5 py-2.5">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-foreground">
                           {item.userEmail}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-500">
+                        <div className="font-mono text-[10px] text-muted-foreground">
                           {item.userRole}
                         </div>
                       </td>
                       <td className="px-3.5 py-2.5">
                         <Badge tone={meta.tone}>{meta.label}</Badge>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700">
+                      <td className="px-3.5 py-2.5 text-foreground-secondary">
                         {item.summary}
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-500">
+                      <td className="px-3.5 py-2.5 font-mono text-[11px] text-muted-foreground">
                         <div>{item.entityType}</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-quiet">
                           {item.ipAddress ?? "-"}
                         </div>
                       </td>
@@ -196,7 +196,7 @@ export default function AuditLogPage(
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Audit Log Aktivitas Sensitif
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Catatan imutabel aktivitas login, pembatalan faktur (void), penyesuaian/pemusnahan stok, update harga, serta manajemen staf &amp; tenant.
         </p>
       </div>

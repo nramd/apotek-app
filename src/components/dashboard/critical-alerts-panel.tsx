@@ -74,17 +74,17 @@ export function CriticalAlertsPanel({
       className="grid gap-4 lg:grid-cols-2"
     >
       {/* Panel Kiri: Obat Defecta (Stok Habis / Menipis) */}
-      <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+      <div className="erp-card flex flex-col justify-between overflow-hidden">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-3">
+          <div className="provenance-band flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <AlertTriangle
                 className={`h-4 w-4 ${
-                  lowStockTotalCount > 0 ? "text-rose-700" : "text-[#177a52]"
+                  lowStockTotalCount > 0 ? "text-status-danger" : "text-status-success"
                 }`}
                 aria-hidden="true"
               />
-              <h2 className="text-sm font-bold text-[#15221c]">
+              <h2 className="text-sm font-bold text-heading">
                 Peringatan Obat Defecta
               </h2>
               <Badge tone={lowStockTotalCount > 0 ? "rose" : "emerald"}>
@@ -100,14 +100,14 @@ export function CriticalAlertsPanel({
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href="/pembelian/baru"
-                className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
               >
-                <PackagePlus className="h-3 w-3 text-[#177a52]" aria-hidden="true" />
+                <PackagePlus className="h-3 w-3 text-primary" aria-hidden="true" />
                 Terima Faktur
               </Link>
               <Link
                 href="/analisis/defecta"
-                className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
               >
                 <ShoppingBag className="h-3 w-3" aria-hidden="true" />
                 Buat PO (Defecta)
@@ -116,67 +116,80 @@ export function CriticalAlertsPanel({
           </div>
 
           {defectaItems.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-[#4d5d55]">
+            <div className="px-4 py-8 text-center text-xs text-muted-foreground">
               Seluruh stok obat berada di atas batas minimum katalog.
             </div>
           ) : (
-            <div className="divide-y divide-[#dfe3e0]">
-              {defectaItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition-colors hover:bg-[#f7f8f7]"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Link
-                        href={`/master/produk/${item.id}`}
-                        className="truncate font-semibold text-[#15221c] hover:text-[#177a52]"
-                      >
-                        {item.name}
-                      </Link>
-                      <DrugClassBadge classification={item.drugClassification} />
+            <div className="divide-y divide-border">
+              {defectaItems.map((item) => {
+                const isOut = Number(item.stockTotalBase) <= 0;
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition-colors ${
+                      isOut
+                        ? "bg-status-danger-soft/35 hover:bg-status-danger-soft/65"
+                        : "hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            isOut ? "bg-status-danger" : "bg-status-warning"
+                          }`}
+                        />
+                        <Link
+                          href={`/master/produk/${item.id}`}
+                          className="truncate font-semibold text-foreground hover:text-primary"
+                        >
+                          {item.name}
+                        </Link>
+                        <DrugClassBadge classification={item.drugClassification} />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pl-3.5 text-[11px] text-muted-foreground">
+                        <span className="font-mono text-quiet">
+                          {item.sku ?? "-"}
+                        </span>
+                        <span className="tabular-nums">
+                          Min stok: {item.stockMinimum} {item.unitLabel}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4d5d55]">
-                      <span className="font-mono text-[#5b6b63]">
-                        {item.sku ?? "-"}
-                      </span>
-                      <span className="tabular-nums">
-                        Min stok: {item.stockMinimum} {item.unitLabel}
-                      </span>
-                    </div>
-                  </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <StockStatusBadge
-                      stockBase={item.stockTotalBase}
-                      minStock={item.stockMinimum}
-                      unitLabel={item.unitLabel}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDrawerState({ productId: item.id, tab: "mutations" })
-                      }
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2 text-[11px] font-semibold text-[#15221c] transition-colors hover:border-[#177a52] hover:bg-[#ebf4ef]"
-                    >
-                      <FileClock
-                        className="h-3 w-3 text-[#177a52]"
-                        aria-hidden="true"
+                    <div className="flex shrink-0 items-center gap-2">
+                      <StockStatusBadge
+                        stockBase={item.stockTotalBase}
+                        minStock={item.stockMinimum}
+                        unitLabel={item.unitLabel}
                       />
-                      Kartu Stok
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDrawerState({ productId: item.id, tab: "mutations" })
+                        }
+                        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface-subtle px-2 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft"
+                      >
+                        <FileClock
+                          className="h-3 w-3 text-primary"
+                          aria-hidden="true"
+                        />
+                        Kartu Stok
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#dfe3e0] bg-[#f7f8f7] px-4 py-2 text-[11px] text-[#4d5d55]">
+        <div className="flex items-center justify-between border-t border-border bg-surface-subtle px-4 py-2.5 text-[11px] text-muted-foreground">
           <span>Menampilkan prioritas stok terendah</span>
           <Link
             href="/analisis/defecta"
-            className="inline-flex items-center gap-1 font-semibold text-[#177a52] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
           >
             Semua Analisis Defecta
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -185,24 +198,24 @@ export function CriticalAlertsPanel({
       </div>
 
       {/* Panel Kanan: Batch Mendekati / Lewat Kedaluwarsa */}
-      <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+      <div className="erp-card flex flex-col justify-between overflow-hidden">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-3">
+          <div className="provenance-band flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <Clock3
                 className={`h-4 w-4 ${
-                  expiringTotalCount > 0 ? "text-amber-700" : "text-[#177a52]"
+                  expiringTotalCount > 0 ? "text-status-warning" : "text-status-success"
                 }`}
                 aria-hidden="true"
               />
-              <h2 className="text-sm font-bold text-[#15221c]">
+              <h2 className="text-sm font-bold text-heading">
                 Batch Mendekati / Lewat ED
               </h2>
               <Badge tone={expiringTotalCount > 0 ? "amber" : "emerald"}>
                 {expiringTotalCount} lot ≤90h
               </Badge>
               {expiringTotalCount > 0 && (
-                <span className="text-[11px] font-semibold tabular-nums text-[#4d5d55]">
+                <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
                   Risiko {formatRupiah(expiringValue)}
                 </span>
               )}
@@ -211,13 +224,13 @@ export function CriticalAlertsPanel({
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href="/laporan?tab=stok-ed"
-                className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 Laporan ED
               </Link>
               <Link
                 href="/persediaan/kadaluarsa"
-                className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
               >
                 <Flame className="h-3 w-3" aria-hidden="true" />
                 Kelola ED
@@ -226,65 +239,78 @@ export function CriticalAlertsPanel({
           </div>
 
           {expiringBatches.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-[#4d5d55]">
+            <div className="px-4 py-8 text-center text-xs text-muted-foreground">
               Tidak ada batch stok aktif yang memasuki horizon kedaluwarsa 90 hari.
             </div>
           ) : (
-            <div className="divide-y divide-[#dfe3e0]">
-              {expiringBatches.map((lot) => (
-                <div
-                  key={lot.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition-colors hover:bg-[#f7f8f7]"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Link
-                        href={`/master/produk/${lot.productId}`}
-                        className="truncate font-semibold text-[#15221c] hover:text-[#177a52]"
-                      >
-                        {lot.productName}
-                      </Link>
-                      <ExpiryBadge
-                        expireDate={lot.expireDate}
-                        batchCode={lot.batchCode}
-                      />
+            <div className="divide-y divide-border">
+              {expiringBatches.map((lot) => {
+                const isCritical = lot.daysLeft <= 30;
+                return (
+                  <div
+                    key={lot.id}
+                    className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs transition-colors ${
+                      isCritical
+                        ? "bg-status-danger-soft/35 hover:bg-status-danger-soft/65"
+                        : "hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            isCritical ? "bg-status-danger" : "bg-status-warning"
+                          }`}
+                        />
+                        <Link
+                          href={`/master/produk/${lot.productId}`}
+                          className="truncate font-semibold text-foreground hover:text-primary"
+                        >
+                          {lot.productName}
+                        </Link>
+                        <ExpiryBadge
+                          expireDate={lot.expireDate}
+                          batchCode={lot.batchCode}
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pl-3.5 text-[11px] text-muted-foreground tabular-nums">
+                        <span>{lot.warehouseName}</span>
+                        <span>
+                          · Sisa {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
+                          {lot.unitLabel}
+                        </span>
+                        <span>· HPP {formatRupiah(lot.stockValue)}</span>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4d5d55] tabular-nums">
-                      <span>{lot.warehouseName}</span>
-                      <span>
-                        · Sisa {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
-                        {lot.unitLabel}
-                      </span>
-                      <span>· HPP {formatRupiah(lot.stockValue)}</span>
-                    </div>
-                  </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDrawerState({ productId: lot.productId, tab: "fefo" })
-                      }
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2 text-[11px] font-semibold text-[#15221c] transition-colors hover:border-[#177a52] hover:bg-[#ebf4ef]"
-                    >
-                      <FileClock
-                        className="h-3 w-3 text-[#177a52]"
-                        aria-hidden="true"
-                      />
-                      Kartu Stok
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDrawerState({ productId: lot.productId, tab: "fefo" })
+                        }
+                        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface-subtle px-2 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft"
+                      >
+                        <FileClock
+                          className="h-3 w-3 text-primary"
+                          aria-hidden="true"
+                        />
+                        Kartu Stok
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#dfe3e0] bg-[#f7f8f7] px-4 py-2 text-[11px] text-[#4d5d55]">
+        <div className="flex items-center justify-between border-t border-border bg-surface-subtle px-4 py-2.5 text-[11px] text-muted-foreground">
           <span>Urutan FEFO terdekat (≤ 90 hari)</span>
           <Link
             href="/persediaan/kadaluarsa"
-            className="inline-flex items-center gap-1 font-semibold text-[#177a52] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
           >
             Semua Batch ED
             <ArrowRight className="h-3 w-3" aria-hidden="true" />

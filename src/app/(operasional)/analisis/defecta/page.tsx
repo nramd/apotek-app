@@ -43,13 +43,13 @@ async function DefectaLoader({
       <ProcurementStepsBar active="defecta" />
 
       <form
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3.5 text-xs"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3.5 text-xs"
         method="get"
       >
         <div>
           <label
             htmlFor="periodDays"
-            className="mb-1 block font-semibold text-[#3f4f47]"
+            className="mb-1 block font-semibold text-foreground-secondary"
           >
             Histori Jual (Hari)
           </label>
@@ -60,13 +60,13 @@ async function DefectaLoader({
             min={7}
             max={180}
             defaultValue={data.periodDays}
-            className="h-8 w-24 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c] focus:border-[#177a52] focus:outline-none"
+            className="h-8 w-24 rounded-lg border border-border-strong bg-surface px-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
           />
         </div>
         <div>
           <label
             htmlFor="leadTimeDays"
-            className="mb-1 block font-semibold text-[#3f4f47]"
+            className="mb-1 block font-semibold text-foreground-secondary"
           >
             Lead Time PBF (Hari)
           </label>
@@ -77,13 +77,13 @@ async function DefectaLoader({
             min={0}
             max={60}
             defaultValue={data.leadTimeDays}
-            className="h-8 w-24 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c] focus:border-[#177a52] focus:outline-none"
+            className="h-8 w-24 rounded-lg border border-border-strong bg-surface px-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
           />
         </div>
         <div>
           <label
             htmlFor="targetCoverageDays"
-            className="mb-1 block font-semibold text-[#3f4f47]"
+            className="mb-1 block font-semibold text-foreground-secondary"
           >
             Target Stok (Hari)
           </label>
@@ -94,22 +94,22 @@ async function DefectaLoader({
             min={1}
             max={90}
             defaultValue={data.targetCoverageDays}
-            className="h-8 w-24 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c] focus:border-[#177a52] focus:outline-none"
+            className="h-8 w-24 rounded-lg border border-border-strong bg-surface px-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
           />
         </div>
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 font-medium text-[#3f4f47]">
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 font-medium text-foreground-secondary">
           <input
             type="checkbox"
             name="onlyNeeded"
             value="true"
             defaultChecked={onlyNeeded}
-            className="h-4 w-4 rounded border-[#cfd6d2] text-[#177a52]"
+            className="h-4 w-4 rounded border-border-strong text-primary"
           />
           Hanya yang perlu order
         </label>
         <button
           type="submit"
-          className="h-8 cursor-pointer rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+          className="h-8 cursor-pointer rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
         >
           Hitung Ulang Saran
         </button>
@@ -124,10 +124,10 @@ export default function DefectaPage(props: PageProps<"/analisis/defecta">) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+        <h1 className="text-lg font-bold tracking-tight text-foreground">
           Analisis Pembelian (Defecta) &amp; Auto-PO
         </h1>
-        <p className="text-xs text-[#4d5d55]">
+        <p className="text-xs text-muted-foreground">
           Kelompokkan kebutuhan order berdasarkan histori penjualan &amp; PBF terakhir, lalu terbitkan Surat Pesanan (PO/SP) langsung.
         </p>
       </div>

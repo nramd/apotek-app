@@ -46,7 +46,7 @@ export function MasterSearchToolbar({
   return (
     <div className="erp-card flex flex-wrap items-center justify-between gap-2 p-3">
       <div className="relative min-w-[220px] flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet" />
         <Input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
@@ -58,7 +58,7 @@ export function MasterSearchToolbar({
             type="button"
             onClick={() => onQueryChange("")}
             aria-label="Hapus pencarian"
-            className="absolute right-2.5 top-2.5 cursor-pointer text-slate-400 hover:text-slate-700"
+            className="absolute right-2.5 top-2.5 cursor-pointer text-quiet hover:text-foreground-secondary"
           >
             <X className="h-4 w-4" />
           </button>

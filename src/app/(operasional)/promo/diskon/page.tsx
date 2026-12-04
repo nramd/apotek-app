@@ -40,7 +40,7 @@ export default function DiskonProdukPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Promo Diskon Produk
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Atur promo potongan harga otomatis per produk atau kemasan saat memenuhi minimal kuantitas di Kasir POS.
         </p>
       </div>

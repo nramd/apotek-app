@@ -206,7 +206,7 @@ export function SystemConfigForm({
           </div>
 
           <div
-            className={`mx-auto rounded-lg border border-dashed border-slate-300 bg-white p-4 font-mono text-[11px] leading-relaxed text-slate-800 ${
+            className={`mx-auto rounded-lg border border-dashed border-border-strong bg-surface p-4 font-mono text-[11px] leading-relaxed text-foreground ${
               form.receiptPaperSize === "58mm" ? "max-w-[235px]" : "max-w-[310px]"
             }`}
           >
@@ -214,25 +214,25 @@ export function SystemConfigForm({
               {form.receiptHeader || initial.apotekName}
             </div>
             {initial.apjName && (
-              <p className="text-center text-[10px] text-slate-500">
+              <p className="text-center text-[10px] text-muted-foreground">
                 APJ: {initial.apjName}
               </p>
             )}
-            <div className="my-2 border-t border-dashed border-slate-300" />
+            <div className="my-2 border-t border-dashed border-border-strong" />
             <p>No: {form.saleCodePrefix}-261201-001</p>
             <p>Status: {form.enablePkp ? "PKP" : "Non-PKP"}</p>
-            <div className="my-2 border-t border-dashed border-slate-300" />
+            <div className="my-2 border-t border-dashed border-border-strong" />
             <div className="flex justify-between">
               <span>Paracetamol 500mg (2x)</span>
               <span>Rp 5.000</span>
             </div>
-            <div className="my-2 border-t border-dashed border-slate-300" />
+            <div className="my-2 border-t border-dashed border-border-strong" />
             <div className="flex justify-between font-bold">
               <span>TOTAL</span>
               <span>Rp 5.000</span>
             </div>
-            <div className="my-2 border-t border-dashed border-slate-300" />
-            <p className="whitespace-pre-line text-center text-[10px] text-slate-600">
+            <div className="my-2 border-t border-dashed border-border-strong" />
+            <p className="whitespace-pre-line text-center text-[10px] text-muted-foreground">
               {form.receiptFooter || "Terima kasih atas kunjungan Anda."}
             </p>
           </div>

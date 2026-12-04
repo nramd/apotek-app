@@ -188,7 +188,7 @@ export function ExpiredStockManager({
     <div className="space-y-4">
       {successMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
-          <CheckCircle2 className="h-4 w-4 text-[#177a52]" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -214,9 +214,9 @@ export function ExpiredStockManager({
             setTab("lots");
             setHorizon("30");
           }}
-          className="flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-[#fafbfa] px-3.5 py-2.5 text-left transition-colors hover:bg-rose-50/60"
+          className="flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-surface px-3.5 py-2.5 text-left transition-colors hover:bg-rose-50/60"
         >
-          <span className="font-medium text-[#4d5d55]">Kritis ≤ 30 Hari</span>
+          <span className="font-medium text-muted-foreground">Kritis ≤ 30 Hari</span>
           <span className="text-sm font-bold tabular-nums text-rose-700">
             {urgencySummary.criticalCount} batch
           </span>
@@ -234,24 +234,24 @@ export function ExpiredStockManager({
             {urgencySummary.warningCount} batch
           </span>
         </button>
-        <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5">
-          <span className="font-medium text-[#4d5d55]">Nilai Risiko ED ≤180h</span>
-          <span className="text-sm font-bold tabular-nums text-[#15221c]">
+        <div className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
+          <span className="font-medium text-muted-foreground">Nilai Risiko ED ≤180h</span>
+          <span className="text-sm font-bold tabular-nums text-foreground">
             {formatRupiah(urgencySummary.riskValue)}
           </span>
         </div>
       </div>
 
       {/* Mode Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] pb-2">
-        <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+        <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setTab("lots")}
             className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
               tab === "lots"
-                ? "bg-[#fafbfa] text-[#15221c]"
-                : "text-[#4d5d55] hover:text-[#15221c]"
+                ? "bg-surface text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Batch Mendekati / Lewat ED ({lots.length})
@@ -261,8 +261,8 @@ export function ExpiredStockManager({
             onClick={() => setTab("history")}
             className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
               tab === "history"
-                ? "bg-[#fafbfa] text-[#15221c]"
-                : "text-[#4d5d55] hover:text-[#15221c]"
+                ? "bg-surface text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Riwayat Pemusnahan ({disposals.length})
@@ -272,22 +272,22 @@ export function ExpiredStockManager({
 
       {tab === "lots" ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3">
             <div className="relative min-w-[220px] flex-1">
               <Search
-                className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#5b6b63]"
+                className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet"
                 aria-hidden="true"
               />
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari nama produk, SKU, atau nomor batch..."
-                className="bg-[#fafbfa] pl-8"
+                className="bg-surface pl-8"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex flex-wrap rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+              <div className="inline-flex flex-wrap rounded-lg border border-border bg-muted p-0.5 text-xs">
                 {HORIZON_PILLS.map((pill) => (
                   <button
                     key={pill.id}
@@ -295,8 +295,8 @@ export function ExpiredStockManager({
                     onClick={() => setHorizon(pill.id)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                       horizon === pill.id
-                        ? "bg-[#177a52] text-[#fafbfa]"
-                        : "text-[#4d5d55] hover:text-[#15221c]"
+                        ? "bg-primary text-[#fdfcfa]"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {pill.label}
@@ -308,7 +308,7 @@ export function ExpiredStockManager({
                 aria-label="Filter gudang kedaluwarsa"
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
-                className="w-40 bg-[#fafbfa]"
+                className="w-40 bg-surface"
               >
                 <option value="">Semua Gudang</option>
                 {warehouses.map((w) => (
@@ -320,10 +320,10 @@ export function ExpiredStockManager({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+          <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-                <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+              <table className="min-w-full divide-y divide-border text-xs">
+                <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-3.5 py-2.5">Produk &amp; SKU</th>
                     <th className="px-3 py-2.5">Gudang &amp; Rak</th>
@@ -333,12 +333,12 @@ export function ExpiredStockManager({
                     <th className="px-3.5 py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#dfe3e0]">
+                <tbody className="divide-y divide-border">
                   {filteredLots.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-3 py-8 text-center text-[#5b6b63]"
+                        className="px-3 py-8 text-center text-quiet"
                       >
                         Tidak ada batch aktif pada rentang filter ini.
                       </td>
@@ -347,20 +347,20 @@ export function ExpiredStockManager({
                     filteredLots.map((lot) => (
                       <tr
                         key={lot.id}
-                        className="transition-colors hover:bg-[#f7f8f7]"
+                        className="transition-colors hover:bg-surface-subtle"
                       >
                         <td className="px-3.5 py-2.5">
-                          <div className="font-semibold text-[#15221c]">
+                          <div className="font-semibold text-foreground">
                             {lot.productName}
                           </div>
-                          <div className="font-mono text-[11px] text-[#5b6b63]">
+                          <div className="font-mono text-[11px] text-quiet">
                             {lot.sku ?? "-"}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-[#3f4f47]">
+                        <td className="px-3 py-2.5 text-foreground-secondary">
                           <div>{lot.warehouseName}</div>
                           {lot.rackName && (
-                            <div className="text-[11px] text-[#5b6b63]">
+                            <div className="text-[11px] text-quiet">
                               {lot.rackName.toLowerCase().startsWith("rak")
                                 ? lot.rackName
                                 : `Rak ${lot.rackName}`}
@@ -372,15 +372,15 @@ export function ExpiredStockManager({
                             expireDate={lot.expireDate}
                             batchCode={lot.batchCode}
                           />
-                          <div className="mt-0.5 text-[10px] text-[#5b6b63]">
+                          <div className="mt-0.5 text-[10px] text-quiet">
                             ED {lot.expireDate} ({lot.daysLeft} hari)
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-foreground">
                           {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
                           {lot.unitLabel}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-foreground-secondary">
                           {formatRupiah(lot.stockValue)}
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
@@ -388,10 +388,10 @@ export function ExpiredStockManager({
                             <button
                               type="button"
                               onClick={() => setDrawerProductId(lot.productId)}
-                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:border-[#177a52] hover:bg-[#ebf4ef]"
+                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-border-strong bg-surface-subtle px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft"
                             >
                               <FileClock
-                                className="h-3 w-3 text-[#177a52]"
+                                className="h-3 w-3 text-primary"
                                 aria-hidden="true"
                               />
                               Kartu Stok
@@ -415,10 +415,10 @@ export function ExpiredStockManager({
           </div>
         </>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+        <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-              <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3.5 py-2.5">Kode &amp; Tanggal</th>
                   <th className="px-3 py-2.5">Produk &amp; Batch</th>
@@ -428,12 +428,12 @@ export function ExpiredStockManager({
                   <th className="px-3.5 py-2.5">Metode &amp; Saksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#dfe3e0]">
+              <tbody className="divide-y divide-border">
                 {disposals.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-3 py-8 text-center text-[#5b6b63]"
+                      className="px-3 py-8 text-center text-quiet"
                     >
                       Belum ada riwayat pemusnahan stok kedaluwarsa.
                     </td>
@@ -442,13 +442,13 @@ export function ExpiredStockManager({
                   disposals.map((d) => (
                     <tr
                       key={d.id}
-                      className="transition-colors hover:bg-[#f7f8f7]"
+                      className="transition-colors hover:bg-surface-subtle"
                     >
                       <td className="px-3.5 py-2.5">
-                        <div className="font-mono font-bold text-[#15221c]">
+                        <div className="font-mono font-bold text-foreground">
                           {d.code}
                         </div>
-                        <div className="text-[11px] tabular-nums text-[#5b6b63]">
+                        <div className="text-[11px] tabular-nums text-quiet">
                           {new Intl.DateTimeFormat("id-ID", {
                             dateStyle: "short",
                             timeStyle: "short",
@@ -457,26 +457,26 @@ export function ExpiredStockManager({
                         </div>
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="font-semibold text-[#15221c]">
+                        <div className="font-semibold text-foreground">
                           {d.productName}
                         </div>
-                        <div className="font-mono text-[11px] text-[#4d5d55]">
+                        <div className="font-mono text-[11px] text-muted-foreground">
                           {d.batchCode} · ED {d.expireDate}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-[#3f4f47]">
+                      <td className="px-3 py-2.5 text-foreground-secondary">
                         {d.warehouseName}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15221c]">
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-foreground">
                         {formatIndonesianNumber(d.qtyDisposed, 2)} {d.unitLabel}
                       </td>
                       <td className="px-3 py-2.5 text-right font-bold tabular-nums text-rose-700">
                         {formatRupiah(d.totalLossValue)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-[#3f4f47]">
+                      <td className="px-3.5 py-2.5 text-foreground-secondary">
                         <div>{d.method}</div>
                         {d.witnessName && (
-                          <div className="text-[11px] text-[#5b6b63]">
+                          <div className="text-[11px] text-quiet">
                             Saksi: {d.witnessName}
                           </div>
                         )}
@@ -493,7 +493,7 @@ export function ExpiredStockManager({
       {/* Slide-Over Drawer Pemusnahan Batch */}
       {selectedLot && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#15221c]/35 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex justify-end bg-slab/35 backdrop-blur-[1px]"
           role="presentation"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
@@ -505,9 +505,9 @@ export function ExpiredStockManager({
             role="dialog"
             aria-modal="true"
             aria-label={`Pemusnahan Batch ${selectedLot.batchCode}`}
-            className="flex h-full w-full max-w-lg flex-col border-l border-[#dfe3e0] bg-[#fafbfa] text-[#15221c]"
+            className="flex h-full w-full max-w-lg flex-col border-l border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] text-foreground"
           >
-            <header className="flex items-start justify-between gap-3 border-b border-[#dfe3e0] bg-[#f3f5f3] px-5 py-4">
+            <header className="flex items-start justify-between gap-3 border-b border-border bg-surface-subtle px-5 py-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <Badge tone="rose">
@@ -519,12 +519,12 @@ export function ExpiredStockManager({
                     batchCode={selectedLot.batchCode}
                   />
                 </div>
-                <h2 className="text-lg font-bold tracking-tight text-[#15221c]">
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
                   {selectedLot.productName}
                 </h2>
-                <p className="text-xs tabular-nums text-[#4d5d55]">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {selectedLot.warehouseName} · Sisa:{" "}
-                  <span className="font-semibold text-[#15221c]">
+                  <span className="font-semibold text-foreground">
                     {formatIndonesianNumber(selectedLot.qtyRemaining, 2)}{" "}
                     {selectedLot.unitLabel}
                   </span>{" "}
@@ -535,7 +535,7 @@ export function ExpiredStockManager({
                 type="button"
                 onClick={() => setSelectedLot(null)}
                 aria-label="Tutup form pemusnahan"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] text-[#3f4f47] hover:bg-[#eef1ef]"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border-strong bg-surface text-foreground-secondary hover:bg-muted"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -588,7 +588,7 @@ export function ExpiredStockManager({
                 </Field>
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#dfe3e0] pt-4">
+              <div className="mt-6 flex items-center justify-end gap-2 border-t border-border pt-4">
                 <Button
                   variant="secondary"
                   onClick={() => setSelectedLot(null)}

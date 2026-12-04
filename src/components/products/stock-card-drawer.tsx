@@ -129,7 +129,7 @@ export function StockCardDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#15221c]/35 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-slab/35 backdrop-blur-[1px]"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -141,10 +141,10 @@ export function StockCardDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={data ? `Kartu Stok ${data.product.name}` : "Kartu Stok & Batch FEFO"}
-        className="flex h-full w-full max-w-2xl flex-col border-l border-[#dfe3e0] bg-[#fafbfa] text-[#15221c]"
+        className="flex h-full w-full max-w-2xl flex-col border-l border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] text-foreground"
       >
         {/* Header Drawer */}
-        <header className="flex items-start justify-between gap-3 border-b border-[#dfe3e0] bg-[#f3f5f3] px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-border bg-surface-subtle px-5 py-4">
           <div className="min-w-0 flex-1 space-y-1.5">
             {data ? (
               <>
@@ -162,18 +162,18 @@ export function StockCardDrawer({
                     unitLabel={data.product.defaultUnitLabel}
                   />
                 </div>
-                <h2 className="truncate text-lg font-bold tracking-tight text-[#15221c]">
+                <h2 className="truncate text-lg font-bold tracking-tight text-foreground">
                   {data.product.name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4d5d55]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   {data.product.zatAktif && <span>{data.product.zatAktif}</span>}
                   {data.product.sku && (
-                    <span className="font-mono text-[11px] text-[#3f4f47]">
+                    <span className="font-mono text-[11px] text-foreground-secondary">
                       SKU: {data.product.sku}
                     </span>
                   )}
                   {data.product.barcode && (
-                    <span className="font-mono text-[11px] text-[#5b6b63]">
+                    <span className="font-mono text-[11px] text-quiet">
                       BC: {data.product.barcode}
                     </span>
                   )}
@@ -188,8 +188,8 @@ export function StockCardDrawer({
               </>
             ) : (
               <div className="space-y-2 py-1">
-                <div className="h-4 w-32 animate-pulse rounded bg-[#dfe3e0]" />
-                <div className="h-6 w-64 animate-pulse rounded bg-[#dfe3e0]" />
+                <div className="h-4 w-32 animate-pulse rounded bg-border" />
+                <div className="h-6 w-64 animate-pulse rounded bg-border" />
               </div>
             )}
           </div>
@@ -199,14 +199,14 @@ export function StockCardDrawer({
               <>
                 <Link
                   href={`/master/produk/${data.product.id}`}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   Edit Master
                 </Link>
                 <Link
                   href={`/laporan?tab=kartu-stok&productId=${data.product.id}`}
-                  className="hidden h-8 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-[#3f4f47] transition-colors hover:bg-[#eef1ef] sm:inline-flex"
+                  className="hidden h-8 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground-secondary transition-colors hover:bg-muted sm:inline-flex"
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   Laporan
@@ -217,7 +217,7 @@ export function StockCardDrawer({
               type="button"
               onClick={onClose}
               aria-label="Tutup panel kartu stok"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] text-[#3f4f47] transition-colors hover:bg-[#eef1ef] hover:text-[#15221c]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border-strong bg-surface text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -232,7 +232,7 @@ export function StockCardDrawer({
               <button
                 type="button"
                 onClick={() => setReloadNonce((n) => n + 1)}
-                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-rose-300 bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-rose-800 hover:bg-rose-100"
+                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-rose-300 bg-surface px-2.5 text-[11px] font-semibold text-rose-800 hover:bg-rose-100"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 Coba Lagi
@@ -244,80 +244,80 @@ export function StockCardDrawer({
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-16 animate-pulse rounded-xl border border-[#dfe3e0] bg-[#eef1ef]"
+                    className="h-16 animate-pulse rounded-xl border border-border bg-muted"
                   />
                 ))}
               </div>
-              <div className="h-48 animate-pulse rounded-xl border border-[#dfe3e0] bg-[#eef1ef]" />
+              <div className="h-48 animate-pulse rounded-xl border border-border bg-muted" />
             </div>
           ) : data ? (
             <>
               {/* 4 KPI Strip */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3 py-2.5">
-                  <div className="text-[11px] font-semibold text-[#4d5d55]">
+                <div className="rounded-xl border border-border bg-surface-subtle px-3 py-2.5">
+                  <div className="text-[11px] font-semibold text-muted-foreground">
                     Stok Aktif
                   </div>
-                  <div className="mt-1 text-base font-bold tabular-nums text-[#15221c]">
+                  <div className="mt-1 text-base font-bold tabular-nums text-foreground">
                     {formatIndonesianNumber(data.summary.currentStockQty, 2)}{" "}
-                    <span className="text-xs font-medium text-[#4d5d55]">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {data.product.defaultUnitLabel}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                  <div className="mt-0.5 text-[10px] tabular-nums text-quiet">
                     {data.summary.activeBatchCount} batch · Min {data.product.stockMinimum}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3 py-2.5">
-                  <div className="text-[11px] font-semibold text-[#4d5d55]">
+                <div className="rounded-xl border border-border bg-surface-subtle px-3 py-2.5">
+                  <div className="text-[11px] font-semibold text-muted-foreground">
                     Masuk ({range === "all" ? "Semua" : range === "30d" ? "30h" : "90h"})
                   </div>
-                  <div className="mt-1 flex items-center gap-1 text-base font-bold tabular-nums text-[#177a52]">
+                  <div className="mt-1 flex items-center gap-1 text-base font-bold tabular-nums text-primary">
                     <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
                     +{formatIndonesianNumber(data.summary.qtyIn, 2)}
                   </div>
-                  <div className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                  <div className="mt-0.5 text-[10px] tabular-nums text-quiet">
                     Awal: {formatIndonesianNumber(data.summary.openingQty, 2)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3 py-2.5">
-                  <div className="text-[11px] font-semibold text-[#4d5d55]">
+                <div className="rounded-xl border border-border bg-surface-subtle px-3 py-2.5">
+                  <div className="text-[11px] font-semibold text-muted-foreground">
                     Keluar ({range === "all" ? "Semua" : range === "30d" ? "30h" : "90h"})
                   </div>
                   <div className="mt-1 flex items-center gap-1 text-base font-bold tabular-nums text-rose-700">
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     -{formatIndonesianNumber(data.summary.qtyOut, 2)}
                   </div>
-                  <div className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                  <div className="mt-0.5 text-[10px] tabular-nums text-quiet">
                     Akhir: {formatIndonesianNumber(data.summary.closingQty, 2)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3 py-2.5">
-                  <div className="text-[11px] font-semibold text-[#4d5d55]">
+                <div className="rounded-xl border border-border bg-surface-subtle px-3 py-2.5">
+                  <div className="text-[11px] font-semibold text-muted-foreground">
                     Valuasi Stok (HPP)
                   </div>
-                  <div className="mt-1 text-base font-bold tabular-nums text-[#15221c]">
+                  <div className="mt-1 text-base font-bold tabular-nums text-foreground">
                     {formatRupiah(data.summary.totalStockValue)}
                   </div>
-                  <div className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                  <div className="mt-0.5 text-[10px] tabular-nums text-quiet">
                     HNA: {formatRupiah(data.product.priceBuyRef)}
                   </div>
                 </div>
               </div>
 
               {/* Filter & Navigation Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] pb-3">
-                <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setTab("fefo")}
                     className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
                       tab === "fefo"
-                        ? "bg-[#fafbfa] text-[#15221c]"
-                        : "text-[#4d5d55] hover:text-[#15221c]"
+                        ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Urutan Batch FEFO ({data.fefoLots.length})
@@ -327,8 +327,8 @@ export function StockCardDrawer({
                     onClick={() => setTab("mutations")}
                     className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
                       tab === "mutations"
-                        ? "bg-[#fafbfa] text-[#15221c]"
-                        : "text-[#4d5d55] hover:text-[#15221c]"
+                        ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Kartu Stok ({data.mutations.length})
@@ -338,8 +338,8 @@ export function StockCardDrawer({
                     onClick={() => setTab("pricing")}
                     className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
                       tab === "pricing"
-                        ? "bg-[#fafbfa] text-[#15221c]"
-                        : "text-[#4d5d55] hover:text-[#15221c]"
+                        ? "bg-surface text-primary shadow-2xs ring-1 ring-border"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Satuan &amp; Harga ({data.product.units.length})
@@ -364,25 +364,25 @@ export function StockCardDrawer({
               {/* Tab 1: Urutan Batch FEFO */}
               {tab === "fefo" && (
                 <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4d5d55]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      <CalendarClock className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+                      <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Diurutkan otomatis berdasarkan tanggal kedaluwarsa terdekat (FEFO).
                     </span>
                     <Link
                       href="/persediaan/kadaluarsa"
-                      className="font-semibold text-[#177a52] hover:underline"
+                      className="font-semibold text-primary hover:underline"
                     >
                       Kelola Stok ED &rarr;
                     </Link>
                   </div>
 
                   {data.fefoLots.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-8 text-center text-xs text-[#4d5d55]">
+                    <div className="rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-8 text-center text-xs text-muted-foreground">
                       Belum ada batch stok aktif pada gudang terpilih.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#dfe3e0] overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+                    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
                       {data.fefoLots.map((lot) => {
                         const rem = D(lot.qtyRemaining);
                         const init = D(lot.qtyInitial);
@@ -396,7 +396,7 @@ export function StockCardDrawer({
                           <div
                             key={lot.id}
                             className={`flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 text-xs ${
-                              isFirst ? "bg-[#ebf4ef]/60" : ""
+                              isFirst ? "bg-primary-soft/60" : ""
                             }`}
                           >
                             <div className="min-w-[200px] space-y-1">
@@ -404,19 +404,19 @@ export function StockCardDrawer({
                                 <span
                                   className={`inline-flex h-5 items-center rounded-md px-1.5 font-mono text-[10px] font-bold tabular-nums ${
                                     isFirst
-                                      ? "bg-[#177a52] text-[#fafbfa]"
-                                      : "bg-[#eef1ef] text-[#3f4f47]"
+                                      ? "bg-primary text-[#fdfcfa]"
+                                      : "bg-muted text-foreground-secondary"
                                   }`}
                                 >
                                   #{lot.fefoRank}
                                   {isFirst ? " Prioritas" : ""}
                                 </span>
-                                <span className="font-mono font-bold text-[#15221c]">
+                                <span className="font-mono font-bold text-foreground">
                                   {lot.batchCode}
                                 </span>
                                 <ExpiryBadge expireDate={lot.expireDate} />
                               </div>
-                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4d5d55] tabular-nums">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
                                 <span>{lot.warehouseName}</span>
                                 <span>· Masuk: {lot.suppliedAt}</span>
                                 <span>· ED: {lot.expireDate}</span>
@@ -425,26 +425,26 @@ export function StockCardDrawer({
 
                             <div className="flex items-center gap-4 text-right tabular-nums">
                               <div className="w-28">
-                                <div className="font-bold text-[#15221c]">
+                                <div className="font-bold text-foreground">
                                   {formatIndonesianNumber(lot.qtyRemaining, 2)}{" "}
-                                  <span className="text-[11px] font-normal text-[#4d5d55]">
+                                  <span className="text-[11px] font-normal text-muted-foreground">
                                     / {formatIndonesianNumber(lot.qtyInitial, 2)}{" "}
                                     {data.product.defaultUnitLabel}
                                   </span>
                                 </div>
-                                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#dfe3e0]">
+                                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-border">
                                   <div
-                                    className="h-full rounded-full bg-[#177a52]"
+                                    className="h-full rounded-full bg-primary"
                                     style={{ width: `${pct}%` }}
                                   />
                                 </div>
                               </div>
 
                               <div className="min-w-[92px]">
-                                <div className="font-semibold text-[#15221c]">
+                                <div className="font-semibold text-foreground">
                                   {formatRupiah(lot.unitCost)}
                                 </div>
-                                <div className="text-[10px] text-[#5b6b63]">
+                                <div className="text-[10px] text-quiet">
                                   Total: {formatRupiah(lot.stockValue)}
                                 </div>
                               </div>
@@ -461,7 +461,7 @@ export function StockCardDrawer({
               {tab === "mutations" && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-[11px]">
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5 text-[11px]">
                       {(
                         [
                           { id: "30d", label: "30 Hari" },
@@ -475,27 +475,27 @@ export function StockCardDrawer({
                           onClick={() => setRange(opt.id)}
                           className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                             range === opt.id
-                              ? "bg-[#177a52] text-[#fafbfa]"
-                              : "text-[#4d5d55] hover:text-[#15221c]"
+                              ? "bg-primary text-[#fdfcfa]"
+                              : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
                           {opt.label}
                         </button>
                       ))}
                     </div>
-                    <span className="text-[11px] tabular-nums text-[#5b6b63]">
+                    <span className="text-[11px] tabular-nums text-quiet">
                       Periode {data.from} s.d. {data.to}
                     </span>
                   </div>
 
                   {data.mutations.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#cfd6d2] bg-[#f7f8f7] px-4 py-8 text-center text-xs text-[#4d5d55]">
+                    <div className="rounded-xl border border-dashed border-border-strong bg-surface-subtle px-4 py-8 text-center text-xs text-muted-foreground">
                       Belum ada riwayat mutasi stok pada periode dan gudang ini.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
-                      <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-                        <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+                    <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+                      <table className="min-w-full divide-y divide-border text-xs">
+                        <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                           <tr>
                             <th className="px-3 py-2">Waktu &amp; Jenis</th>
                             <th className="px-3 py-2">Batch &amp; Dokumen</th>
@@ -503,35 +503,35 @@ export function StockCardDrawer({
                             <th className="px-3 py-2 text-right">Saldo Akhir</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#dfe3e0]">
+                        <tbody className="divide-y divide-border">
                           {data.mutations.map((m) => {
                             const meta = getMutationTypeMeta(m.mutationType);
                             const deltaDec = D(m.qtyDelta);
                             const isIn = deltaDec.gt(0);
                             return (
-                              <tr key={m.id} className="hover:bg-[#f7f8f7]">
+                              <tr key={m.id} className="hover:bg-surface-subtle">
                                 <td className="px-3 py-2.5">
                                   <Badge tone={meta.tone}>{meta.label}</Badge>
-                                  <div className="mt-1 text-[11px] tabular-nums text-[#4d5d55]">
+                                  <div className="mt-1 text-[11px] tabular-nums text-muted-foreground">
                                     {formatIsoTimestamp(m.createdAt)} · {m.warehouseName}
                                   </div>
                                 </td>
                                 <td className="px-3 py-2.5">
-                                  <div className="font-mono text-[11px] font-semibold text-[#15221c]">
+                                  <div className="font-mono text-[11px] font-semibold text-foreground">
                                     {m.documentCode}
                                   </div>
-                                  <div className="mt-0.5 font-mono text-[10px] text-[#5b6b63]">
+                                  <div className="mt-0.5 font-mono text-[10px] text-quiet">
                                     Batch {m.batchCode} · ED {m.expireDate}
                                   </div>
                                   {m.notes && (
-                                    <div className="mt-0.5 text-[10px] text-[#4d5d55]">
+                                    <div className="mt-0.5 text-[10px] text-muted-foreground">
                                       {m.notes}
                                     </div>
                                   )}
                                 </td>
                                 <td
                                   className={`px-3 py-2.5 text-right font-bold tabular-nums ${
-                                    isIn ? "text-[#177a52]" : "text-rose-700"
+                                    isIn ? "text-primary" : "text-rose-700"
                                   }`}
                                 >
                                   {isIn ? "+" : ""}
@@ -539,11 +539,11 @@ export function StockCardDrawer({
                                   {data.product.defaultUnitLabel}
                                 </td>
                                 <td className="px-3 py-2.5 text-right tabular-nums">
-                                  <div className="font-bold text-[#15221c]">
+                                  <div className="font-bold text-foreground">
                                     {formatIndonesianNumber(m.balanceAfter, 2)}{" "}
                                     {data.product.defaultUnitLabel}
                                   </div>
-                                  <div className="text-[10px] text-[#5b6b63]">
+                                  <div className="text-[10px] text-quiet">
                                     Awal: {formatIndonesianNumber(m.balanceBefore, 2)}
                                   </div>
                                 </td>
@@ -561,19 +561,19 @@ export function StockCardDrawer({
               {tab === "pricing" && (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3.5 py-2.5">
-                      <div className="text-[11px] font-semibold text-[#4d5d55]">
+                    <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
+                      <div className="text-[11px] font-semibold text-muted-foreground">
                         HNA Acuan ({data.product.defaultUnitLabel})
                       </div>
-                      <div className="mt-1 text-base font-bold tabular-nums text-[#15221c]">
+                      <div className="mt-1 text-base font-bold tabular-nums text-foreground">
                         {formatRupiah(data.product.priceBuyRef)}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] px-3.5 py-2.5">
-                      <div className="text-[11px] font-semibold text-[#4d5d55]">
+                    <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
+                      <div className="text-[11px] font-semibold text-muted-foreground">
                         HET Terdaftar
                       </div>
-                      <div className="mt-1 text-base font-bold tabular-nums text-[#15221c]">
+                      <div className="mt-1 text-base font-bold tabular-nums text-foreground">
                         {D(data.product.priceHet).gt(0)
                           ? formatRupiah(data.product.priceHet)
                           : "-"}
@@ -581,7 +581,7 @@ export function StockCardDrawer({
                     </div>
                   </div>
 
-                  <div className="divide-y divide-[#dfe3e0] overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+                  <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
                     {data.product.units.map((unit) => {
                       const ratio = D(unit.dividend).div(D(unit.divisor));
                       const unitHna = D(data.product.priceBuyRef).mul(ratio).toFixed(2);
@@ -593,28 +593,28 @@ export function StockCardDrawer({
                         >
                           <div className="flex items-center gap-2">
                             <Package
-                              className="h-4 w-4 text-[#177a52]"
+                              className="h-4 w-4 text-primary"
                               aria-hidden="true"
                             />
                             <div>
-                              <div className="flex items-center gap-1.5 font-semibold text-[#15221c]">
+                              <div className="flex items-center gap-1.5 font-semibold text-foreground">
                                 <span>{unit.label}</span>
                                 {unit.isDefault && (
                                   <Badge tone="emerald">Satuan Dasar</Badge>
                                 )}
                               </div>
-                              <div className="text-[11px] tabular-nums text-[#4d5d55]">
+                              <div className="text-[11px] tabular-nums text-muted-foreground">
                                 {unit.ratioLabel} · HNA Konversi: {formatRupiah(unitHna)}
                               </div>
                             </div>
                           </div>
 
                           <div className="text-right tabular-nums">
-                            <div className="text-sm font-bold text-[#15221c]">
+                            <div className="text-sm font-bold text-foreground">
                               {unit.sellPrice ? formatRupiah(unit.sellPrice) : "-"}
                             </div>
                             {margin !== null && (
-                              <div className="text-[11px] font-semibold text-[#177a52]">
+                              <div className="text-[11px] font-semibold text-status-success">
                                 Margin +{margin}%
                               </div>
                             )}
@@ -631,14 +631,14 @@ export function StockCardDrawer({
 
         {/* Footer Drawer */}
         {data && (
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dfe3e0] bg-[#f3f5f3] px-5 py-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[#4d5d55]">
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-subtle px-5 py-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              Tekan <kbd className="rounded border border-[#cfd6d2] bg-[#fafbfa] px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> untuk menutup
+              Tekan <kbd className="rounded border border-border-strong bg-surface px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> untuk menutup
             </span>
             <Link
               href={`/pembelian/baru`}
-              className="inline-flex h-8 items-center rounded-lg bg-[#177a52] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+              className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
             >
               + Terima Stok Baru (PBF)
             </Link>

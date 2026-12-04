@@ -77,7 +77,7 @@ export function SupplierForm({
       )}
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           1. Identitas Supplier / PBF
         </h2>
         <ContactBaseFields
@@ -88,7 +88,7 @@ export function SupplierForm({
       </section>
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           2. Legalitas Farmasi (PBF, NPWP, SIPA, CDOB)
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
@@ -206,7 +206,7 @@ export function SupplierForm({
       </section>
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           3. Ketentuan Pembelian & Retur
         </h2>
         <div className="grid gap-3 md:grid-cols-3">

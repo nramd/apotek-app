@@ -19,7 +19,7 @@ export default function AkunKeamananPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto h-80 max-w-xl animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="mx-auto h-80 max-w-xl animate-pulse rounded-xl border border-border bg-surface" />
       }
     >
       <KeamananLoader />

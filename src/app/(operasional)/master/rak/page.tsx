@@ -27,7 +27,7 @@ export default function MasterRakPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Rak Penyimpanan
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola lokasi rak obat per gudang untuk mempercepat pengambilan barang saat pelayanan resep &amp; stok opname.
         </p>
       </div>

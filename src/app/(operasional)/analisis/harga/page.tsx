@@ -26,13 +26,13 @@ async function PricingLoader({
   return (
     <div className="space-y-4">
       <form
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3.5 text-xs"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3.5 text-xs"
         method="get"
       >
         <div>
           <label
             htmlFor="minMarginPercent"
-            className="mb-1 block font-semibold text-[#3f4f47]"
+            className="mb-1 block font-semibold text-foreground-secondary"
           >
             Target Margin Minimal (%)
           </label>
@@ -43,12 +43,12 @@ async function PricingLoader({
             min={0}
             max={90}
             defaultValue={data.minMarginPercent}
-            className="h-8 w-28 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2 text-xs tabular-nums text-[#15221c]"
+            className="h-8 w-28 rounded-lg border border-border-strong bg-surface px-2 text-xs tabular-nums text-foreground"
           />
         </div>
         <button
           type="submit"
-          className="h-8 cursor-pointer rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+          className="h-8 cursor-pointer rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
         >
           Terapkan Batas Margin
         </button>
@@ -68,7 +68,7 @@ export default function AnalisisHargaPage(
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Analisis Harga Produk &amp; Margin
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Deteksi produk dengan margin jual negatif atau tipis dibanding harga beli terakhir serta perbarui harga jual massal.
         </p>
       </div>

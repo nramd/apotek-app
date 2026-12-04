@@ -96,16 +96,16 @@ export function ProductFilters({
   return (
     <form
       onSubmit={handleEnterSubmit}
-      className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-3"
+      className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3"
     >
       <div className="relative min-w-[240px] flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#5b6b63]" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet" aria-hidden="true" />
         <Input
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari nama obat, zat aktif, SKU, atau scan barcode (tekan /)"
-          className="bg-[#fafbfa] pl-8 pr-8"
+          className="bg-surface pl-8 pr-8"
         />
         {q && (
           <button
@@ -115,7 +115,7 @@ export function ProductFilters({
               pushFilters({ q: "", classification, stock });
             }}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-2.5 cursor-pointer text-[#5b6b63] hover:text-[#15221c]"
+            className="absolute right-2 top-2.5 cursor-pointer text-quiet hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -123,7 +123,7 @@ export function ProductFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
           {STOCK_PILLS.map((pill) => (
             <button
               key={pill.id}
@@ -133,8 +133,8 @@ export function ProductFilters({
               }}
               className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                 stock === pill.id
-                  ? "bg-[#177a52] text-[#fafbfa]"
-                  : "text-[#4d5d55] hover:text-[#15221c]"
+                  ? "bg-primary text-[#fdfcfa]"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {pill.label}
@@ -150,7 +150,7 @@ export function ProductFilters({
             setClassification(next);
             pushFilters({ q, classification: next, stock });
           }}
-          className="w-44 bg-[#fafbfa]"
+          className="w-44 bg-surface"
         >
           <option value="">Semua Golongan</option>
           {CLASSIFICATIONS.map((cls) => (

@@ -88,10 +88,10 @@ export function PackagingUnitsField({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-foreground">
             Multi-Satuan & Rasio Konversi
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Tentukan satuan dasar (1:1) dan satuan lebih besar/kecil dengan rasio eksak dividend / divisor.
           </p>
         </div>
@@ -129,9 +129,9 @@ export function PackagingUnitsField({
         </datalist>
       )}
 
-      <div className="overflow-x-auto rounded-md border border-slate-200">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="overflow-x-auto rounded-md border border-border">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-2.5 py-2 text-center">Dasar</th>
               <th className="px-2.5 py-2">Nama Satuan</th>
@@ -143,7 +143,7 @@ export function PackagingUnitsField({
               <th className="px-2.5 py-2 text-right">Hapus</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-border bg-surface">
             {fields.map((field, index) => {
               const current = units[index];
               const isLocked =
@@ -257,7 +257,7 @@ export function PackagingUnitsField({
                     )}
                   </td>
 
-                  <td className="min-w-[160px] px-2.5 py-3 text-[11px] tabular-nums text-slate-600">
+                  <td className="min-w-[160px] px-2.5 py-3 text-[11px] tabular-nums text-muted-foreground">
                     {current?.isDefault ? (
                       <span className="font-semibold text-primary">
                         Satuan Dasar (1 : 1)
@@ -281,7 +281,7 @@ export function PackagingUnitsField({
                     {isLocked ? (
                       <span
                         title="Satuan terkunci karena sudah dipakai stok atau transaksi"
-                        className="inline-flex h-8 w-8 items-center justify-center text-slate-400"
+                        className="inline-flex h-8 w-8 items-center justify-center text-quiet"
                       >
                         <Lock className="h-3.5 w-3.5" />
                       </span>

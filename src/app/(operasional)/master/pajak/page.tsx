@@ -24,7 +24,7 @@ export default function MasterPajakPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Pajak (PPN)
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola tarif pajak pembelian &amp; penjualan beserta mapping akun PPN Masukan dan PPN Keluaran.
         </p>
       </div>

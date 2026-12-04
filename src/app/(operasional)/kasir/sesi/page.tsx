@@ -21,7 +21,7 @@ export default function KasirSesiPage() {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Manajemen Sesi / Shift Kasir
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Buka shift kasir dengan modal awal laci, pantau penerimaan per kanal bayar, dan tutup shift dengan hitung selisih kas.
           </p>
         </div>

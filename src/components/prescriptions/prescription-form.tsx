@@ -254,7 +254,7 @@ export function PrescriptionForm({
               {lookups.physicians.length === 0 && (
                 <Link
                   href="/master/kontak/baru?tab=dokter"
-                  className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-3 font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-8 items-center rounded-lg border border-border bg-surface shadow-2xs transition-colors px-3 font-semibold text-foreground-secondary hover:bg-surface-subtle"
                 >
                   + Tambah Dokter
                 </Link>
@@ -283,7 +283,7 @@ export function PrescriptionForm({
       )}
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           1. Identitas Resep, Pasien &amp; Dokter
         </h2>
         <div className="grid gap-3 md:grid-cols-4">
@@ -344,7 +344,7 @@ export function PrescriptionForm({
       <section className="erp-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-foreground">
               2. Obat Non-Racikan (Paten / Jadi)
             </h2>
           </div>
@@ -384,7 +384,7 @@ export function PrescriptionForm({
               return (
                 <div
                   key={f.id}
-                  className="grid items-center gap-2 rounded-md border border-slate-200 bg-slate-50/50 p-2 md:grid-cols-[1.5fr_1fr_0.8fr_1.2fr_0.9fr_auto]"
+                  className="grid items-center gap-2 rounded-md border border-border bg-surface-subtle/50 p-2 md:grid-cols-[1.5fr_1fr_0.8fr_1.2fr_0.9fr_auto]"
                 >
                   <Select
                     {...register(`items.${idx}.productId`, {
@@ -428,7 +428,7 @@ export function PrescriptionForm({
                     {...register(`items.${idx}.notes`)}
                   />
 
-                  <div className="text-right font-semibold tabular-nums text-xs text-slate-900">
+                  <div className="text-right font-semibold tabular-nums text-xs text-foreground">
                     {formatRupiah(sub.toFixed(2))}
                   </div>
 
@@ -450,10 +450,10 @@ export function PrescriptionForm({
       <section className="erp-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-foreground">
               3. Obat Racikan
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Tambahkan racikan dari template atau racikan baru; qty bahan adalah total bahan terpakai.
             </p>
           </div>
@@ -514,7 +514,7 @@ export function PrescriptionForm({
           return (
             <div
               key={concField.id}
-              className="space-y-3 rounded-md border border-slate-200 bg-slate-50/50 p-3"
+              className="space-y-3 rounded-md border border-border bg-surface-subtle/50 p-3"
             >
               <div className="grid gap-2 md:grid-cols-[1.4fr_0.8fr_0.9fr_1.4fr_auto]">
                 <Input
@@ -549,7 +549,7 @@ export function PrescriptionForm({
                 </Button>
               </div>
 
-              <div className="space-y-1.5 pl-3 border-l-2 border-primary/30">
+              <div className="space-y-2 rounded-lg border border-border bg-surface-subtle p-2.5">
                 {comps.map((comp, compIdx) => {
                   const prod = productMap.get(comp.productId);
                   const units = prod?.units ?? [];
@@ -691,25 +691,25 @@ export function PrescriptionForm({
 
         <div className="flex flex-col justify-between erp-card p-4 text-xs">
           <div className="space-y-1.5">
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-muted-foreground">
               <span>Obat Non-Racikan</span>
               <span className="tabular-nums font-medium">
                 {formatRupiah(itemsTotal.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-muted-foreground">
               <span>Komponen Racikan</span>
               <span className="tabular-nums font-medium">
                 {formatRupiah(concsTotal.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+            <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-foreground">
               <span>Estimasi Total Resep</span>
               <span className="tabular-nums text-primary">
                 {formatRupiah(grandTotal.toFixed(2))}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-muted-foreground">
               Resep disimpan dengan status OPEN tanpa memotong stok gudang.
             </p>
           </div>

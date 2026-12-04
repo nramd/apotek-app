@@ -84,7 +84,7 @@ export function CustomerForm({
       )}
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           1. Kode Rekam Medis & Identitas Pasien
         </h2>
         <div className="mb-3 grid gap-3 md:grid-cols-2">
@@ -130,7 +130,7 @@ export function CustomerForm({
       </section>
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           2. Data Demografi & Keanggotaan
         </h2>
         <div className="grid gap-3 md:grid-cols-3">

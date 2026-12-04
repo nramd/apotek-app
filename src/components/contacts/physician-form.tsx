@@ -64,7 +64,7 @@ export function PhysicianForm({
       )}
 
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           1. Identitas & Kredensial Dokter
         </h2>
         <div className="mb-3 grid gap-3 md:grid-cols-2">

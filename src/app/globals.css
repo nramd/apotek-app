@@ -1,65 +1,135 @@
 @import "tailwindcss";
 
 :root {
-  --chrome: #e3f5ec;
-  --chrome-deep: #c7ead9;
-  --chrome-soft: #d4efe2;
-  --chrome-border: #addcc4;
-  --chrome-ink: #104930;
-  --chrome-muted: #2e6d51;
-  --background: #f3f5f3;
-  --foreground: #15221c;
-  --heading: #125236;
-  --surface: #fafbfa;
-  --surface-subtle: #f7f8f7;
-  --muted: #eef1ef;
-  --muted-foreground: #4d5d55;
-  --border: #dfe3e0;
-  --primary: #177a52;
-  --primary-hover: #126140;
-  --primary-soft: #ebf4ef;
-  --ring: #177a52;
+  /* Architectural Dark Rail */
+  --rail: #18191d;
+  --rail-elevated: #23252c;
+  --rail-active: #27324b;
+  --rail-border: #2c2f38;
+  --rail-ink: #f4f2ec;
+  --rail-muted: #9e9c96;
+  --rail-accent: #6094ff;
+
+  /* Topbar / Warm Alabaster Chrome */
+  --topbar: #faf8f4;
+  --topbar-border: #e4dfd5;
+  --chrome: #faf8f4;
+  --chrome-deep: #ece8df;
+  --chrome-soft: #f2efe9;
+  --chrome-border: #e4dfd5;
+  --chrome-ink: #1a1b1f;
+  --chrome-muted: #5a5751;
+
+  /* Daylight Warm Linen Surfaces & Hairlines */
+  --background: #f3f0ea;
+  --surface: #fdfcfa;
+  --surface-subtle: #f7f4ee;
+  --muted: #ece8e0;
+  --border: #e4dfd5;
+  --border-strong: #cfc9bc;
+
+  /* Accessible Neutral Inks */
+  --foreground: #18191d;
+  --heading: #14161b;
+  --foreground-secondary: #3b3936;
+  --muted-foreground: #5c5952;
+  --quiet-foreground: #5f5b53;
+
+  /* Primary Brand Action: Apothecary Cobalt (WCAG AAA #fdfcfa contrast) */
+  --primary: #1e4fd6;
+  --primary-hover: #173fb3;
+  --primary-soft: #edf2fd;
+  --primary-border: #c3d4f9;
+  --ring: #1e4fd6;
+
+  /* High-Contrast Dark Settlement & Executive Slab */
+  --slab: #18191d;
+  --slab-elevated: #252730;
+  --slab-ink: #f8f7f3;
+  --slab-muted: #b5b2aa;
+
+  /* Clinical & Regulatory Status Tokens */
+  --status-success: #157347;
+  --status-success-soft: #eaf6ef;
+  --status-warning: #b45309;
+  --status-warning-soft: #fef5e7;
+  --status-danger: #be123c;
+  --status-danger-soft: #fdf0f3;
+  --status-info: #0369a1;
+  --status-info-soft: #ecf5fc;
 }
 
 @theme inline {
+  --color-rail: var(--rail);
+  --color-rail-elevated: var(--rail-elevated);
+  --color-rail-active: var(--rail-active);
+  --color-rail-border: var(--rail-border);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-accent: var(--rail-accent);
+
+  --color-topbar: var(--topbar);
+  --color-topbar-border: var(--topbar-border);
   --color-chrome: var(--chrome);
   --color-chrome-deep: var(--chrome-deep);
   --color-chrome-soft: var(--chrome-soft);
   --color-chrome-border: var(--chrome-border);
   --color-chrome-ink: var(--chrome-ink);
   --color-chrome-muted: var(--chrome-muted);
+
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-heading: var(--heading);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-quiet: var(--quiet-foreground);
+
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-border: var(--primary-border);
   --color-ring: var(--ring);
+
+  --color-slab: var(--slab);
+  --color-slab-elevated: var(--slab-elevated);
+  --color-slab-ink: var(--slab-ink);
+  --color-slab-muted: var(--slab-muted);
+
+  --color-status-success: var(--status-success);
+  --color-status-success-soft: var(--status-success-soft);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-soft: var(--status-warning-soft);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-soft: var(--status-danger-soft);
+  --color-status-info: var(--status-info);
+  --color-status-info-soft: var(--status-info-soft);
+
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @layer base {
   ::selection {
-    background-color: #ebf4ef;
-    color: #15221c;
+    background-color: var(--primary-soft);
+    color: var(--foreground);
   }
 
   input,
   textarea,
   select {
-    caret-color: #177a52;
+    caret-color: var(--primary);
   }
 
   select:not([multiple]):not([size]) {
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234d5d55' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5952' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 0.875rem 0.875rem;
@@ -74,7 +144,7 @@
   button:focus-visible,
   summary:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #177a52;
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 }
@@ -92,9 +162,16 @@ body {
 
 .erp-card {
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  box-shadow: none;
+  border: 1px solid rgb(228 223 213 / 0.85);
+  border-radius: 0.875rem;
+  box-shadow:
+    0 1px 2px rgb(24 25 29 / 0.04),
+    0 6px 18px -10px rgb(24 25 29 / 0.07);
+}
+
+.provenance-band {
+  background-color: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
 }
 
 .chrome-scroll::-webkit-scrollbar {
@@ -106,7 +183,7 @@ body {
 }
 
 .chrome-scroll::-webkit-scrollbar-thumb {
-  background: rgb(23 122 82 / 0.35);
+  background: rgb(244 242 236 / 0.22);
   border-radius: 9999px;
 }
 

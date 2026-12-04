@@ -168,7 +168,7 @@ export function OpnameDetailEditor({
                 {initial.status}
               </Badge>
             </div>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted-foreground">
               Gudang: <span className="font-semibold">{initial.warehouseName}</span>
               {initial.rackName ? ` · Rak: ${initial.rackName}` : ""} ·{" "}
               {rows.length} batch
@@ -176,14 +176,14 @@ export function OpnameDetailEditor({
           </div>
 
           <div className="text-right">
-            <p className="text-[11px] text-slate-500">Estimasi Total Selisih HPP</p>
+            <p className="text-[11px] text-muted-foreground">Estimasi Total Selisih HPP</p>
             <p
               className={`text-xl font-bold tabular-nums ${
                 liveTotalDiffValue.gt(0)
                   ? "text-primary"
                   : liveTotalDiffValue.lt(0)
                     ? "text-rose-700"
-                    : "text-slate-900"
+                    : "text-foreground"
               }`}
             >
               {liveTotalDiffValue.gt(0) ? "+" : ""}
@@ -206,8 +206,8 @@ export function OpnameDetailEditor({
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Produk &amp; Batch</th>
                 <th className="px-3 py-2.5">ED</th>
@@ -218,21 +218,21 @@ export function OpnameDetailEditor({
                 <th className="px-3 py-2.5">Catatan Item</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {liveRows.map((row, idx) => (
                 <tr key={row.id} className="hover:bg-surface-subtle/60">
                   <td className="px-3 py-2.5">
-                    <div className="font-semibold text-slate-900">
+                    <div className="font-semibold text-foreground">
                       {row.productName}
                     </div>
-                    <div className="font-mono text-[11px] text-slate-500">
+                    <div className="font-mono text-[11px] text-muted-foreground">
                       {row.batchCode} ({row.unitLabel})
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 font-mono tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 font-mono tabular-nums text-muted-foreground">
                     {row.expireDate}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-medium tabular-nums text-slate-700">
+                  <td className="px-3 py-2.5 text-right font-medium tabular-nums text-foreground-secondary">
                     {formatIndonesianNumber(row.systemQty, 2)} {row.unitLabel}
                   </td>
                   <td className="px-3 py-2">
@@ -255,13 +255,13 @@ export function OpnameDetailEditor({
                         ? "text-primary"
                         : row.diffQty.lt(0)
                           ? "text-rose-700"
-                          : "text-slate-500"
+                          : "text-muted-foreground"
                     }`}
                   >
                     {row.diffQty.gt(0) ? "+" : ""}
                     {formatIndonesianNumber(row.diffQty.toFixed(4), 2)}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-slate-800">
+                  <td className="px-3 py-2.5 text-right tabular-nums text-foreground">
                     {formatRupiah(row.diffValue.toFixed(2))}
                   </td>
                   <td className="min-w-[160px] px-3 py-2">

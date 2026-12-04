@@ -74,15 +74,15 @@ export default function TambahPembelianPage(
         <Link
           href="/pembelian"
           aria-label="Kembali ke daftar pembelian"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] text-[#3f4f47] transition-colors hover:bg-[#eef1ef]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-surface text-foreground-secondary transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
             Penerimaan Faktur Pembelian PBF
           </h1>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="text-xs text-muted-foreground">
             Catat faktur supplier atau tarik langsung dari Surat Pesanan (PO) untuk membentuk batch stok FEFO &amp; memperbarui HNA.
           </p>
         </div>

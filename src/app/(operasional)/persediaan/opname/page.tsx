@@ -35,7 +35,7 @@ export default function StokOpnamePage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Stok Opname
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Lakukan perhitungan fisik stok per gudang atau rak, tinjau selisih kuantitas &amp; nilai HPP, lalu finalisasi secara atomik.
         </p>
       </div>

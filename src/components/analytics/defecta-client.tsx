@@ -258,41 +258,41 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
           }
           className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
             statusFilter === "SAFE"
-              ? "border-[#177a52] bg-[#ebf4ef]"
-              : "border-[#dfe3e0] bg-[#fafbfa] hover:bg-[#f7f8f7]"
+              ? "border-primary bg-primary-soft"
+              : "border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] hover:bg-surface-subtle"
           }`}
         >
-          <span className="font-medium text-[#4d5d55]">Stok Aman</span>
-          <span className="text-sm font-bold tabular-nums text-[#177a52]">
+          <span className="font-medium text-muted-foreground">Stok Aman</span>
+          <span className="text-sm font-bold tabular-nums text-primary">
             {initialData.summary.safeCount} SKU
           </span>
         </button>
 
-        <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5">
-          <span className="font-medium text-[#4d5d55]">Dipilih Untuk PO</span>
-          <span className="text-sm font-bold tabular-nums text-[#15221c]">
+        <div className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
+          <span className="font-medium text-muted-foreground">Dipilih Untuk PO</span>
+          <span className="text-sm font-bold tabular-nums text-foreground">
             {selectedItems.length} item · {formatRupiah(estimatedTotal.toFixed(2))}
           </span>
         </div>
       </div>
 
       {/* Konfigurasi PO & Filter PBF */}
-      <div className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] pb-2.5">
-          <h2 className="text-sm font-bold text-[#15221c]">
+      <div className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+          <h2 className="text-sm font-bold text-foreground">
             Konfigurasi Surat Pesanan (Auto-PO)
           </h2>
           <div className="flex items-center gap-2">
             <a
               href="/api/reports/export?type=defecta&format=csv"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] hover:bg-[#eef1ef]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground hover:bg-muted"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export CSV
             </a>
             <a
               href="/api/reports/export?type=defecta&format=xls"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export Excel
@@ -305,7 +305,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             <Select
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
-              className="bg-[#fafbfa]"
+              className="bg-surface"
             >
               {initialData.suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -318,7 +318,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             <Select
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
-              className="bg-[#fafbfa]"
+              className="bg-surface"
             >
               {initialData.warehouses.map((w) => (
                 <option key={w.id} value={w.id}>
@@ -331,7 +331,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             <Select
               value={poType}
               onChange={(e) => setPoType(e.target.value as PurchaseOrderType)}
-              className="bg-[#fafbfa]"
+              className="bg-surface"
             >
               <option value={PurchaseOrderType.REGULER}>SP Reguler</option>
               <option value={PurchaseOrderType.PREKURSOR}>SP Prekursor</option>
@@ -346,7 +346,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="bg-[#fafbfa]"
+              className="bg-surface"
             />
           </Field>
         </div>
@@ -360,7 +360,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             <button
               type="button"
               onClick={() => setPoType(PurchaseOrderType.PSIKOTROPIKA)}
-              className="cursor-pointer rounded-md border border-amber-400 bg-[#fafbfa] px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+              className="cursor-pointer rounded-md border border-amber-400 bg-surface px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
             >
               Ubah ke SP Psikotropika
             </button>
@@ -368,25 +368,25 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
         )}
 
         {/* Filter Baris & Quick Select */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dfe3e0] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-56">
               <Search
-                className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#5b6b63]"
+                className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-quiet"
                 aria-hidden="true"
               />
               <Input
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Cari produk, SKU, PBF..."
-                className="h-8 bg-[#fafbfa] pl-8 pr-7 text-xs"
+                className="h-8 bg-surface pl-8 pr-7 text-xs"
               />
               {searchQ && (
                 <button
                   type="button"
                   onClick={() => setSearchQ("")}
                   aria-label="Hapus filter cari"
-                  className="absolute right-2 top-2 cursor-pointer text-[#5b6b63] hover:text-[#15221c]"
+                  className="absolute right-2 top-2 cursor-pointer text-quiet hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -402,7 +402,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                   setPbfFilter(next);
                   if (next) setSupplierId(next);
                 }}
-                className="h-8 w-52 bg-[#fafbfa] text-xs"
+                className="h-8 w-52 bg-surface text-xs"
               >
                 <option value="">Semua PBF Terakhir</option>
                 {uniqueLastSuppliers.map((s) => (
@@ -441,14 +441,14 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/pembelian/pesanan/${resultBanner.poId}/cetak`}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-300 bg-[#fafbfa] px-2.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary-border bg-primary-soft px-2.5 text-[11px] font-semibold text-primary hover:bg-primary hover:text-[#fdfcfa]"
                 >
                   <Printer className="h-3 w-3" aria-hidden="true" />
                   Cetak SP
                 </Link>
                 <Link
                   href={`/pembelian/baru?poId=${resultBanner.poId}`}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#177a52] px-2.5 text-[11px] font-semibold text-[#fafbfa] hover:bg-[#126140]"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] hover:bg-primary-hover"
                 >
                   Langsung Terima Faktur PBF
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -460,10 +460,10 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
       </div>
 
       {/* Tabel Defecta */}
-      <div className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
+      <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-            <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-10 px-3 py-2.5 text-center">Pilih</th>
                 <th className="px-3 py-2.5">Produk, Golongan &amp; Status</th>
@@ -478,12 +478,12 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                 <th className="px-3 py-2.5 text-right">Kartu Stok</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#dfe3e0]">
+            <tbody className="divide-y divide-border">
               {filteredRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={9}
-                    className="px-3 py-8 text-center text-[#5b6b63]"
+                    className="px-3 py-8 text-center text-quiet"
                   >
                     Tidak ada produk yang cocok dengan filter defecta saat ini.
                   </td>
@@ -502,7 +502,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                     <tr
                       key={r.productId}
                       className={`transition-colors ${
-                        d?.selected ? "bg-[#ebf4ef]/45" : "hover:bg-[#f7f8f7]"
+                        d?.selected ? "bg-primary-soft/45" : "hover:bg-surface-subtle"
                       }`}
                     >
                       <td className="px-3 py-2.5 text-center">
@@ -519,18 +519,18 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                               },
                             }))
                           }
-                          className="h-4 w-4 cursor-pointer rounded border-[#cfd6d2] text-[#177a52] focus:ring-[#177a52]"
+                          className="h-4 w-4 cursor-pointer rounded border-border-strong text-primary focus:ring-primary"
                         />
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge tone={tone}>{r.status}</Badge>
                           {cls && <DrugClassBadge classification={cls} />}
-                          <span className="font-semibold text-[#15221c]">
+                          <span className="font-semibold text-foreground">
                             {r.productName}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#5b6b63]">
+                        <div className="mt-0.5 text-[11px] text-quiet">
                           <span className="font-mono">{r.sku ?? "-"}</span>
                           {r.lastSupplierName
                             ? ` · PBF terakhir: ${r.lastSupplierName}`
@@ -538,19 +538,19 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                         </div>
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums">
-                        <span className="font-semibold text-[#15221c]">
+                        <span className="font-semibold text-foreground">
                           {formatIndonesianNumber(r.currentStockBase, 0)}
                         </span>{" "}
                         / {r.stockMinimum} {r.defaultUnitLabel}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-[#4d5d55]">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                         {formatIndonesianNumber(r.soldQtyPeriod, 0)} (
                         {formatIndonesianNumber(r.avgDailySales, 2)}/h)
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-[#3f4f47]">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-foreground-secondary">
                         {r.daysOfSupply ? `${r.daysOfSupply} hari` : "∞"}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-bold tabular-nums text-[#177a52]">
+                      <td className="px-3 py-2.5 text-right font-bold tabular-nums text-primary">
                         {r.suggestedOrderQty} {r.defaultUnitLabel}
                       </td>
                       <td className="px-3 py-2.5">
@@ -569,7 +569,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                               },
                             }))
                           }
-                          className="h-8 bg-[#fafbfa] text-right text-xs tabular-nums"
+                          className="h-8 bg-surface text-right text-xs tabular-nums"
                         />
                       </td>
                       <td className="px-3 py-2.5">
@@ -588,17 +588,17 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                               },
                             }))
                           }
-                          className="h-8 bg-[#fafbfa] text-right text-xs tabular-nums"
+                          className="h-8 bg-surface text-right text-xs tabular-nums"
                         />
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => setDrawerProductId(r.productId)}
-                          className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2.5 text-[11px] font-semibold text-[#15221c] hover:border-[#177a52] hover:bg-[#ebf4ef]"
+                          className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface-subtle px-2.5 text-[11px] font-semibold text-foreground hover:border-primary hover:bg-primary-soft"
                         >
                           <FileClock
-                            className="h-3 w-3 text-[#177a52]"
+                            className="h-3 w-3 text-primary"
                             aria-hidden="true"
                           />
                           Cek Stok
@@ -614,9 +614,9 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
       </div>
 
       {/* Sticky Bottom Settlement Slab untuk Auto-PO */}
-      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#15221c] px-4 py-3 text-[#fafbfa]">
+      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slab px-4 py-3 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#b9cbc1]">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slab-muted">
             RINGKASAN SURAT PESANAN OTOMATIS ({selectedItems.length} ITEM DIPILIH)
           </div>
           <div className="mt-0.5 text-lg font-bold tabular-nums">

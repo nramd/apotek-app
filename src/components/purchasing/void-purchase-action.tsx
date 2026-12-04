@@ -82,7 +82,7 @@ export function VoidPurchaseAction({
       </p>
 
       {error && (
-        <p className="rounded border border-rose-300 bg-white px-3 py-2 text-xs font-medium text-rose-700">
+        <p className="rounded border border-rose-300 bg-surface px-3 py-2 text-xs font-medium text-rose-700">
           {error}
         </p>
       )}

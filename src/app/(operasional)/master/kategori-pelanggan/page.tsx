@@ -24,7 +24,7 @@ export default function MasterKategoriPelangganPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Kategori Pelanggan / Member
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola kode tier keanggotaan (mis. UMUM, MEMBER, VIP) yang dipakai pada profil pasien dan tier harga jual produk.
         </p>
       </div>

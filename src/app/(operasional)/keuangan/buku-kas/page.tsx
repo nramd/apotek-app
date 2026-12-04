@@ -39,7 +39,7 @@ export default function BukuKasPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Buku Kas &amp; Beban Operasional
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Catatan arus kas otomatis dari penjualan/pembelian/pelunasan serta input beban operasional harian apotek.
         </p>
       </div>

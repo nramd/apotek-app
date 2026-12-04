@@ -315,7 +315,7 @@ export function ProductForm({
 
       {/* Seksi 1: Identitas Produk */}
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           1. Identitas & Informasi Farmasi
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
@@ -371,7 +371,7 @@ export function ProductForm({
 
       {/* Seksi 2: Klasifikasi, Rak, Pajak & Kategori */}
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           2. Klasifikasi Obat, Lokasi Rak & Pajak
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
@@ -484,9 +484,9 @@ export function ProductForm({
           />
         </div>
 
-        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+        <div className="mt-4 space-y-2 border-t border-border pt-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-semibold text-foreground-secondary">
               Kategori Produk
             </span>
             <div className="flex items-center gap-1.5">
@@ -517,7 +517,7 @@ export function ProductForm({
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
                     checked
                       ? "border-emerald-300 bg-emerald-50 font-medium text-primary"
-                      : "border-slate-200 bg-slate-50 text-slate-700"
+                      : "border-border bg-surface-subtle text-foreground-secondary"
                   }`}
                 >
                   <input
@@ -541,7 +541,7 @@ export function ProductForm({
 
       {/* Seksi 3: Parameter Harga & Stok */}
       <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
           3. Harga Referensi, HET & Batas Stok
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">

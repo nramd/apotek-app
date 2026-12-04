@@ -312,31 +312,31 @@ function SidebarContent({
   }, [menuQuery, visibleGroups]);
 
   return (
-    <div className="flex h-full flex-col bg-chrome text-chrome-ink">
+    <div className="flex h-full flex-col border-r border-rail-border bg-rail text-rail-ink">
       {/* Brand header */}
-      <div className="px-3.5 pt-3.5 pb-3">
+      <div className="border-b border-rail-border px-4 pb-3.5 pt-4">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 rounded-lg px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-3 rounded-xl px-1 py-1 transition-colors hover:bg-rail-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-accent"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-[#fdfcfa] shadow-[0_2px_8px_rgba(30,79,214,0.35)] ring-1 ring-white/15">
             <Store className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight text-chrome-ink">
+            <p className="truncate text-sm font-bold leading-tight text-rail-ink">
               {apotekName}
             </p>
-            <p className="truncate font-mono text-[11px] text-chrome-muted">
+            <p className="truncate font-mono text-[11px] text-rail-muted">
               ID {apotekCode} · FEFO POS
             </p>
           </div>
         </Link>
 
         {/* Quick menu search */}
-        <div className="relative mt-3">
+        <div className="relative mt-3.5">
           <Search
-            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-chrome-muted"
+            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-rail-muted"
             aria-hidden="true"
           />
           <input
@@ -345,13 +345,13 @@ function SidebarContent({
             onChange={(e) => setMenuQuery(e.target.value)}
             placeholder="Cari fitur disini..."
             aria-label="Cari fitur menu"
-            className="h-8.5 w-full rounded-full border border-chrome-border bg-white pl-8 pr-3 text-xs font-medium text-foreground placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="h-8.5 w-full rounded-[10px] border border-rail-border bg-rail-elevated pl-8 pr-3 text-xs font-medium text-rail-ink placeholder:text-rail-muted transition-colors focus:border-rail-accent focus:outline-none focus:ring-2 focus:ring-rail-accent/25"
           />
         </div>
       </div>
 
       {/* Navigation groups */}
-      <nav className="chrome-scroll flex-1 space-y-1.5 overflow-y-auto px-2.5 pb-4">
+      <nav className="chrome-scroll flex-1 space-y-1.5 overflow-y-auto px-3 py-3.5">
         {filteredGroups.map((group) => {
           const Icon = group.icon;
           const hasChildren = Boolean(group.items && group.items.length > 0);
@@ -369,15 +369,15 @@ function SidebarContent({
                 key={group.id}
                 href={group.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-accent ${
                   active
-                    ? "bg-white text-heading shadow-sm ring-1 ring-chrome-border/70"
-                    : "text-chrome-ink hover:bg-chrome-deep/70"
+                    ? "bg-rail-active text-[#fdfcfa] ring-1 ring-rail-accent/40"
+                    : "text-[#d7d4cc] hover:bg-rail-elevated hover:text-rail-ink"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-primary" : "text-chrome-muted"
+                    active ? "text-rail-accent" : "text-rail-muted"
                   }`}
                   aria-hidden="true"
                 />
@@ -390,7 +390,7 @@ function SidebarContent({
             return (
               <div
                 key={group.id}
-                className="rounded-xl bg-white p-2 text-foreground shadow-[0_4px_14px_rgba(16,73,48,0.08)] ring-1 ring-chrome-border/70"
+                className="rounded-xl bg-[#20222a] p-1.5 text-rail-ink ring-1 ring-white/[0.06]"
               >
                 <button
                   type="button"
@@ -399,22 +399,22 @@ function SidebarContent({
                       expandedGroupId === group.id ? "__none__" : group.id,
                     )
                   }
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs font-bold text-heading hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-bold text-rail-ink transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-accent"
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
-                      className="h-4 w-4 shrink-0 text-primary"
+                      className="h-4 w-4 shrink-0 text-rail-accent"
                       aria-hidden="true"
                     />
                     <span>{group.title}</span>
                   </span>
                   <ChevronDown
-                    className="h-3.5 w-3.5 text-chrome-muted"
+                    className="h-3.5 w-3.5 text-rail-muted"
                     aria-hidden="true"
                   />
                 </button>
 
-                <ul className="mt-1 space-y-0.5 pl-2">
+                <ul className="mt-1 space-y-0.5 px-1 pb-1">
                   {group.items?.map((item) => {
                     const active = isSubItemActive(
                       item.href,
@@ -426,19 +426,27 @@ function SidebarContent({
                         <Link
                           href={item.href}
                           onClick={onNavigate}
-                          className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                          className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-accent ${
                             active
-                              ? "bg-primary-soft font-semibold text-primary"
-                              : "font-medium text-slate-600 hover:bg-surface-subtle hover:text-heading"
+                              ? "bg-rail-active font-semibold text-[#fdfcfa] ring-1 ring-rail-accent/35"
+                              : "font-medium text-[#c8c5bd] hover:bg-white/[0.05] hover:text-rail-ink"
                           }`}
                         >
-                          <span className="truncate">{item.label}</span>
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                                active ? "bg-rail-accent" : "bg-transparent"
+                              }`}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
                           {item.badge && (
                             <span
                               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 active
-                                  ? "bg-primary text-white"
-                                  : "bg-muted text-chrome-muted"
+                                  ? "bg-primary text-[#fdfcfa]"
+                                  : "bg-rail-elevated text-rail-muted"
                               }`}
                             >
                               {item.badge}
@@ -458,17 +466,17 @@ function SidebarContent({
               key={group.id}
               type="button"
               onClick={() => setToggledGroupId(group.id)}
-              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-chrome-ink transition-colors hover:bg-chrome-deep/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-[#d7d4cc] transition-colors hover:bg-rail-elevated hover:text-rail-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-accent"
             >
               <span className="flex items-center gap-2.5">
                 <Icon
-                  className="h-4 w-4 shrink-0 text-chrome-muted"
+                  className="h-4 w-4 shrink-0 text-rail-muted"
                   aria-hidden="true"
                 />
                 <span className="truncate">{group.title}</span>
               </span>
               <ChevronRight
-                className="h-3.5 w-3.5 text-chrome-muted"
+                className="h-3.5 w-3.5 text-rail-muted"
                 aria-hidden="true"
               />
             </button>
@@ -476,7 +484,7 @@ function SidebarContent({
         })}
 
         {filteredGroups.length === 0 && (
-          <p className="px-3 py-4 text-center text-xs text-chrome-muted">
+          <p className="px-3 py-4 text-center text-xs text-rail-muted">
             Menu tidak ditemukan.
           </p>
         )}
@@ -495,7 +503,7 @@ export function AppSidebar(props: SidebarUserProps) {
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Buka navigasi"
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-lg ring-2 ring-white"
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-rail text-rail-ink shadow-lg ring-2 ring-rail-accent/50"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -504,7 +512,7 @@ export function AppSidebar(props: SidebarUserProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#14161b]/55 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 w-64 max-w-[82vw]">
@@ -512,7 +520,7 @@ export function AppSidebar(props: SidebarUserProps) {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup navigasi"
-              className="absolute right-2.5 top-3 rounded-md p-1 text-chrome-muted hover:bg-chrome-deep hover:text-chrome-ink"
+              className="absolute right-2.5 top-3 rounded-md p-1 text-rail-muted hover:bg-rail-elevated hover:text-rail-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -521,7 +529,7 @@ export function AppSidebar(props: SidebarUserProps) {
         </div>
       )}
 
-      <aside className="hidden w-[248px] shrink-0 border-r border-chrome-border lg:block print:hidden">
+      <aside className="hidden w-[256px] shrink-0 lg:block print:hidden">
         <div className="sticky top-0 h-dvh">
           <SidebarContent {...props} />
         </div>

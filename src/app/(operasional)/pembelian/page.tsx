@@ -55,12 +55,12 @@ async function PurchaseListContent({
 
       {/* Ringkasan Pengadaan & Utang Faktur */}
       <div className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
           <div>
-            <div className="text-[11px] font-medium text-[#4d5d55]">
+            <div className="text-[11px] font-medium text-muted-foreground">
               Belanja Bulan Ini ({summary.monthInvoiceCount} faktur)
             </div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums text-[#15221c]">
+            <div className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
               {formatRupiah(summary.monthTotalValue)}
             </div>
           </div>
@@ -88,10 +88,10 @@ async function PurchaseListContent({
 
         <Link
           href="/pembelian/pesanan"
-          className="flex items-center justify-between rounded-xl border border-[#dfe3e0] bg-[#ebf4ef]/60 px-3.5 py-2.5 transition-colors hover:bg-[#ebf4ef]"
+          className="flex items-center justify-between rounded-xl border border-border bg-primary-soft/60 px-3.5 py-2.5 transition-colors hover:bg-primary-soft"
         >
-          <span className="font-medium text-[#126140]">PO Menunggu Terima</span>
-          <span className="text-sm font-bold tabular-nums text-[#177a52]">
+          <span className="font-medium text-primary">PO Menunggu Terima</span>
+          <span className="text-sm font-bold tabular-nums text-primary">
             {summary.openPoCount} PO
           </span>
         </Link>
@@ -112,17 +112,17 @@ export default function PembelianPage(props: PageProps<"/pembelian">) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
             Pembelian &amp; Penerimaan Faktur PBF
           </h1>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="text-xs text-muted-foreground">
             Catat faktur supplier PBF, bentuk batch stok FEFO, hitung pajak &amp; HPP, dan konversi langsung dari Surat Pesanan.
           </p>
         </div>
 
         <Link
           href="/pembelian/baru"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Terima Faktur Baru

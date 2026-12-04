@@ -448,7 +448,7 @@ export function PurchaseForm({
               {lookups.suppliers.length === 0 && (
                 <Link
                   href="/master/kontak/baru?tab=supplier"
-                  className="inline-flex h-8 items-center rounded-lg bg-[#177a52] px-3 font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+                  className="inline-flex h-8 items-center rounded-lg bg-primary px-3 font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
                 >
                   + Tambah Supplier / PBF
                 </Link>
@@ -456,7 +456,7 @@ export function PurchaseForm({
               {lookups.products.length === 0 && (
                 <Link
                   href="/master/produk/baru"
-                  className="inline-flex h-8 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+                  className="inline-flex h-8 items-center rounded-lg border border-border-strong bg-surface px-3 font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   + Tambah Produk
                 </Link>
@@ -481,7 +481,7 @@ export function PurchaseForm({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950">
           <div className="flex items-center gap-2">
             <CheckCircle2
-              className="h-4 w-4 shrink-0 text-[#177a52]"
+              className="h-4 w-4 shrink-0 text-primary"
               aria-hidden="true"
             />
             <span>
@@ -492,20 +492,20 @@ export function PurchaseForm({
           </div>
           <Link
             href="/pembelian/baru"
-            className="rounded-lg border border-emerald-300 bg-[#fafbfa] px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+            className="rounded-lg border border-primary-border bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary hover:text-[#fdfcfa]"
           >
             Lepas PO
           </Link>
         </div>
       ) : openOrders.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-4 py-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#3f4f47]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-4 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground-secondary">
             <FileCheck2
-              className="h-4 w-4 text-[#177a52]"
+              className="h-4 w-4 text-primary"
               aria-hidden="true"
             />
             Ada{" "}
-            <strong className="tabular-nums text-[#15221c]">
+            <strong className="tabular-nums text-foreground">
               {openOrders.length} Surat Pesanan (PO)
             </strong>{" "}
             siap diterima:
@@ -518,7 +518,7 @@ export function PurchaseForm({
                 router.push(`/pembelian/baru?poId=${e.target.value}`);
               }
             }}
-            className="h-8 w-72 bg-[#fafbfa] text-xs"
+            className="h-8 w-72 bg-surface text-xs"
           >
             <option value="">-- Pilih PO untuk isi otomatis --</option>
             {openOrders.map((po) => (
@@ -531,8 +531,8 @@ export function PurchaseForm({
       ) : null}
 
       {/* Seksi Header Faktur */}
-      <section className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
-        <h2 className="mb-3 text-sm font-bold text-[#15221c]">
+      <section className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <h2 className="mb-3 text-sm font-bold text-foreground">
           Informasi Faktur &amp; Supplier PBF
         </h2>
         <div className="grid gap-3 md:grid-cols-4">
@@ -715,13 +715,13 @@ export function PurchaseForm({
       </section>
 
       {/* Seksi Daftar Item 2-Baris Bebas Scroll Horizontal */}
-      <section className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+      <section className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-[#15221c]">
+            <h2 className="text-sm font-bold text-foreground">
               Daftar Obat, Batch &amp; Tanggal Kedaluwarsa ({fields.length} baris)
             </h2>
-            <p className="text-xs text-[#4d5d55]">
+            <p className="text-xs text-muted-foreground">
               Setiap baris membentuk 1 lot stok FEFO, mutasi PURCHASE_IN, dan memperbarui HNA acuan.
             </p>
           </div>
@@ -753,7 +753,7 @@ export function PurchaseForm({
         <div className="relative">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#5b6b63]"
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-quiet"
               aria-hidden="true"
             />
             <Input
@@ -766,22 +766,22 @@ export function PurchaseForm({
                 }
               }}
               placeholder="Cari & tambahkan cepat nama obat, SKU, atau scan barcode (tekan Enter)..."
-              className="bg-[#f7f8f7] pl-9"
+              className="bg-surface-subtle pl-9"
             />
           </div>
           {quickSearchMatches.length > 0 && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5 rounded-lg border border-[#dfe3e0] bg-[#f3f5f3] p-2">
+            <div className="mt-1.5 flex flex-wrap gap-1.5 rounded-lg border border-border bg-surface-subtle p-2">
               {quickSearchMatches.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => appendProductById(m.id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 py-1 text-xs font-semibold text-[#15221c] hover:border-[#177a52] hover:bg-[#ebf4ef]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:border-primary hover:bg-primary-soft"
                 >
-                  <Plus className="h-3 w-3 text-[#177a52]" aria-hidden="true" />
+                  <Plus className="h-3 w-3 text-primary" aria-hidden="true" />
                   <span>{m.name}</span>
                   {m.sku && (
-                    <span className="font-mono text-[10px] text-[#5b6b63]">
+                    <span className="font-mono text-[10px] text-quiet">
                       {m.sku}
                     </span>
                   )}
@@ -808,15 +808,15 @@ export function PurchaseForm({
             return (
               <div
                 key={field.id}
-                className="space-y-2.5 rounded-xl border border-[#dfe3e0] bg-[#f7f8f7] p-3"
+                className="space-y-2.5 rounded-xl border border-border bg-surface-subtle p-3"
               >
                 {/* Baris 1: Produk, Satuan, Qty, Harga Beli, Preview */}
                 <div className="grid gap-2.5 sm:grid-cols-12">
                   <div className="sm:col-span-5">
-                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-foreground-secondary">
                       <span>Item #{index + 1} · Produk</span>
                       {product && (
-                        <span className="font-normal tabular-nums text-[#5b6b63]">
+                        <span className="font-normal tabular-nums text-quiet">
                           HNA Ref: {formatRupiah(product.priceBuyRef)}
                         </span>
                       )}
@@ -849,7 +849,7 @@ export function PurchaseForm({
                           }
                         },
                       })}
-                      className="bg-[#fafbfa]"
+                      className="bg-surface"
                     >
                       {lookups.products.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -861,7 +861,7 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 block text-[11px] font-semibold text-foreground-secondary">
                       Satuan Beli
                     </label>
                     <Select
@@ -881,7 +881,7 @@ export function PurchaseForm({
                           }
                         },
                       })}
-                      className="bg-[#fafbfa]"
+                      className="bg-surface"
                     >
                       {units.map((u) => (
                         <option key={u.id} value={u.id}>
@@ -890,7 +890,7 @@ export function PurchaseForm({
                       ))}
                     </Select>
                     {selectedUnit && !selectedUnit.isDefault && (
-                      <p className="mt-0.5 text-[10px] tabular-nums text-[#5b6b63]">
+                      <p className="mt-0.5 text-[10px] tabular-nums text-quiet">
                         1 {selectedUnit.label} ={" "}
                         {D(selectedUnit.dividend)
                           .div(D(selectedUnit.divisor))
@@ -902,7 +902,7 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-1">
-                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 block text-[11px] font-semibold text-foreground-secondary">
                       Qty
                     </label>
                     <Controller
@@ -924,7 +924,7 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 block text-[11px] font-semibold text-foreground-secondary">
                       Harga Beli / Unit
                     </label>
                     <Controller
@@ -944,23 +944,23 @@ export function PurchaseForm({
                     )}
                   </div>
 
-                  <div className="flex flex-col justify-center rounded-lg border border-[#dfe3e0] bg-[#fafbfa] px-2.5 py-1.5 text-right tabular-nums sm:col-span-2">
-                    <div className="text-xs font-bold text-[#15221c]">
+                  <div className="flex flex-col justify-center rounded-lg border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-2.5 py-1.5 text-right tabular-nums sm:col-span-2">
+                    <div className="text-xs font-bold text-foreground">
                       {formatRupiah(preview?.subtotalDec.toFixed(2) ?? "0")}
                     </div>
-                    <div className="text-[11px] font-medium text-[#177a52]">
+                    <div className="text-[11px] font-medium text-primary">
                       +{preview?.baseQtyStr} (HPP {preview?.cogsStr})
                     </div>
-                    <div className="text-[10px] text-[#5b6b63]">
+                    <div className="text-[10px] text-quiet">
                       Pajak: {preview?.taxStr}
                     </div>
                   </div>
                 </div>
 
                 {/* Baris 2: Batch, ED + Preset, Diskon, Pajak, Hapus */}
-                <div className="grid items-end gap-2.5 border-t border-[#dfe3e0] pt-2 sm:grid-cols-12">
+                <div className="grid items-end gap-2.5 border-t border-border pt-2 sm:grid-cols-12">
                   <div className="sm:col-span-3">
-                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold text-foreground-secondary">
                       <span>No. Batch PBF</span>
                       {isBatchEmpty && (
                         <Badge tone="amber">Wajib</Badge>
@@ -971,7 +971,7 @@ export function PurchaseForm({
                       className={`font-mono ${
                         isBatchEmpty
                           ? "border-amber-400 bg-amber-50/40"
-                          : "bg-[#fafbfa]"
+                          : "bg-surface"
                       }`}
                       {...register(`items.${index}.batchCode`)}
                     />
@@ -983,7 +983,7 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-4">
-                    <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#3f4f47]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-foreground-secondary">
                       <span>Tanggal ED</span>
                       <div className="flex items-center gap-1">
                         {[
@@ -1000,7 +1000,7 @@ export function PurchaseForm({
                                 addDaysToIso(todayStr, preset.days),
                               )
                             }
-                            className="cursor-pointer rounded border border-[#cfd6d2] bg-[#fafbfa] px-1.5 py-0 text-[10px] font-semibold text-[#3f4f47] hover:border-[#177a52] hover:text-[#177a52]"
+                            className="cursor-pointer rounded border border-border-strong bg-surface px-1.5 py-0 text-[10px] font-semibold text-foreground-secondary hover:border-primary hover:text-primary"
                           >
                             {preset.label}
                           </button>
@@ -1009,7 +1009,7 @@ export function PurchaseForm({
                     </div>
                     <Input
                       type="date"
-                      className="bg-[#fafbfa]"
+                      className="bg-surface"
                       {...register(`items.${index}.expireDate`)}
                     />
                     {rowErr?.expireDate?.message && (
@@ -1020,13 +1020,13 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 block text-[11px] font-semibold text-foreground-secondary">
                       Diskon Baris
                     </label>
                     <div className="flex items-center gap-1">
                       <Select
                         aria-label={`Tipe diskon baris ${index + 1}`}
-                        className="w-[68px] shrink-0 bg-[#fafbfa] pl-2 pr-7 bg-[right_0.45rem_center]"
+                        className="w-[68px] shrink-0 bg-surface pl-2 pr-7 bg-[right_0.45rem_center]"
                         {...register(`items.${index}.discountType`)}
                       >
                         <option value={DiscountType.PERCENT}>%</option>
@@ -1060,7 +1060,7 @@ export function PurchaseForm({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-[#3f4f47]">
+                    <label className="mb-1 block text-[11px] font-semibold text-foreground-secondary">
                       Pajak
                     </label>
                     <Controller
@@ -1075,7 +1075,7 @@ export function PurchaseForm({
                               e.target.value === "" ? null : e.target.value,
                             )
                           }
-                          className="bg-[#fafbfa]"
+                          className="bg-surface"
                         >
                           <option value="">Tanpa Pajak</option>
                           {lookups.taxes.map((t) => (
@@ -1111,8 +1111,8 @@ export function PurchaseForm({
 
       {/* Seksi Penyesuaian & Settlement Slab */}
       <section className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4 lg:col-span-7">
-          <h2 className="text-sm font-bold text-[#15221c]">
+        <div className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4 lg:col-span-7">
+          <h2 className="text-sm font-bold text-foreground">
             Penyesuaian Faktur &amp; Lampiran Foto
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -1186,13 +1186,13 @@ export function PurchaseForm({
             <Textarea rows={2} {...register("notes")} />
           </Field>
 
-          <div className="space-y-2 border-t border-[#dfe3e0] pt-2.5">
+          <div className="space-y-2 border-t border-border pt-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#3f4f47]">
+              <span className="text-xs font-medium text-foreground-secondary">
                 Lampiran Foto Faktur ({watchedImages.length}/5)
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 py-1 text-[11px] font-medium text-[#15221c] hover:bg-[#eef1ef]">
-                <ImagePlus className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted">
+                <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 {uploadingImage ? "Mengunggah..." : "Unggah Foto"}
                 <input
                   type="file"
@@ -1208,7 +1208,7 @@ export function PurchaseForm({
                 {watchedImages.map((src, idx) => (
                   <div
                     key={src}
-                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-[#dfe3e0] bg-[#eef1ef]"
+                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-border bg-muted"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -1225,7 +1225,7 @@ export function PurchaseForm({
                         )
                       }
                       aria-label="Hapus foto"
-                      className="absolute right-0.5 top-0.5 rounded-full bg-[#15221c]/80 p-0.5 text-[#fafbfa] hover:bg-[#15221c]"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-slab/80 p-0.5 text-[#fdfcfa] hover:bg-slab"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
                     </button>
@@ -1237,37 +1237,37 @@ export function PurchaseForm({
         </div>
 
         {/* High-Contrast Dark Terminal Settlement Slab */}
-        <div className="flex flex-col justify-between rounded-xl bg-[#15221c] p-4 text-[#fafbfa] lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-xl bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)] lg:col-span-5">
           <div className="space-y-2.5 text-xs">
-            <h2 className="text-sm font-bold text-[#fafbfa]">
+            <h2 className="text-sm font-bold text-[#fdfcfa]">
               Ringkasan Total Faktur
             </h2>
-            <div className="flex justify-between text-[#b9cbc1]">
+            <div className="flex justify-between text-slab-muted">
               <span>Total Produk ({fields.length} baris)</span>
-              <span className="font-semibold tabular-nums text-[#fafbfa]">
+              <span className="font-semibold tabular-nums text-[#fdfcfa]">
                 {formatRupiah(productTotal.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-[#b9cbc1]">
+            <div className="flex justify-between text-slab-muted">
               <span>Diskon Faktur</span>
               <span className="tabular-nums text-rose-300">
                 - {formatRupiah(headerDiscountAmount.toFixed(2))}
               </span>
             </div>
-            <div className="flex justify-between text-[#b9cbc1]">
+            <div className="flex justify-between text-slab-muted">
               <span>Biaya Tambahan</span>
               <span className="tabular-nums">
                 + {formatRupiah(watchedAddCost || "0")}
               </span>
             </div>
-            <div className="flex justify-between text-[#b9cbc1]">
+            <div className="flex justify-between text-slab-muted">
               <span>Cashback</span>
               <span className="tabular-nums text-rose-300">
                 - {formatRupiah(watchedCashback || "0")}
               </span>
             </div>
             <div className="flex items-baseline justify-between border-t border-[#324b3f] pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#b9cbc1]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slab-muted">
                 GRAND TOTAL FAKTUR
               </span>
               <span className="text-[22px] font-bold leading-tight tabular-nums text-emerald-300">
@@ -1276,11 +1276,11 @@ export function PurchaseForm({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-[#21342b] pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-rail-border pt-4">
             <button
               type="button"
               onClick={() => router.push("/pembelian")}
-              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-[#21342b] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#2b4237]"
+              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-slab-elevated px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-[#2b4237]"
             >
               Batal
             </button>
@@ -1291,7 +1291,7 @@ export function PurchaseForm({
                 setValue("status", PurchaseInvoiceStatus.DRAFT);
                 void handleSubmit(onSubmit)();
               }}
-              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-[#21342b] px-3 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#2b4237] disabled:opacity-50"
+              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-slab-elevated px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-[#2b4237] disabled:opacity-50"
             >
               {submitting ? "Memproses..." : "Simpan sebagai Draft"}
             </button>

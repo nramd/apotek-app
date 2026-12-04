@@ -67,7 +67,7 @@ async function ContactListContent({
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Master Kontak
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Kelola Supplier/PBF, Pasien (kode CUS & EMR unik per apotek), serta Dokter (SIP).
           </p>
         </div>

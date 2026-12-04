@@ -30,7 +30,7 @@ export default function AdminTenantsPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Panel Platform SaaS (Manajemen Tenant Apotek)
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola langganan apotek klien, buat akun tenant baru, perpanjang masa aktif, dan atur status akses.
         </p>
       </div>

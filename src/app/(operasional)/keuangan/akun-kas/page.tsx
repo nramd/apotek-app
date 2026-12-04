@@ -30,7 +30,7 @@ export default function AkunKasPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Akun Kas, Rekening Bank &amp; Transfer Saldo
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola saldo kas tunai, rekening bank, dompet digital QRIS/EDC, dan perpindahan dana antar kas.
         </p>
       </div>

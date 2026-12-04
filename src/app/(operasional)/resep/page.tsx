@@ -55,7 +55,7 @@ async function PrescriptionListLoader({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border">
         {statusTabs.map((t) => {
           const active = (query.status ?? "") === t.key;
           return (
@@ -65,7 +65,7 @@ async function PrescriptionListLoader({
               className={`-mb-px border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
                 active
                   ? "border-primary text-primary"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.label}
@@ -91,8 +91,8 @@ async function PrescriptionListLoader({
       ) : (
         <div className="space-y-3">
           <div className="overflow-x-auto erp-card">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2.5">Kode &amp; Tanggal</th>
                   <th className="px-3 py-2.5">Pasien</th>
@@ -103,47 +103,47 @@ async function PrescriptionListLoader({
                   <th className="px-3 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {items.map((rx) => {
                   const st = STATUS_BADGE[rx.handlingStatus];
                   return (
-                    <tr key={rx.id} className="hover:bg-slate-50/80">
+                    <tr key={rx.id} className="hover:bg-surface-subtle/80">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           <Link
                             href={`/resep/${rx.id}`}
-                            className="font-mono font-semibold text-slate-900 hover:text-heading"
+                            className="font-mono font-semibold text-foreground hover:text-heading"
                           >
                             {rx.prescriptionCode}
                           </Link>
                           {rx.hasSipnap && <Badge tone="purple">SIPNAP</Badge>}
                         </div>
-                        <p className="text-[11px] tabular-nums text-slate-400">
+                        <p className="text-[11px] tabular-nums text-quiet">
                           {rx.prescriptionDate} · {rx.name}
                         </p>
                       </td>
-                      <td className="px-3 py-2 font-medium text-slate-800">
+                      <td className="px-3 py-2 font-medium text-foreground">
                         {rx.customerName}
                       </td>
-                      <td className="px-3 py-2 text-slate-700">
+                      <td className="px-3 py-2 text-foreground-secondary">
                         <div>{rx.physicianName}</div>
-                        <div className="font-mono text-[11px] text-slate-400">
+                        <div className="font-mono text-[11px] text-quiet">
                           SIP: {rx.physicianSip}
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-slate-600">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {rx.itemCount} obat · {rx.concoctionCount} racikan
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={st.tone}>{st.label}</Badge>
                       </td>
-                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900">
+                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">
                         {formatRupiah(rx.grandTotal)}
                       </td>
                       <td className="px-3 py-2 text-right">
                         <Link
                           href={`/resep/${rx.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-2 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                         >
                           <Eye className="h-3 w-3" />
                           Detail
@@ -170,7 +170,7 @@ export default function ResepPage(props: PageProps<"/resep">) {
           <h1 className="text-xl font-bold tracking-tight text-heading">
             Pelayanan Resep &amp; Racikan
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Kelola antrean resep dokter (OPEN) dan template racikan tanpa memotong stok sebelum checkout kasir.
           </p>
         </div>
@@ -178,7 +178,7 @@ export default function ResepPage(props: PageProps<"/resep">) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/resep/racikan"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white shadow-2xs transition-colors px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface shadow-2xs transition-colors px-3 text-xs font-semibold text-foreground-secondary hover:bg-surface-subtle"
           >
             <FlaskConical className="h-4 w-4" />
             Template Racikan

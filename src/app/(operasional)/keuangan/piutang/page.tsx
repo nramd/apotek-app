@@ -40,7 +40,7 @@ export default function PiutangUsahaPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Piutang Usaha Pelanggan (Account Receivable)
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Pantau tagihan penjualan kredit, cetak Tanda Terima Penagihan (TTP), terima pelunasan, dan pulihkan limit piutang pelanggan.
         </p>
       </div>

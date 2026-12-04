@@ -133,7 +133,7 @@ export function PayablesManager({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Sisa Utang Usaha
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-amber-700">
@@ -141,7 +141,7 @@ export function PayablesManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Sudah Jatuh Tempo (Overdue)
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
@@ -149,7 +149,7 @@ export function PayablesManager({
           </p>
         </div>
         <div className="erp-card p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Utang Terbayar
           </p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
@@ -216,8 +216,8 @@ export function PayablesManager({
 
       {payingInvoice && (
         <form onSubmit={handleSubmitPayment} className="erp-card p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h2 className="text-sm font-semibold text-foreground">
               Bayar Utang Faktur {payingInvoice.invoiceCode} (
               {payingInvoice.supplierName})
             </h2>
@@ -301,8 +301,8 @@ export function PayablesManager({
 
       {tab === "INVOICES" ? (
         <div className="overflow-x-auto erp-card">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Faktur &amp; Supplier</th>
                 <th className="px-3 py-2.5">Jatuh Tempo</th>
@@ -314,12 +314,12 @@ export function PayablesManager({
                 <th className="px-3 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {filteredInvoices.length === 0 ? (
                 <tr>
                   <td
                     colSpan={8}
-                    className="px-3 py-8 text-center text-xs text-slate-500"
+                    className="px-3 py-8 text-center text-xs text-muted-foreground"
                   >
                     Tidak ada data tagihan utang pembelian kredit.
                   </td>
@@ -328,31 +328,31 @@ export function PayablesManager({
                 filteredInvoices.map((inv) => {
                   const st = STATUS_BADGE[inv.status];
                   return (
-                    <tr key={inv.id} className="hover:bg-slate-50/80">
+                    <tr key={inv.id} className="hover:bg-surface-subtle/80">
                       <td className="px-3 py-2">
-                        <div className="font-mono font-semibold text-slate-900">
+                        <div className="font-mono font-semibold text-foreground">
                           {inv.invoiceCode}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-muted-foreground">
                           {inv.supplierName}
                         </div>
                       </td>
-                      <td className="px-3 py-2 tabular-nums text-slate-600">
+                      <td className="px-3 py-2 tabular-nums text-muted-foreground">
                         <div>{inv.paymentDueDate}</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-quiet">
                           Faktur: {inv.invoiceDate}
                         </div>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {formatRupiah(inv.originalAmount)}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-slate-500">
+                      <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                         {formatRupiah(inv.creditReturnAmount)}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums text-emerald-700">
                         {formatRupiah(inv.paidAmount)}
                       </td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums text-slate-900">
+                      <td className="px-3 py-2 text-right font-bold tabular-nums text-foreground">
                         {formatRupiah(inv.remainingAmount)}
                       </td>
                       <td className="px-3 py-2">
@@ -378,8 +378,8 @@ export function PayablesManager({
         </div>
       ) : (
         <div className="overflow-x-auto erp-card">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">No. Bukti</th>
                 <th className="px-3 py-2.5">Tanggal</th>
@@ -389,37 +389,37 @@ export function PayablesManager({
                 <th className="px-3 py-2.5 text-right">Nominal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {payments.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-3 py-8 text-center text-xs text-slate-500"
+                    className="px-3 py-8 text-center text-xs text-muted-foreground"
                   >
                     Belum ada riwayat pembayaran utang.
                   </td>
                 </tr>
               ) : (
                 payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/80">
-                    <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                  <tr key={p.id} className="hover:bg-surface-subtle/80">
+                    <td className="px-3 py-2 font-mono font-semibold text-foreground">
                       {p.code}
                     </td>
-                    <td className="px-3 py-2 tabular-nums text-slate-600">
+                    <td className="px-3 py-2 tabular-nums text-muted-foreground">
                       {p.paymentDate}
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-mono text-slate-900">
+                      <div className="font-mono text-foreground">
                         {p.invoiceCode}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-muted-foreground">
                         {p.supplierName}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-slate-700">
+                    <td className="px-3 py-2 text-foreground-secondary">
                       {p.cashAccountName}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="px-3 py-2 text-muted-foreground">
                       {p.paymentMethod}
                       {p.referenceNo ? ` · ${p.referenceNo}` : ""}
                     </td>

@@ -128,7 +128,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
         <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           {/* Kiri: Rekap Sesi Aktif */}
           <section className="erp-card p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-base font-bold text-heading">
@@ -136,14 +136,14 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                   </span>
                   <Badge tone="emerald">SHIFT AKTIF</Badge>
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Dibuka oleh <span className="font-semibold">{active.session.openedById}</span> ·{" "}
                   {formatWibDateTime(active.session.openedAt)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[11px] text-slate-500">Total Transaksi</p>
-                <p className="text-lg font-bold tabular-nums text-slate-900">
+                <p className="text-[11px] text-muted-foreground">Total Transaksi</p>
+                <p className="text-lg font-bold tabular-nums text-foreground">
                   {active.transactionCount} struk
                 </p>
               </div>
@@ -151,13 +151,13 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-lg bg-surface-subtle p-3">
-                <p className="text-[11px] font-medium text-slate-500">Modal Awal</p>
-                <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
+                <p className="text-[11px] font-medium text-muted-foreground">Modal Awal</p>
+                <p className="mt-1 text-base font-bold tabular-nums text-foreground">
                   {formatRupiah(active.session.openingCash)}
                 </p>
               </div>
               <div className="rounded-lg bg-surface-subtle p-3">
-                <p className="text-[11px] font-medium text-slate-500">Omzet Shift</p>
+                <p className="text-[11px] font-medium text-muted-foreground">Omzet Shift</p>
                 <p className="mt-1 text-base font-bold tabular-nums text-primary">
                   {formatRupiah(active.grossSales)}
                 </p>
@@ -177,7 +177,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                 <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
                   1. Kas Fisik Laci (Tunai)
                 </h3>
-                <div className="divide-y divide-slate-100 rounded-lg border border-emerald-200 bg-emerald-50/40">
+                <div className="divide-y divide-border rounded-lg border border-emerald-200 bg-emerald-50/40">
                   {active.channelTotals
                     .filter((ch) => ch.channelId === "PETTYCASH")
                     .map((ch) => (
@@ -185,7 +185,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                         key={ch.channelId}
                         className="flex items-center justify-between px-3 py-2 text-xs"
                       >
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-foreground">
                           {ch.label}
                         </span>
                         <span className="font-bold tabular-nums text-emerald-800">
@@ -194,7 +194,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                       </div>
                     ))}
                   <div className="flex items-center justify-between px-3 py-2 text-xs">
-                    <span className="font-medium text-slate-600">
+                    <span className="font-medium text-muted-foreground">
                       Total Kembalian Tunai Diberikan
                     </span>
                     <span className="font-semibold tabular-nums text-rose-700">
@@ -218,7 +218,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                     )}
                   </span>
                 </div>
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                <div className="divide-y divide-border rounded-lg border border-border">
                   {active.channelTotals
                     .filter((ch) => ch.channelId !== "PETTYCASH")
                     .map((ch) => (
@@ -226,10 +226,10 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                         key={ch.channelId}
                         className="flex items-center justify-between px-3 py-2 text-xs"
                       >
-                        <span className="font-medium text-slate-700">
+                        <span className="font-medium text-foreground-secondary">
                           {ch.label}
                         </span>
-                        <span className="font-semibold tabular-nums text-slate-900">
+                        <span className="font-semibold tabular-nums text-foreground">
                           {formatRupiah(ch.amount)}
                         </span>
                       </div>
@@ -241,14 +241,14 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
 
           {/* Kanan: Form Tutup Shift */}
           <form onSubmit={handleCloseSession} className="erp-card p-5 space-y-4">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2 border-b border-border pb-3">
               <Lock className="h-4 w-4 text-rose-600" />
               <h2 className="text-sm font-bold text-heading">
                 Tutup Sesi Kasir ({active.session.code})
               </h2>
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Hitung uang tunai fisik di laci kasir. Sistem otomatis menghitung selisih terhadap modal awal + pembayaran tunai - kembalian.
             </p>
 
@@ -259,15 +259,15 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
               />
             </Field>
 
-            <div className="rounded-lg border border-slate-200 bg-surface-subtle p-3 text-xs space-y-1">
-              <div className="flex justify-between text-slate-600">
+            <div className="rounded-lg border border-border bg-surface-subtle p-3 text-xs space-y-1">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Ekspektasi Sistem</span>
                 <span className="font-semibold tabular-nums">
                   {formatRupiah(active.expectedDrawerCash)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-700">Selisih Kas (Variance)</span>
+                <span className="font-semibold text-foreground-secondary">Selisih Kas (Variance)</span>
                 <span
                   className={`font-bold tabular-nums ${
                     liveVariance.eq(0)
@@ -305,13 +305,13 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
         </div>
       ) : (
         <form onSubmit={handleOpenSession} className="erp-card max-w-xl p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2 border-b border-border pb-3">
             <PlayCircle className="h-5 w-5 text-primary" />
             <div>
               <h2 className="text-sm font-bold text-heading">
                 Buka Sesi Kasir Baru
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Saat ini tidak ada sesi aktif. Buka sesi untuk mengaktifkan Kasir POS.
               </p>
             </div>
@@ -339,7 +339,7 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
 
       {/* Riwayat Shift */}
       <section className="erp-card overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-slate-100 bg-surface-subtle px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-border bg-surface-subtle px-4 py-3">
           <Receipt className="h-4 w-4 text-primary" />
           <h2 className="text-xs font-bold uppercase tracking-wider text-heading">
             Riwayat 30 Sesi Kasir Terakhir
@@ -347,8 +347,8 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Kode Sesi</th>
                 <th className="px-3 py-2.5">Status</th>
@@ -361,10 +361,10 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                 <th className="px-3 py-2.5 text-right">Selisih</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {initial.history.map((s) => (
                 <tr key={s.id} className="hover:bg-surface-subtle/60">
-                  <td className="px-3 py-2.5 font-mono font-bold text-slate-900">
+                  <td className="px-3 py-2.5 font-mono font-bold text-foreground">
                     {s.code}
                   </td>
                   <td className="px-3 py-2.5">
@@ -372,10 +372,10 @@ export function SessionManager({ initial }: { initial: SessionDashboardDto }) {
                       {s.isClosed ? "Ditutup" : "Aktif"}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 tabular-nums text-muted-foreground">
                     {formatWibDateTime(s.openedAt)}
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 tabular-nums text-muted-foreground">
                     {formatWibDateTime(s.closedAt)}
                   </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">

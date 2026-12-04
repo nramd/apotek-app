@@ -49,7 +49,7 @@ export function ContactFilters({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border">
         {TABS.map((tab) => {
           const isActive = tab.key === activeTab;
           return (
@@ -59,7 +59,7 @@ export function ContactFilters({
               className={`-mb-px border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
                 isActive
                   ? "border-primary text-primary"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -76,7 +76,7 @@ export function ContactFilters({
         className="erp-card p-3"
       >
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -91,7 +91,7 @@ export function ContactFilters({
                 pushSearch("");
               }}
               aria-label="Hapus pencarian"
-              className="absolute right-2 top-2.5 text-slate-400 hover:text-slate-700"
+              className="absolute right-2 top-2.5 text-quiet hover:text-foreground-secondary"
             >
               <X className="h-4 w-4" />
             </button>

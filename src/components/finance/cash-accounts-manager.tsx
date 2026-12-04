@@ -217,7 +217,7 @@ export function CashAccountsManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 erp-card p-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Saldo Kas &amp; Bank Aktif
           </p>
           <p className="text-2xl font-bold tabular-nums text-primary">
@@ -291,7 +291,7 @@ export function CashAccountsManager({
 
       {showTransferForm && (
         <form onSubmit={handleTransfer} className="erp-card p-4 space-y-3">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <ArrowRightLeft className="h-4 w-4 text-primary" />
             Transfer / Setor Saldo Antar Akun Kas
           </h2>
@@ -355,7 +355,7 @@ export function CashAccountsManager({
 
       {showAccountForm && (
         <form onSubmit={handleSaveAccount} className="erp-card p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             {editingId ? "Edit Akun Kas / Bank" : "Tambah Akun Kas / Bank Baru"}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -470,8 +470,8 @@ export function CashAccountsManager({
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-slate-900">{acc.name}</p>
-                  <p className="font-mono text-[11px] text-slate-500">
+                  <p className="text-sm font-bold text-foreground">{acc.name}</p>
+                  <p className="font-mono text-[11px] text-muted-foreground">
                     {acc.code} · {TYPE_LABEL[acc.accountType]}
                   </p>
                 </div>
@@ -488,13 +488,13 @@ export function CashAccountsManager({
             </div>
 
             <div>
-              <p className="text-[11px] text-slate-500">Saldo Saat Ini</p>
+              <p className="text-[11px] text-muted-foreground">Saldo Saat Ini</p>
               <p className="text-xl font-bold tabular-nums text-heading">
                 {formatRupiah(acc.currentBalance)}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground">
               <span className="truncate">
                 {acc.bankName || acc.accountNumber
                   ? `${acc.bankName ?? ""} ${acc.accountNumber ?? ""}`.trim()

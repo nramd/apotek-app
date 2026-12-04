@@ -87,8 +87,8 @@ export function PaymentMethodsForm({
       )}
 
       <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-slate-200 text-xs">
-          <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">Kanal Sistem</th>
               <th className="px-3 py-2.5">Label Tampilan</th>
@@ -97,7 +97,7 @@ export function PaymentMethodsForm({
               <th className="px-3 py-2.5">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {rows.map((row, idx) => {
               const isCredit = row.channelId === PaymentChannelId.CREDIT;
               return (
@@ -119,7 +119,7 @@ export function PaymentMethodsForm({
                   </td>
                   <td className="px-3 py-2.5">
                     {isCredit ? (
-                      <span className="text-[11px] italic text-slate-500">
+                      <span className="text-[11px] italic text-muted-foreground">
                         Piutang Usaha (AR) — masuk kas saat pelunasan
                       </span>
                     ) : (

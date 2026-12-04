@@ -24,7 +24,7 @@ export default function MasterKategoriPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Kategori Produk
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Kelola kelompok farmakologi atau kategori produk untuk pengelompokan katalog dan filter laporan.
         </p>
       </div>

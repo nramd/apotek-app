@@ -271,7 +271,7 @@ export function TransferManager({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-foreground-secondary">
                 Daftar Batch Dipindahkan {loadingLots ? "(Memuat...)" : ""}
               </span>
               <Button
@@ -300,7 +300,7 @@ export function TransferManager({
             </div>
 
             {lots.length === 0 ? (
-              <p className="rounded-lg bg-surface-subtle p-3 text-xs text-slate-500">
+              <p className="rounded-lg bg-surface-subtle p-3 text-xs text-muted-foreground">
                 Tidak ada batch stok tersedia di gudang asal.
               </p>
             ) : (
@@ -310,7 +310,7 @@ export function TransferManager({
                   return (
                     <div
                       key={line.key}
-                      className="grid gap-2 rounded-lg border border-slate-200 p-2.5 md:grid-cols-[2.2fr_140px_130px_40px]"
+                      className="grid gap-2 rounded-lg border border-border p-2.5 md:grid-cols-[2.2fr_140px_130px_40px]"
                     >
                       <Select
                         value={line.sourceStockLotId}
@@ -417,8 +417,8 @@ export function TransferManager({
       {/* Tabel Riwayat Mutasi */}
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-xs">
-            <thead className="border-b border-slate-200/80 bg-white text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Kode &amp; Tanggal</th>
                 <th className="px-3 py-2.5">Asal &rarr; Tujuan</th>
@@ -428,10 +428,10 @@ export function TransferManager({
                 <th className="px-3 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
                     Belum ada riwayat perpindahan stok antar gudang.
                   </td>
                 </tr>
@@ -441,20 +441,20 @@ export function TransferManager({
                   return (
                     <tr key={trf.id} className="hover:bg-surface-subtle/70">
                       <td className="px-3 py-2.5">
-                        <div className="font-mono font-bold text-slate-900">
+                        <div className="font-mono font-bold text-foreground">
                           {trf.code}
                         </div>
-                        <div className="text-[11px] tabular-nums text-slate-400">
+                        <div className="text-[11px] tabular-nums text-quiet">
                           {trf.transferDate.slice(0, 10)}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-slate-800">
+                      <td className="px-3 py-2.5 font-medium text-foreground">
                         {trf.fromWarehouseName} &rarr; {trf.toWarehouseName}
                       </td>
                       <td className="px-3 py-2.5">
                         <Badge tone={st.tone}>{st.label}</Badge>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600">
+                      <td className="px-3 py-2.5 text-muted-foreground">
                         {trf.items
                           .map(
                             (it) =>
@@ -487,7 +487,7 @@ export function TransferManager({
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-quiet">
                             {trf.completedAt ? "Final" : "Batal"}
                           </span>
                         )}

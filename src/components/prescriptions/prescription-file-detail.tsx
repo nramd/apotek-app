@@ -111,7 +111,7 @@ export function PrescriptionFileDetailView({
       <div className="flex flex-wrap items-start justify-between gap-3 erp-card p-4 text-xs">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-base font-bold text-slate-900">
+            <span className="font-mono text-base font-bold text-foreground">
               {file.prescriptionCode}
             </span>
             <Badge tone={file.iterRx > 1 ? "purple" : "slate"}>
@@ -132,12 +132,12 @@ export function PrescriptionFileDetailView({
             </Badge>
             {file.hasSipnap && <Badge tone="purple">SIPNAP</Badge>}
           </div>
-          <p className="text-slate-700">
+          <p className="text-foreground-secondary">
             Pasien: <b>{file.customerName}</b>{" "}
             {file.customerAddress ? `(${file.customerAddress})` : ""} · Tanggal:{" "}
             {file.prescriptionDate}
           </p>
-          <p className="text-slate-700">
+          <p className="text-foreground-secondary">
             Dokter: <b>{file.physicianName}</b> · SIP:{" "}
             <span className="font-mono">{file.physicianSip}</span>
           </p>
@@ -166,12 +166,12 @@ export function PrescriptionFileDetailView({
 
       {/* Progres Kuota Iter per Obat */}
       <section className="erp-card p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-foreground">
           Daftar Obat &amp; Progres Kuota Iter
         </h2>
-        <div className="overflow-x-auto rounded-md border border-slate-200">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+        <div className="overflow-x-auto rounded-md border border-border">
+          <table className="min-w-full divide-y divide-border text-xs">
+            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">Produk</th>
                 <th className="px-3 py-2">Golongan</th>
@@ -183,10 +183,10 @@ export function PrescriptionFileDetailView({
                 <th className="px-3 py-2">Signa</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {file.items.map((it) => (
                 <tr key={it.id}>
-                  <td className="px-3 py-2 font-semibold text-slate-900">
+                  <td className="px-3 py-2 font-semibold text-foreground">
                     {it.productName}
                   </td>
                   <td className="px-3 py-2">
@@ -207,7 +207,7 @@ export function PrescriptionFileDetailView({
                   <td className="px-3 py-2">
                     <Badge tone="slate">{it.copyStatusLabel}</Badge>
                   </td>
-                  <td className="px-3 py-2 text-slate-600">{it.text ?? "-"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{it.text ?? "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -217,7 +217,7 @@ export function PrescriptionFileDetailView({
 
       {canRedeemMore && (
         <form onSubmit={handleRedeem} className="erp-card p-4 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             Tebus Bertahap (Buat Antrean Resep ke Kasir POS)
           </h2>
 
@@ -237,21 +237,21 @@ export function PrescriptionFileDetailView({
             </Field>
           </div>
 
-          <div className="overflow-x-auto rounded-md border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+          <div className="overflow-x-auto rounded-md border border-border">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2">Produk</th>
                   <th className="px-3 py-2 text-right">Sisa Bisa Ditebus</th>
                   <th className="px-3 py-2 w-36">Qty Tebus Sekarang</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {file.items
                   .filter((it) => D(it.remainingQty).gt(0))
                   .map((it) => (
                     <tr key={it.id}>
-                      <td className="px-3 py-2 font-semibold text-slate-900">
+                      <td className="px-3 py-2 font-semibold text-foreground">
                         {it.productName} ({it.packagingUnitLabel})
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
@@ -293,17 +293,17 @@ export function PrescriptionFileDetailView({
 
       {/* Riwayat Resep Turunan */}
       <section className="erp-card p-4 space-y-2">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-foreground">
           Riwayat Antrean / Penebusan Resep ({file.prescriptions.length})
         </h2>
         {file.prescriptions.length === 0 ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Belum ada penebusan yang dibuat dari berkas ini.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-md border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase text-slate-500">
+          <div className="overflow-x-auto rounded-md border border-border">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2">No. Antrean Resep</th>
                   <th className="px-3 py-2">Tanggal</th>
@@ -312,10 +312,10 @@ export function PrescriptionFileDetailView({
                   <th className="px-3 py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {file.prescriptions.map((rx) => (
                   <tr key={rx.id}>
-                    <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                    <td className="px-3 py-2 font-mono font-semibold text-foreground">
                       {rx.prescriptionCode}
                     </td>
                     <td className="px-3 py-2 tabular-nums">
@@ -341,7 +341,7 @@ export function PrescriptionFileDetailView({
                     <td className="px-3 py-2 text-right">
                       <Link
                         href={`/resep/${rx.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-foreground-secondary hover:bg-surface-subtle"
                       >
                         <Eye className="h-3 w-3" />
                         Buka Resep

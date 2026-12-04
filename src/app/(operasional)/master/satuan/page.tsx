@@ -24,7 +24,7 @@ export default function MasterSatuanPage() {
         <h1 className="text-xl font-bold tracking-tight text-heading">
           Master Satuan Kemasan
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Katalog satuan baku (Strip, Box, Botol, Tablet, Tube, dll.) yang muncul sebagai rekomendasi saat input multi-satuan produk.
         </p>
       </div>

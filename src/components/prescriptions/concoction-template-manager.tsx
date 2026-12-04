@@ -104,10 +104,10 @@ export function ConcoctionTemplateManager({
         className="space-y-4 erp-card p-4"
       >
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             Buat Template Racikan Baru
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Template master tidak memotong stok gudang; bahan dihitung per 1 satuan hasil racikan.
           </p>
         </div>
@@ -156,7 +156,7 @@ export function ConcoctionTemplateManager({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-semibold text-foreground-secondary">
               Komposisi Bahan (per 1 unit hasil)
             </span>
             <Button
@@ -186,7 +186,7 @@ export function ConcoctionTemplateManager({
               return (
                 <div
                   key={f.id}
-                  className="grid items-start gap-2 rounded-md border border-slate-200 bg-slate-50/50 p-2 sm:grid-cols-[1.5fr_1fr_0.9fr_auto]"
+                  className="grid items-start gap-2 rounded-md border border-border bg-surface-subtle/50 p-2 sm:grid-cols-[1.5fr_1fr_0.9fr_auto]"
                 >
                   <Select
                     {...register(`ingredients.${idx}.productId`, {
@@ -248,11 +248,11 @@ export function ConcoctionTemplateManager({
       </form>
 
       <div className="space-y-3 erp-card p-4">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-foreground">
           Daftar Template Racikan ({templates.length})
         </h2>
         {templates.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
+          <p className="rounded-md border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
             Belum ada template racikan tersimpan.
           </p>
         ) : (
@@ -260,15 +260,15 @@ export function ConcoctionTemplateManager({
             {templates.map((tpl) => (
               <div
                 key={tpl.id}
-                className="rounded-md border border-slate-200 p-3 text-xs"
+                className="rounded-md border border-border p-3 text-xs"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-foreground">
                       {tpl.name} ({tpl.outputPackagingName})
                     </p>
                     {tpl.notes && (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-muted-foreground">
                         Signa: {tpl.notes}
                       </p>
                     )}
@@ -281,7 +281,7 @@ export function ConcoctionTemplateManager({
                     <Trash2 className="h-3.5 w-3.5 text-rose-600" />
                   </Button>
                 </div>
-                <ul className="mt-2 space-y-0.5 border-t border-slate-100 pt-1.5 text-[11px] text-slate-600">
+                <ul className="mt-2 space-y-0.5 border-t border-border pt-1.5 text-[11px] text-muted-foreground">
                   {tpl.ingredients.map((ing) => (
                     <li key={ing.id}>
                       • {ing.productName}:{" "}

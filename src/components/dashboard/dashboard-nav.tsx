@@ -40,10 +40,10 @@ const TABS: {
 
 export function DashboardNav({ active }: { active: DashboardKey }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e0] pb-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-3">
       <nav
         aria-label="Navigasi Dashboard Operasional"
-        className="inline-flex flex-wrap rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5 text-xs"
+        className="inline-flex flex-wrap rounded-[11px] border border-border bg-muted p-1 text-xs"
       >
         {TABS.map((t) => {
           const Icon = t.icon;
@@ -52,10 +52,10 @@ export function DashboardNav({ active }: { active: DashboardKey }) {
             <Link
               key={t.key}
               href={t.href}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-3 font-semibold transition-colors ${
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-lg px-3 font-semibold transition-all ${
                 isActive
-                  ? "bg-[#177a52] text-[#fafbfa]"
-                  : "text-[#4d5d55] hover:text-[#15221c]"
+                  ? "bg-surface text-primary shadow-xs ring-1 ring-border"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,23 +68,23 @@ export function DashboardNav({ active }: { active: DashboardKey }) {
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <Link
           href="/laporan?tab=laba-rugi"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
         >
-          <BarChart3 className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+          <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           Laba-Rugi
         </Link>
         <Link
           href="/analisis/defecta"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
         >
-          <ShoppingBag className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+          <ShoppingBag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           Defecta &amp; PO
         </Link>
         <Link
           href="/analisis/pareto"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-2.5 font-semibold text-[#15221c] transition-colors hover:bg-[#eef1ef]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
         >
-          <TrendingUp className="h-3.5 w-3.5 text-[#177a52]" aria-hidden="true" />
+          <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           Pareto A-B-C
         </Link>
       </div>

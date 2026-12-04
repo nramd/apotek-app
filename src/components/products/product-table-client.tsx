@@ -54,7 +54,7 @@ export function ProductTableClient({
         action={
           <Link
             href="/master/produk/baru"
-            className="inline-flex h-9 items-center rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] transition-colors hover:bg-[#126140]"
+            className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
           >
             + Tambah Produk Baru
           </Link>
@@ -65,9 +65,9 @@ export function ProductTableClient({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
-        <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-          <thead className="bg-[#f3f5f3] text-left text-[11px] font-bold uppercase tracking-wider text-[#4d5d55]">
+      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3.5 py-2.5">Obat &amp; Zat Aktif</th>
               <th className="px-3 py-2.5">Golongan</th>
@@ -78,7 +78,7 @@ export function ProductTableClient({
               <th className="px-3.5 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#dfe3e0]">
+          <tbody className="divide-y divide-border">
             {items.map((item) => {
               const marginPct = computeMarginPercent(
                 item.priceBuyRef,
@@ -92,14 +92,14 @@ export function ProductTableClient({
               return (
                 <tr
                   key={item.id}
-                  className="transition-colors hover:bg-[#f7f8f7]"
+                  className="transition-colors hover:bg-surface-subtle"
                 >
                   {/* 1. Obat & Zat Aktif + SKU/Rak */}
                   <td className="px-3.5 py-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Link
                         href={`/master/produk/${item.id}`}
-                        className="font-semibold text-[#15221c] hover:text-[#177a52]"
+                        className="font-semibold text-foreground hover:text-primary"
                       >
                         {item.name}
                       </Link>
@@ -111,13 +111,13 @@ export function ProductTableClient({
                       )}
                       {!item.allowedToSell && <Badge tone="slate">Non-aktif</Badge>}
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#4d5d55]">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
                       {item.zatAktif && <span>{item.zatAktif}</span>}
-                      <span className="font-mono text-[#5b6b63]">
+                      <span className="font-mono text-quiet">
                         {item.sku ?? "-"}
                       </span>
                       {item.rackLocationName && (
-                        <span className="rounded border border-[#dfe3e0] bg-[#eef1ef] px-1.5 py-0 text-[10px] font-medium text-[#3f4f47]">
+                        <span className="rounded border border-border bg-muted px-1.5 py-0 text-[10px] font-medium text-foreground-secondary">
                           {item.rackLocationName.toLowerCase().startsWith("rak")
                             ? item.rackLocationName
                             : `Rak ${item.rackLocationName}`}
@@ -146,14 +146,14 @@ export function ProductTableClient({
                           <span
                             key={u.label}
                             title={u.ratioLabel}
-                            className="rounded border border-[#dfe3e0] bg-[#eef1ef] px-1.5 py-0.5 text-[10px] font-medium text-[#3f4f47]"
+                            className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground-secondary"
                           >
                             {formatIndonesianNumber(u.qty, 2)} {u.label}
                           </span>
                         ))}
                       </div>
                     )}
-                    <div className="mt-0.5 text-[10px] text-[#5b6b63]">
+                    <div className="mt-0.5 text-[10px] text-quiet">
                       {item.activeBatchCount > 0
                         ? `${item.activeBatchCount} batch aktif`
                         : `Min stok: ${item.stockMinimum}`}
@@ -177,20 +177,20 @@ export function ProductTableClient({
                         />
                       </button>
                     ) : (
-                      <span className="text-[11px] text-[#5b6b63]">Belum ada batch</span>
+                      <span className="text-[11px] text-quiet">Belum ada batch</span>
                     )}
                   </td>
 
                   {/* 5. HNA / HPP */}
                   <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
-                    <div className="font-semibold text-[#15221c]">
+                    <div className="font-semibold text-foreground">
                       {formatRupiah(item.priceBuyRef)}
                     </div>
-                    <div className="text-[10px] text-[#5b6b63]">
+                    <div className="text-[10px] text-quiet">
                       / {item.defaultUnitLabel}
                     </div>
                     {showHpp && item.latestUnitCost && (
-                      <div className="text-[10px] text-[#4d5d55]">
+                      <div className="text-[10px] text-muted-foreground">
                         HPP Lot: {formatRupiah(item.latestUnitCost)}
                       </div>
                     )}
@@ -198,22 +198,22 @@ export function ProductTableClient({
 
                   {/* 6. Harga Jual & Margin */}
                   <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
-                    <div className="font-bold text-[#15221c]">
+                    <div className="font-bold text-foreground">
                       {item.baseSellPrice ? formatRupiah(item.baseSellPrice) : "-"}
                       {item.baseSellPrice && (
-                        <span className="text-[10px] font-normal text-[#5b6b63]">
+                        <span className="text-[10px] font-normal text-quiet">
                           {" "}
                           / {item.defaultUnitLabel}
                         </span>
                       )}
                     </div>
                     {item.largestSellPrice && item.largestUnitLabel && (
-                      <div className="text-[11px] text-[#4d5d55]">
+                      <div className="text-[11px] text-muted-foreground">
                         {formatRupiah(item.largestSellPrice)} / {item.largestUnitLabel}
                       </div>
                     )}
                     {marginPct !== null && (
-                      <div className="text-[10px] font-semibold text-[#177a52]">
+                      <div className="text-[10px] font-semibold text-primary">
                         Margin +{marginPct}%
                       </div>
                     )}
@@ -227,14 +227,14 @@ export function ProductTableClient({
                         onClick={() =>
                           setDrawerState({ productId: item.id, tab: "mutations" })
                         }
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfd6d2] bg-[#f7f8f7] px-2.5 text-[11px] font-semibold text-[#15221c] transition-colors hover:border-[#177a52] hover:bg-[#ebf4ef] hover:text-[#126140]"
+                        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface-subtle px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary"
                       >
-                        <FileClock className="h-3 w-3 text-[#177a52]" aria-hidden="true" />
+                        <FileClock className="h-3 w-3 text-primary" aria-hidden="true" />
                         Kartu Stok
                       </button>
                       <Link
                         href={`/master/produk/${item.id}`}
-                        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-[#dfe3e0] bg-[#fafbfa] px-2 text-[11px] font-medium text-[#3f4f47] transition-colors hover:bg-[#eef1ef]"
+                        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-2 text-[11px] font-medium text-foreground-secondary transition-colors hover:bg-muted"
                       >
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         Edit

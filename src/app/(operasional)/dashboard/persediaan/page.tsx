@@ -36,20 +36,20 @@ async function InventoryDashboardLoader({
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] px-3.5 py-2.5 text-xs">
-        <p className="text-[#4d5d55]">
+    <div className="space-y-5">
+      <div className="erp-card flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs">
+        <p className="text-muted-foreground">
           Valuasi persediaan dihitung dari saldo lot aktif &times; HPP aktual batch FEFO.
         </p>
-        <div className="inline-flex rounded-lg border border-[#dfe3e0] bg-[#eef1ef] p-0.5">
+        <div className="inline-flex rounded-[10px] border border-border bg-muted p-0.5">
           {[7, 14, 30].map((opt) => (
             <Link
               key={opt}
               href={`/dashboard/persediaan?days=${opt}`}
-              className={`inline-flex h-7 items-center rounded-md px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
                 days === opt
-                  ? "bg-[#177a52] text-[#fafbfa]"
-                  : "text-[#4d5d55] hover:text-[#15221c]"
+                  ? "bg-primary text-[#fdfcfa]"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {opt} Hari
@@ -58,25 +58,25 @@ async function InventoryDashboardLoader({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-[#15221c] p-4 text-[#fafbfa]">
-          <p className="text-[11px] font-medium text-[#b9cbc1]">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+          <p className="text-[11px] font-medium text-slab-muted">
             Nilai Aset Stok Saat Ini
           </p>
-          <p className="mt-1 text-[22px] font-bold leading-tight tabular-nums text-emerald-300">
+          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-[#fdfcfa]">
             {formatRupiah(data.kpis.currentStockValue)}
           </p>
-          <p className="mt-1 text-[11px] tabular-nums text-[#b9cbc1]">
+          <p className="mt-2 text-[11px] tabular-nums text-emerald-300">
             {data.kpis.activeSkuCount} SKU aktif terdaftar
           </p>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+        <div className="erp-card flex flex-col justify-between border-amber-200 bg-status-warning-soft/55 p-5">
           <div>
             <p className="text-[11px] font-medium text-amber-900">
               SKU Defecta / Stok Menipis
             </p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-amber-800">
+            <p className="mt-1.5 text-xl font-bold tabular-nums text-status-warning">
               {data.kpis.lowStockSkuCount} SKU
             </p>
           </div>
@@ -88,12 +88,12 @@ async function InventoryDashboardLoader({
           </Link>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+        <div className="erp-card flex flex-col justify-between border-rose-200 bg-status-danger-soft/55 p-5">
           <div>
             <p className="text-[11px] font-medium text-rose-900">
               Nilai Risiko ED &le; 90 Hari ({data.kpis.expiring90DaysLotCount} lot)
             </p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-rose-700">
+            <p className="mt-1.5 text-xl font-bold tabular-nums text-status-danger">
               {formatRupiah(data.kpis.expiring90DaysValue)}
             </p>
           </div>
@@ -105,34 +105,34 @@ async function InventoryDashboardLoader({
           </Link>
         </div>
 
-        <div className="rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
-          <p className="text-[11px] font-medium text-[#4d5d55]">
+        <div className="erp-card p-5">
+          <p className="text-[11px] font-medium text-muted-foreground">
             Kerugian Pemusnahan (30 Hari)
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-[#15221c]">
+          <p className="mt-1.5 text-xl font-bold tabular-nums text-heading">
             {formatRupiah(data.kpis.disposalLoss30Days)}
           </p>
         </div>
       </div>
 
-      <section className="space-y-3 rounded-xl border border-[#dfe3e0] bg-[#fafbfa] p-4">
+      <section className="erp-card space-y-3 p-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#15221c]">
+            <h2 className="text-sm font-bold text-heading">
               Grafik Nilai Stok Harian ({data.days} Hari Terakhir)
             </h2>
-            <p className="text-[11px] text-[#4d5d55]">
+            <p className="text-[11px] text-muted-foreground">
               Rekonstruksi historis dari saldo lot saat ini dan mutasi HPP harian
             </p>
           </div>
           <Link
             href="/laporan?tab=kartu-stok"
-            className="text-xs font-semibold text-[#177a52] hover:underline"
+            className="text-xs font-semibold text-primary hover:underline"
           >
             Buka Kartu Stok &rarr;
           </Link>
         </div>
-        <div className="flex h-48 items-end gap-1.5 border-b border-[#dfe3e0] pb-2 pt-4">
+        <div className="flex h-48 items-end gap-1.5 border-b border-border pb-2 pt-4">
           {data.dailyValueTrend.map((d) => {
             const val = Number(d.stockValue);
             const pct =
@@ -143,15 +143,15 @@ async function InventoryDashboardLoader({
                 className="flex h-full flex-1 flex-col items-center justify-end gap-1"
                 title={`${d.date}: ${formatRupiah(d.stockValue)} (Delta: ${formatRupiah(d.valueDelta)})`}
               >
-                <div className="flex w-full max-w-[34px] flex-1 items-end rounded-md bg-[#eef1ef] p-0.5">
+                <div className="flex w-full max-w-[34px] flex-1 items-end rounded-md bg-muted p-0.5">
                   <div
                     className={`w-full rounded-xs ${
-                      val > 0 ? "bg-[#177a52]" : "bg-[#cfd6d2]"
+                      val > 0 ? "bg-primary" : "bg-border-strong"
                     }`}
                     style={{ height: `${pct}%` }}
                   />
                 </div>
-                <span className="font-mono text-[10px] tabular-nums text-[#5b6b63]">
+                <span className="font-mono text-[10px] tabular-nums text-quiet">
                   {d.label}
                 </span>
               </div>
@@ -161,41 +161,41 @@ async function InventoryDashboardLoader({
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.5fr]">
-        <section className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
-          <div className="border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-2.5">
-            <h2 className="text-sm font-bold text-[#15221c]">
+        <section className="erp-card overflow-hidden">
+          <div className="provenance-band px-4 py-3">
+            <h2 className="text-sm font-bold text-heading">
               Nilai Aset per Gudang
             </h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-              <thead className="bg-[#f7f8f7] text-left text-[11px] font-bold uppercase text-[#4d5d55]">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2">Gudang</th>
-                  <th className="px-3 py-2 text-right">Lot Aktif</th>
-                  <th className="px-3 py-2 text-right">Nilai Stok</th>
+                  <th className="px-3.5 py-2.5">Gudang</th>
+                  <th className="px-3.5 py-2.5 text-right">Lot Aktif</th>
+                  <th className="px-3.5 py-2.5 text-right">Nilai Stok</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#dfe3e0]">
+              <tbody className="divide-y divide-border">
                 {data.warehouseValues.length === 0 ? (
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-3 py-8 text-center text-[#5b6b63]"
+                      className="px-3.5 py-8 text-center text-quiet"
                     >
                       Belum ada stok aktif di gudang.
                     </td>
                   </tr>
                 ) : (
                   data.warehouseValues.map((w) => (
-                    <tr key={w.warehouseId} className="hover:bg-[#f7f8f7]">
-                      <td className="px-3 py-2 font-semibold text-[#15221c]">
+                    <tr key={w.warehouseId} className="hover:bg-surface-subtle">
+                      <td className="px-3.5 py-2.5 font-semibold text-foreground">
                         {w.warehouseName}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-[#4d5d55]">
+                      <td className="px-3.5 py-2.5 text-right tabular-nums text-muted-foreground">
                         {w.lotCount} lot
                       </td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums text-[#15221c]">
+                      <td className="px-3.5 py-2.5 text-right font-bold tabular-nums text-foreground">
                         {formatRupiah(w.stockValue)}
                       </td>
                     </tr>
@@ -206,52 +206,52 @@ async function InventoryDashboardLoader({
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-[#dfe3e0] bg-[#fafbfa]">
-          <div className="flex items-center justify-between border-b border-[#dfe3e0] bg-[#f3f5f3] px-4 py-2.5">
-            <h2 className="text-sm font-bold text-[#15221c]">
+        <section className="erp-card overflow-hidden">
+          <div className="provenance-band flex items-center justify-between px-4 py-3">
+            <h2 className="text-sm font-bold text-heading">
               Top 10 Produk Bernilai Stok Tertinggi
             </h2>
             <Link
               href="/master/produk"
-              className="text-xs font-semibold text-[#177a52] hover:underline"
+              className="text-xs font-semibold text-primary hover:underline"
             >
               Master Obat &rarr;
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#dfe3e0] text-xs">
-              <thead className="bg-[#f7f8f7] text-left text-[11px] font-bold uppercase text-[#4d5d55]">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2">Produk</th>
-                  <th className="px-3 py-2 text-right">Stok Tersisa</th>
-                  <th className="px-3 py-2 text-right">Nilai Stok (HPP)</th>
+                  <th className="px-3.5 py-2.5">Produk</th>
+                  <th className="px-3.5 py-2.5 text-right">Stok Tersisa</th>
+                  <th className="px-3.5 py-2.5 text-right">Nilai Stok (HPP)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#dfe3e0]">
+              <tbody className="divide-y divide-border">
                 {data.topValueProducts.length === 0 ? (
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-3 py-8 text-center text-[#5b6b63]"
+                      className="px-3.5 py-8 text-center text-quiet"
                     >
                       Belum ada produk aktif.
                     </td>
                   </tr>
                 ) : (
                   data.topValueProducts.map((p) => (
-                    <tr key={p.productId} className="hover:bg-[#f7f8f7]">
-                      <td className="px-3 py-2 font-semibold text-[#15221c]">
+                    <tr key={p.productId} className="hover:bg-surface-subtle">
+                      <td className="px-3.5 py-2.5 font-semibold text-foreground">
                         <Link
                           href={`/master/produk/${p.productId}`}
-                          className="hover:text-[#177a52]"
+                          className="hover:text-primary"
                         >
                           {p.productName}
                         </Link>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-[#4d5d55]">
+                      <td className="px-3.5 py-2.5 text-right tabular-nums text-muted-foreground">
                         {formatIndonesianNumber(p.qtyBase, 0)} {p.unitLabel}
                       </td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums text-[#15221c]">
+                      <td className="px-3.5 py-2.5 text-right font-bold tabular-nums text-foreground">
                         {formatRupiah(p.stockValue)}
                       </td>
                     </tr>
@@ -270,13 +270,13 @@ export default function DashboardPersediaanPage(
   props: PageProps<"/dashboard/persediaan">,
 ) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#15221c]">
+          <h1 className="text-xl font-bold tracking-tight text-heading">
             Dashboard Persediaan &amp; Nilai Stok
           </h1>
-          <p className="text-xs text-[#4d5d55]">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Valuasi persediaan harian berdasarkan HPP batch FEFO, sebaran antar gudang, serta risiko kedaluwarsa.
           </p>
         </div>
@@ -284,13 +284,13 @@ export default function DashboardPersediaanPage(
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/analisis/defecta"
-            className="inline-flex h-9 items-center rounded-lg border border-[#cfd6d2] bg-[#fafbfa] px-3 text-xs font-semibold text-[#15221c] hover:bg-[#eef1ef]"
+            className="inline-flex h-9 items-center rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground hover:bg-surface-subtle"
           >
             Analisis Defecta
           </Link>
           <Link
             href="/persediaan/kadaluarsa"
-            className="inline-flex h-9 items-center rounded-lg bg-[#177a52] px-3.5 text-xs font-semibold text-[#fafbfa] hover:bg-[#126140]"
+            className="inline-flex h-9 items-center rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] shadow-[0_1px_2px_rgba(30,79,214,0.2)] hover:bg-primary-hover"
           >
             Kelola Stok ED
           </Link>
