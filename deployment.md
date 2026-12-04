@@ -9,7 +9,7 @@ Dokumen ini adalah buku catatan *hands-on* DevOps yang merekam setiap tahapan de
 - [x] **Tahap 1 — Docker Lokal di Mac** (Image, Container, Volume, Network, Port & Healthcheck)
 - [x] **Tahap 2 — Environment, Secret, Inisialisasi Database & Backup/Restore**
 - [x] **Tahap 3 — CI/CD Otomatis dengan GitHub Actions**
-- [ ] **Tahap 4 — Deployment ke Server Nyata (VPS Linux + Domain + HTTPS)**
+- [x] **Tahap 4 — Deployment ke Server Nyata (VPS Linux + Domain + HTTPS)**
 - [ ] **Tahap 5 — Monitoring Harian, Otomatisasi Backup Cron & Uji Coba Operasional**
 
 ---
@@ -180,5 +180,94 @@ git commit -m "chore(devops): sync lockfile, compose host port 5433, ci standalo
 git push origin main
 ```
 *(Setelah di-push, buka tab **Actions** di repository GitHub Anda untuk melihat robot CI menjalankan semua pengecekan secara otomatis dan menghasilkan centang hijau ✅).*
+
+---
+
+## Tahap 4 — Deployment ke Server Nyata (VPS Linux + Domain + HTTPS) *(Selesai — Siap Rollout)*
+
+### Arsitektur Produksi di VPS
+Di komputer Mac lokal, kita membuka port `3000` dan `5433`. Di **server VPS publik**, membuka port aplikasi (`3000`) dan database (`5432`) langsung ke internet berbahaya dan tidak memakai enkripsi SSL. Oleh karena itu arsitektur produksi menggunakan **Reverse Proxy HTTPS (Caddy)**:
+
+```text
+Browser Kasir / Apoteker (https://erp.apotekanda.id)
+   │  Port 443 (HTTPS + Sertifikat SSL Let's Encrypt otomatis)
+   ▼
+[ Container: caddy ]  (terhubung jaringan internal Docker)
+   │  reverse_proxy app:3000 + teruskan header X-Forwarded-Proto: https
+   ▼
+[ Container: app ]    (Next.js 16 standalone, port 3000 tertutup dari publik)
+   │  postgresql://...@postgres:5432/apotek_db
+   ▼
+[ Container: postgres ] (PostgreSQL 16 + Volume permanen, port 5432 tertutup dari publik)
+```
+
+### Mengapa HTTPS Wajib untuk Aplikasi Apotek Ini?
+1. **Keamanan Cookie Sesi (`src/app/api/auth/login/route.ts`):** Aplikasi mendeteksi `x-forwarded-proto`; saat melewati HTTPS dari Caddy, cookie `apotek_session` otomatis aktif dengan atribut `HttpOnly; SameSite=Lax; Secure` sehingga token tidak bisa disadap di jaringan Wi-Fi apotek.
+2. **Printer Thermal Iware C58XS (Web Serial / Web Bluetooth):** Browser modern (Chrome/Edge) memblokir API **Web Serial** dan **Web Bluetooth (`Permissions-Policy: bluetooth=(self), serial=(self)`)** pada domain HTTP biasa — wajib memakai **`https://`** (selain `localhost`).
+
+### File Konfigurasi Produksi yang Sudah Disiapkan & Divalidasi
+- **`deploy/Caddyfile`**: Reverse proxy Caddy minimal dengan kompresi `zstd gzip`, batas unggahan foto faktur `15MB`, header `Strict-Transport-Security`, dan SSL otomatis Let's Encrypt. *(Sudah divalidasi dengan `caddy:2-alpine` → `Valid configuration`).*
+- **`docker-compose.prod.yml`**: File *override* Compose khusus server publik:
+  - Menghapus ekspos port `5432` dan `3000` ke luar (`ports: !reset []`).
+  - Menambahkan service `caddy` pada port `80`, `443`, dan `443/udp` dengan volume permanen `caddy_data` (sertifikat SSL tidak hilang saat restart).
+- **`scripts/deploy-update.sh`**: Skrip update aplikasi 1-perintah di VPS (otomatis backup database dulu sebelum update → `git pull --ff-only` → `docker compose up -d --build` → cek `/api/health`).
+
+### Panduan Langkah demi Langkah Saat Deploy ke VPS (Ubuntu 24.04 LTS)
+*(Spesifikasi VPS minimal yang nyaman untuk 1–10 cabang: 2 vCPU, 2–4 GB RAM, 40 GB SSD).*
+
+1. **Arahkan Domain ke IP VPS (DNS):**
+   - Di penyedia domain Anda (Cloudflare / Niagahoster / Domainesia / Namecheap), buat **A Record**:
+     - Name: `erp` (untuk `erp.apotekanda.id`) → Value: `<IP_PUBLIK_VPS>` *(jika pakai Cloudflare, matikan dulu awan oranye / pakai mode DNS-only saat verifikasi sertifikat awal atau gunakan Full Strict setelah SSL aktif)*.
+
+2. **Amankan Firewall VPS (`ufw`) & Instal Docker Engine:**
+   ```bash
+   sudo apt update && sudo apt upgrade -y
+   sudo ufw allow OpenSSH
+   sudo ufw allow 80/tcp
+   sudo ufw allow 443/tcp
+   sudo ufw allow 443/udp
+   sudo ufw --force enable
+
+   # Instal Docker resmi (sudah termasuk docker compose v2+)
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker "$USER"
+   newgrp docker
+   ```
+
+3. **Clone Repo & Buat `.env` Produksi:**
+   ```bash
+   sudo mkdir -p /opt/apotek-app && sudo chown "$USER:$USER" /opt/apotek-app
+   git clone https://github.com/nramd/apotek-app.git /opt/apotek-app
+   cd /opt/apotek-app
+   cp .env.example .env
+   openssl rand -hex 24   # salin hasilnya sebagai POSTGRES_PASSWORD di .env
+   nano .env
+   ```
+   Pastikan di `.env` VPS terisi:
+   - `POSTGRES_USER="apotek"`
+   - `POSTGRES_PASSWORD="<hasil-openssl-rand-hex-24>"`
+   - `POSTGRES_DB="apotek_db"`
+   - `APP_DOMAIN="erp.apotekanda.id"`
+   - `USE_PROD_CADDY="true"`
+   - `DEPLOY_BRANCH="main"`
+
+4. **Jalankan Produksi (App + DB + Caddy HTTPS):**
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+   ```
+   Tunggu ±30 detik, Caddy otomatis mengambil sertifikat SSL Let's Encrypt, lalu buka **`https://erp.apotekanda.id`**.
+
+5. **Isi Database Awal di VPS (Pilih Salah Satu):**
+   - **Paling cepat (memindahkan data yang sudah disiapkan di Mac):** upload file backup `.sql.gz` dari Tahap 2 ke VPS lalu restore ke DB VPS yang masih kosong (`./scripts/restore-db.sh <file.sql.gz> --confirm`).
+   - **Atau buat akun bersih baru di VPS:** jalankan `bootstrap-prod.ts` seperti pada Tahap 2.2.
+
+6. **Cara Update Aplikasi di VPS di Masa Depan (Tanpa Hilang Data):**
+   Cukup jalankan 1 perintah:
+   ```bash
+   ./scripts/deploy-update.sh
+   ```
+   Skrip ini otomatis mencadangkan DB ke `backups/apotek_db_predeploy_*.sql.gz` terlebih dahulu sebelum menarik kode baru dan me-rebuild container!
+
 
 

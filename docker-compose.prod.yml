@@ -1,0 +1,34 @@
+# Override khusus server produksi (VPS Linux dengan Domain & HTTPS otomatis).
+# Cara menjalankan di server:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Keamanan: port app (3000) dan postgres (5432) TIDAK diekspos ke internet publik.
+# Seluruh trafik publik masuk lewat service `caddy` pada port 80 & 443 (HTTPS).
+
+services:
+  postgres:
+    ports: !reset []
+
+  app:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN di .env produksi, misal erp.apotekanda.id}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
