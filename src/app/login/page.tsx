@@ -66,10 +66,10 @@ function LoginForm() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight text-rail-ink">
-              Masuk Sistem ERP Apotek
+              Masuk ke Farmatix
             </h1>
             <p className="text-xs text-rail-muted">
-              Autentikasi multi-tenant &amp; kontrol akses peran apotek
+              Sistem Manajemen &amp; POS Apotek · Multi-Tenant &amp; Kontrol Peran
             </p>
           </div>
         </div>

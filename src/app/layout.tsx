@@ -19,9 +19,9 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Apotek Utama — Sistem Manajemen & POS Farmasi",
+  title: "Farmatix — Sistem Manajemen & POS Apotek",
   description:
-    "Sistem manajemen apotek: master data, pembelian, POS FEFO, resep racikan, dan SIPNAP.",
+    "Farmatix: sistem manajemen dan POS apotek modern dengan stok FEFO, pelayanan resep & racikan, pengadaan PBF, pembukuan, dan pelaporan SIPNAP.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

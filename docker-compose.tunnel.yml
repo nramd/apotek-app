@@ -1,0 +1,18 @@
+# Override untuk mempublikasikan aplikasi lokal/VPS melalui Cloudflare Tunnel
+# (HTTPS otomatis tanpa IP publik statis dan tanpa membuka port router).
+#
+# Cara pakai setelah memperoleh token di Cloudflare Zero Trust -> Tunnels:
+#   1. Isi CLOUDFLARE_TUNNEL_TOKEN="..." pada file .env
+#   2. Arahkan Public Hostname di dashboard Cloudflare ke Service URL: http://app:3000
+#   3. Jalankan: docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Isi CLOUDFLARE_TUNNEL_TOKEN di file .env}

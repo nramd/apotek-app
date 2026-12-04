@@ -25,6 +25,9 @@ COMPOSE_CMD=(docker compose -f docker-compose.yml)
 if [ "${USE_PROD_CADDY:-false}" = "true" ]; then
   COMPOSE_CMD+=(-f docker-compose.prod.yml)
 fi
+if [ "${USE_CLOUDFLARE_TUNNEL:-false}" = "true" ]; then
+  COMPOSE_CMD+=(-f docker-compose.tunnel.yml)
+fi
 
 BRANCH="${DEPLOY_BRANCH:-main}"
 

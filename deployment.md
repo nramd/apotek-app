@@ -269,5 +269,62 @@ Browser Kasir / Apoteker (https://erp.apotekanda.id)
    ```
    Skrip ini otomatis mencadangkan DB ke `backups/apotek_db_predeploy_*.sql.gz` terlebih dahulu sebelum menarik kode baru dan me-rebuild container!
 
+---
+
+## Tahap 4B — Setup Domain `.my.id` + Cloudflare Tunnel (`Farmatix`)
+
+Skema ini membuat **Farmatix** bisa diakses dari mana saja lewat **`https://farmatix.my.id`** (atau `https://app.farmatix.my.id`) **tanpa menyewa VPS**, dengan HTTPS otomatis dan tanpa membuka port router.
+
+### File yang Disiapkan
+- **`docker-compose.tunnel.yml`**: Menjalankan container `cloudflare/cloudflared:latest` di jaringan internal Docker dan meneruskan trafik terenkripsi langsung ke `http://app:3000`.
+- **Branding Farmatix**: Judul aplikasi (`src/app/layout.tsx`) dan layar login (`src/app/login/page.tsx`) memakai nama platform **Farmatix**, sementara nama apotek aktif per-tenant (seperti **Sumber Agung Apotek**) tetap tampil di sidebar dan struk.
+
+### Langkah Membeli `.my.id` & Menghubungkan Cloudflare Tunnel
+1. **Beli Domain `.my.id` di Registrar Indonesia (PANDI Partner):**
+   - Contoh registrar: **Domainesia**, **Rumahweb**, **Biznet Gio**, **IDCloudHost**, atau **Niagahoster**.
+   - Cari ketersediaan nama (misal: `farmatix.my.id`).
+   - Lengkapi verifikasi identitas `.my.id` (umumnya cukup unggah foto KTP WNI di dashboard registrar) lalu selesaikan pembayaran hingga status domain **Active**.
+2. **Buat Akun Cloudflare (Paket Free `$0`) & Pindahkan Nameserver:**
+   - Daftar/login ke `dash.cloudflare.com` → klik **Add a domain / Onboard a domain** → masukkan domain Anda (misal `farmatix.my.id`) → pilih paket **Free ($0)**.
+   - Cloudflare akan memberikan **2 alamat Nameserver** (contoh: `ada.ns.cloudflare.com`, `bob.ns.cloudflare.com`).
+   - Buka dashboard registrar tempat Anda membeli `.my.id` → masuk menu **Nameservers / DNS** → ganti dari nameserver bawaan registrar ke 2 nameserver Cloudflare tersebut.
+   - Tunggu propagasi (biasanya 5–30 menit, maksimal beberapa jam) sampai status di Cloudflare menjadi **Active**.
+3. **Buat Cloudflare Tunnel & Ambil Token:**
+   - Di sidebar Cloudflare, buka **Zero Trust** *(jika baru pertama kali, pilih nama team bebas dan paket **Free $0** — tidak perlu memilih paket berbayar)*.
+   - Masuk menu **Networks → Tunnels → Create a tunnel** → pilih tipe **Cloudflared** → beri nama tunnel (misal `farmatix-mac`).
+   - Pada langkah **Install and run a connector**, salin hanya bagian **token panjangnya** (teks acak setelah `--token ...`, diawali `eyJ...`).
+4. **Sambungkan Subdomain/Domain ke Container `app:3000`:**
+   - Di tab **Public Hostname** tunnel tersebut, klik **Add a public hostname**:
+     - **Subdomain:** `app` *(untuk `app.farmatix.my.id`, atau kosongkan jika ingin langsung `farmatix.my.id`)*
+     - **Domain:** pilih `farmatix.my.id`
+     - **Type:** `HTTP`
+     - **URL:** `app:3000` *(penting: tulis `app:3000`, BUKAN `localhost:3000`, karena `cloudflared` berjalan di dalam jaringan internal Docker bersama container `app`)*
+   - Simpan (*Save hostname*).
+5. **Tempel Token ke `.env` & Jalankan Container Tunnel:**
+   - Buka file `.env` di Mac, tambahkan:
+     ```env
+     USE_CLOUDFLARE_TUNNEL="true"
+     CLOUDFLARE_TUNNEL_TOKEN="eyJ...token_panjang_anda..."
+     ```
+   - Jalankan perintah ini di terminal proyek:
+     ```bash
+     docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+     docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs -f cloudflared
+     ```
+   - Jika log menampilkan `Registered tunnel connection`, buka **`https://app.farmatix.my.id`** dari HP atau laptop kakak Anda!
+
+### Uji Coba Cepat Sebelum Domain Selesai Dibeli (*Quick Tunnel* Gratis Tanpa Domain)
+Ingin melihat aplikasi online di `https://` hari ini juga sambil menunggu pembelian/aktivasi `.my.id`? Jalankan 1 perintah ini:
+```bash
+docker run --rm --network apotek-app_default cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://app:3000
+```
+Cloudflare akan mencetak URL acak `https://xxxx.trycloudflare.com` yang langsung aktif (berhenti saat Anda menekan `Ctrl+C`).
+
+### Status Aktif Terverifikasi (`app.farmatix.my.id`)
+- **Tunnel Name:** `farmatix-mac` (`apotek-app-cloudflared-1` aktif dengan 4 koneksi QUIC ke node Cloudflare Singapura).
+- **Ingress Route Aktif:** `https://app.farmatix.my.id` → `http://app:3000` (status `app` & `postgres`: **healthy**).
+
+
+
 
 
