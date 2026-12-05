@@ -4,10 +4,12 @@ import { PaymentChannelId } from "@prisma/client";
 import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Input, Select } from "@/components/ui/form-controls";
+import { Input, Select } from "@/components/ui/form-controls";
 import { DecimalInput } from "@/components/ui/money-input";
+import { Switch } from "@/components/ui/switch";
+import { TableContainer } from "@/components/ui/table-shell";
 import type {
   CashAccountDto,
   PaymentMethodConfigDto,
@@ -86,26 +88,26 @@ export function PaymentMethodsForm({
         </div>
       )}
 
-      <div className="overflow-x-auto erp-card">
-        <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <TableContainer>
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
             <tr>
-              <th className="px-3 py-2.5">Kanal Sistem</th>
-              <th className="px-3 py-2.5">Label Tampilan</th>
-              <th className="px-3 py-2.5">Akun Kas Tujuan</th>
-              <th className="px-3 py-2.5 w-32">Biaya MDR (%)</th>
-              <th className="px-3 py-2.5">Status</th>
+              <th className="px-4 py-3.5">Kanal Sistem</th>
+              <th className="px-4 py-3.5">Label Tampilan</th>
+              <th className="px-4 py-3.5">Akun Kas Tujuan</th>
+              <th className="w-36 px-4 py-3.5">Biaya MDR (%)</th>
+              <th className="px-4 py-3.5">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((row, idx) => {
               const isCredit = row.channelId === PaymentChannelId.CREDIT;
               return (
-                <tr key={row.channelId}>
-                  <td className="px-3 py-2.5">
+                <tr key={row.channelId} className="transition-colors hover:bg-surface-subtle/60">
+                  <td className="px-4 py-3.5">
                     <Badge tone="slate">{row.channelId}</Badge>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-4 py-3.5">
                     <Input
                       value={row.label}
                       onChange={(e) =>
@@ -160,27 +162,29 @@ export function PaymentMethodsForm({
                       }
                     />
                   </td>
-                  <td className="px-3 py-2.5">
-                    <Checkbox
-                      label="Aktif"
-                      checked={row.isActive}
-                      onChange={(e) =>
-                        setRows((prev) =>
-                          prev.map((r, i) =>
-                            i === idx
-                              ? { ...r, isActive: e.target.checked }
-                              : r,
-                          ),
-                        )
-                      }
-                    />
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        size="sm"
+                        aria-label={`Aktifkan kanal ${row.label}`}
+                        checked={row.isActive}
+                        onCheckedChange={(checked) =>
+                          setRows((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, isActive: checked } : r,
+                            ),
+                          )
+                        }
+                      />
+                      <StatusPill active={row.isActive} />
+                    </div>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-      </div>
+      </TableContainer>
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving}>

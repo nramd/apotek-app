@@ -3,7 +3,7 @@
 import { Plus, TicketPercent } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Checkbox,
@@ -12,7 +12,13 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/form-controls";
-import { EmptyState } from "@/components/ui/table-shell";
+import { Switch } from "@/components/ui/switch";
+import {
+  EmptyState,
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import type { VoucherDto } from "@/server/promo/dto";
 
@@ -164,7 +170,7 @@ export function VoucherManager({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Voucher Aktif
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {activeCount}
           </p>
         </div>
@@ -364,95 +370,133 @@ export function VoucherManager({
           description="Buat kode voucher promosi agar kasir dapat menerapkan potongan langsung saat checkout."
         />
       ) : (
-        <div className="erp-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-border text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-3.5 py-2.5">Kode &amp; Nama</th>
-                  <th className="px-3.5 py-2.5">Potongan</th>
-                  <th className="px-3.5 py-2.5">Syarat</th>
-                  <th className="px-3.5 py-2.5">Periode &amp; Kuota</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border bg-surface">
-                {vouchers.map((v) => (
-                  <tr key={v.id} className="hover:bg-surface-subtle/70">
-                    <td className="px-3.5 py-2.5 align-top">
-                      <div className="font-mono text-[11px] font-bold text-primary">
-                        {v.code}
-                      </div>
-                      <div className="font-semibold text-foreground">{v.name}</div>
-                      {v.notes && (
-                        <div className="mt-0.5 text-[11px] text-muted-foreground">
-                          {v.notes}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <div className="font-semibold text-emerald-700">
-                        {v.discountType === "PERCENT"
-                          ? `${formatIndonesianNumber(v.discountValue, 2)}%`
-                          : formatRupiah(v.discountValue)}
-                      </div>
-                      {v.maxDiscountValue && (
-                        <div className="text-[11px] text-muted-foreground">
-                          Maks {formatRupiah(v.maxDiscountValue)}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
-                      <div>Min. belanja {formatRupiah(v.minPurchaseAmount)}</div>
-                      <div className="mt-0.5 flex flex-wrap gap-1">
-                        {v.requireCustomer && (
-                          <Badge tone="sky">Wajib Pasien</Badge>
-                        )}
-                        {v.membershipCode && (
-                          <Badge tone="purple">Member: {v.membershipCode}</Badge>
-                        )}
-                        {v.maxUsesPerCustomer && (
-                          <Badge tone="amber">
-                            Maks {v.maxUsesPerCustomer}x/pasien
-                          </Badge>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
-                      <div>
-                        {v.startsAt} s/d {v.endsAt}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        Terpakai: {v.usedCount} / {v.quota ?? "∞"}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <Badge tone={v.isActive ? "emerald" : "slate"}>
-                        {v.isActive ? "Aktif" : "Nonaktif"}
-                      </Badge>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-right">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={togglingId === v.id}
-                        onClick={() => handleToggle(v)}
-                      >
-                        {togglingId === v.id
-                          ? "..."
-                          : v.isActive
-                            ? "Nonaktifkan"
-                            : "Aktifkan"}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <VoucherTable
+          vouchers={vouchers}
+          togglingId={togglingId}
+          onToggle={(v) => void handleToggle(v)}
+        />
       )}
     </div>
+  );
+}
+
+function VoucherTable({
+  vouchers,
+  togglingId,
+  onToggle,
+}: {
+  vouchers: VoucherDto[];
+  togglingId: string | null;
+  onToggle: (voucher: VoucherDto) => void;
+}) {
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(vouchers, {
+    code: (v) => v.code,
+    period: (v) => v.endsAt,
+    status: (v) => v.isActive,
+  });
+
+  return (
+    <TableContainer>
+      <table className="min-w-full divide-y divide-border text-[13px]">
+        <thead className="border-b border-border bg-surface">
+          <tr>
+            <SortableTh
+              label="Kode & Nama"
+              active={sortKey === "code"}
+              direction={sortDir}
+              onClick={() => toggleSort("code")}
+            />
+            <th className="px-4 py-3.5 text-left text-[13px] font-semibold text-foreground-secondary">
+              Potongan
+            </th>
+            <th className="px-4 py-3.5 text-left text-[13px] font-semibold text-foreground-secondary">
+              Syarat
+            </th>
+            <SortableTh
+              label="Periode & Kuota"
+              active={sortKey === "period"}
+              direction={sortDir}
+              onClick={() => toggleSort("period")}
+            />
+            <SortableTh
+              label="Status"
+              active={sortKey === "status"}
+              direction={sortDir}
+              onClick={() => toggleSort("status")}
+            />
+            <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+              Aktif
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border bg-surface">
+          {sortedItems.map((v) => (
+            <tr key={v.id} className="transition-colors hover:bg-surface-subtle/70">
+              <td className="px-4 py-3.5 align-top">
+                <div className="font-mono text-[11px] font-bold text-primary">
+                  {v.code}
+                </div>
+                <div className="font-semibold text-foreground">{v.name}</div>
+                {v.notes && (
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    {v.notes}
+                  </div>
+                )}
+              </td>
+              <td className="px-4 py-3.5 align-top">
+                <div className="font-semibold text-status-success">
+                  {v.discountType === "PERCENT"
+                    ? `${formatIndonesianNumber(v.discountValue, 2)}%`
+                    : formatRupiah(v.discountValue)}
+                </div>
+                {v.maxDiscountValue && (
+                  <div className="text-[11px] text-muted-foreground">
+                    Maks {formatRupiah(v.maxDiscountValue)}
+                  </div>
+                )}
+              </td>
+              <td className="px-4 py-3.5 align-top text-muted-foreground">
+                <div>Min. belanja {formatRupiah(v.minPurchaseAmount)}</div>
+                <div className="mt-0.5 flex flex-wrap gap-1">
+                  {v.requireCustomer && (
+                    <Badge tone="sky">Wajib Pasien</Badge>
+                  )}
+                  {v.membershipCode && (
+                    <Badge tone="purple">Member: {v.membershipCode}</Badge>
+                  )}
+                  {v.maxUsesPerCustomer && (
+                    <Badge tone="amber">
+                      Maks {v.maxUsesPerCustomer}x/pasien
+                    </Badge>
+                  )}
+                </div>
+              </td>
+              <td className="px-4 py-3.5 align-top text-muted-foreground">
+                <div className="tabular-nums">
+                  {v.startsAt} s/d {v.endsAt}
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                  Terpakai: {v.usedCount} / {v.quota ?? "∞"}
+                </div>
+              </td>
+              <td className="px-4 py-3.5 align-top">
+                <StatusPill active={v.isActive} />
+              </td>
+              <td className="px-4 py-3.5 align-top text-right">
+                <div className="inline-flex items-center justify-end">
+                  <Switch
+                    size="sm"
+                    aria-label={`Ubah status voucher ${v.name}`}
+                    checked={v.isActive}
+                    disabled={togglingId === v.id}
+                    onCheckedChange={() => onToggle(v)}
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableContainer>
   );
 }

@@ -41,7 +41,7 @@ export default function OperasionalError({
           </Button>
           <Link
             href="/"
-            className="inline-flex h-9 items-center rounded-[9px] border border-border-strong bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-9.5 items-center rounded-[10px] border border-border-strong bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             Ke Beranda
           </Link>

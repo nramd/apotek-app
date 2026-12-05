@@ -3,7 +3,7 @@
 import { Pencil, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/form-controls";
 import { DecimalInput } from "@/components/ui/money-input";
@@ -207,46 +207,44 @@ export function TaxManager({ initialItems }: { initialItems: TaxDto[] }) {
 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <table className="min-w-full divide-y divide-border text-[13px]">
+            <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
               <tr>
-                <th className="w-14 px-3 py-2.5 text-center">No.</th>
-                <th className="px-3 py-2.5">Nama Pajak</th>
-                <th className="px-3 py-2.5">Kode</th>
-                <th className="px-3 py-2.5 text-right">Nilai Pajak</th>
-                <th className="px-3 py-2.5">Akun PPN Jual / Beli</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5 text-right">Aksi</th>
+                <th className="w-14 px-4 py-3.5 text-center">No.</th>
+                <th className="px-4 py-3.5">Nama Pajak</th>
+                <th className="px-4 py-3.5">Kode</th>
+                <th className="px-4 py-3.5 text-right">Nilai Pajak</th>
+                <th className="px-4 py-3.5">Akun PPN Jual / Beli</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {filtered.map((item, idx) => (
-                <tr key={item.id} className="hover:bg-surface-subtle/70">
-                  <td className="px-3 py-2.5 text-center font-mono text-quiet">
+                <tr key={item.id} className="transition-colors hover:bg-surface-subtle/70">
+                  <td className="px-4 py-3.5 text-center font-mono text-quiet">
                     {idx + 1}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-4 py-3.5">
                     <div className="font-semibold text-foreground">{item.label}</div>
                     {item.notes && (
                       <p className="text-[11px] text-muted-foreground">{item.notes}</p>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-muted-foreground">
+                  <td className="px-4 py-3.5 font-mono text-muted-foreground">
                     {item.code}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-bold tabular-nums text-heading">
+                  <td className="px-4 py-3.5 text-right font-bold tabular-nums text-heading">
                     {formatIndonesianNumber(item.percentage, 2)}%
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-muted-foreground">
+                  <td className="px-4 py-3.5 font-mono text-[11px] text-muted-foreground">
                     <div>Jual: {item.accountPathForSales ?? "-"}</div>
                     <div>Beli: {item.accountPathForPurchase ?? "-"}</div>
                   </td>
-                  <td className="px-3 py-2.5">
-                    <Badge tone={item.isActive ? "emerald" : "slate"}>
-                      {item.isActive ? "Aktif" : "Non-aktif"}
-                    </Badge>
+                  <td className="px-4 py-3.5">
+                    <StatusPill active={item.isActive} />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-4 py-3.5 text-right">
                     <div className="inline-flex items-center gap-1.5">
                       <Button
                         variant="secondary"

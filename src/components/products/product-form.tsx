@@ -516,7 +516,7 @@ export function ProductForm({
                   key={cat.id}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
                     checked
-                      ? "border-emerald-300 bg-emerald-50 font-medium text-primary"
+                      ? "border-primary-border bg-primary-soft font-medium text-primary"
                       : "border-border bg-surface-subtle text-foreground-secondary"
                   }`}
                 >

@@ -38,7 +38,7 @@ export default function ImportProdukPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Import Master Obat &amp; Saldo Awal (CSV / Excel)
           </h1>
           <p className="text-xs text-muted-foreground">

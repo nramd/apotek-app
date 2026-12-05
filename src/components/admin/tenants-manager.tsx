@@ -139,7 +139,7 @@ export function TenantsManager({
           <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Tenant Aktif / Trial
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {
               tenants.filter(
                 (t) =>
@@ -291,19 +291,18 @@ export function TenantsManager({
         </form>
       )}
 
-      <div className="erp-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-3.5 py-2.5">Tenant &amp; Owner</th>
-                <th className="px-3.5 py-2.5">Paket</th>
-                <th className="px-3.5 py-2.5">Status</th>
-                <th className="px-3.5 py-2.5">Masa Aktif</th>
-                <th className="px-3.5 py-2.5 text-right">Penggunaan</th>
-                <th className="px-3.5 py-2.5 text-right">Aksi Cepat</th>
-              </tr>
-            </thead>
+      <div className="erp-card overflow-x-auto">
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
+            <tr>
+              <th className="px-4 py-3.5">Tenant &amp; Owner</th>
+              <th className="px-4 py-3.5">Paket</th>
+              <th className="px-4 py-3.5">Status</th>
+              <th className="px-4 py-3.5">Masa Aktif</th>
+              <th className="px-4 py-3.5 text-right">Penggunaan</th>
+              <th className="px-4 py-3.5 text-right">Aksi Cepat</th>
+            </tr>
+          </thead>
             <tbody className="divide-y divide-border bg-surface">
               {tenants.map((t) => {
                 const statusTone =
@@ -401,7 +400,6 @@ export function TenantsManager({
               })}
             </tbody>
           </table>
-        </div>
       </div>
     </div>
   );

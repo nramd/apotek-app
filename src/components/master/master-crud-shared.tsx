@@ -44,23 +44,23 @@ export function MasterSearchToolbar({
   extra?: ReactNode;
 }) {
   return (
-    <div className="erp-card flex flex-wrap items-center justify-between gap-2 p-3">
-      <div className="relative min-w-[220px] flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet" />
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative min-w-0 w-full sm:min-w-[220px] sm:flex-1">
+        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-quiet" aria-hidden="true" />
         <Input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={placeholder}
-          className="pl-8 pr-8"
+          className="h-10 bg-surface pl-9 pr-9 shadow-[0_1px_2px_rgb(16_18_35/0.03)]"
         />
         {query && (
           <button
             type="button"
             onClick={() => onQueryChange("")}
             aria-label="Hapus pencarian"
-            className="absolute right-2.5 top-2.5 cursor-pointer text-quiet hover:text-foreground-secondary"
+            className="absolute right-2.5 top-3 cursor-pointer text-quiet hover:text-foreground-secondary"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -68,8 +68,8 @@ export function MasterSearchToolbar({
       <div className="flex flex-wrap items-center gap-2">
         {extra}
         {addLabel && onAdd && (
-          <Button size="sm" onClick={onAdd}>
-            <Plus className="h-3.5 w-3.5" />
+          <Button onClick={onAdd}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {addLabel}
           </Button>
         )}

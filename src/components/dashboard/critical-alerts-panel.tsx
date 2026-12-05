@@ -100,14 +100,14 @@ export function CriticalAlertsPanel({
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href="/pembelian/baru"
-                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 <PackagePlus className="h-3 w-3 text-primary" aria-hidden="true" />
                 Terima Faktur
               </Link>
               <Link
                 href="/analisis/defecta"
-                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+                className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 <ShoppingBag className="h-3 w-3" aria-hidden="true" />
                 Buat PO (Defecta)
@@ -224,13 +224,13 @@ export function CriticalAlertsPanel({
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href="/laporan?tab=stok-ed"
-                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 Laporan ED
               </Link>
               <Link
                 href="/persediaan/kadaluarsa"
-                className="inline-flex h-7.5 items-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+                className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 <Flame className="h-3 w-3" aria-hidden="true" />
                 Kelola ED

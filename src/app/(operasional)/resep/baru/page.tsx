@@ -29,10 +29,10 @@ export default function TambahResepPage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Input Resep Baru
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Susun obat jadi &amp; racikan dokter; penebusan dan pemotongan stok FEFO dilakukan di Kasir POS.
           </p>
         </div>

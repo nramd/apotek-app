@@ -7,6 +7,11 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
+import {
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatRupiah } from "@/lib/currency";
 import type { PricingAnalysisDto } from "@/server/analytics/queries";
 
@@ -26,6 +31,13 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(rows, {
+    name: (r) => r.productName,
+    cost: (r) => Number(r.referenceCost),
+    sell: (r) => Number(r.currentSellPrice),
+    margin: (r) => (r.marginPercent ? Number(r.marginPercent) : -999),
+  });
 
   const changedItems = useMemo(() => {
     return rows
@@ -120,7 +132,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Jual Rugi / Di Bawah HNA
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-danger">
             {rows.filter((r) => r.status === "LOSS").length} SKU
           </p>
         </div>
@@ -128,7 +140,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Margin Tipis (&lt; {initialData.minMarginPercent}%)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-amber-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-warning">
             {rows.filter((r) => r.status === "THIN").length} SKU
           </p>
         </div>
@@ -136,7 +148,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
           <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Margin Sehat
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {rows.filter((r) => r.status === "HEALTHY").length} SKU
           </p>
         </div>
@@ -180,23 +192,47 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
         </div>
       )}
 
-      <div className="erp-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2.5">Produk &amp; Status</th>
-                <th className="px-3 py-2.5 text-right">Beli Acuan / Terakhir</th>
-                <th className="px-3 py-2.5 text-right">Harga Jual Saat Ini</th>
-                <th className="px-3 py-2.5 text-right">Margin</th>
-                <th className="px-3 py-2.5 text-right">
-                  Saran ({initialData.minMarginPercent}%)
-                </th>
-                <th className="px-3 py-2.5 w-40 text-right">Harga Jual Baru</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-surface">
-              {rows.map((r) => {
+      <TableContainer>
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border bg-surface">
+            <tr>
+              <SortableTh
+                label="Produk & Status"
+                active={sortKey === "name"}
+                direction={sortDir}
+                onClick={() => toggleSort("name")}
+              />
+              <SortableTh
+                label="Beli Acuan / Terakhir"
+                align="right"
+                active={sortKey === "cost"}
+                direction={sortDir}
+                onClick={() => toggleSort("cost")}
+              />
+              <SortableTh
+                label="Harga Jual Saat Ini"
+                align="right"
+                active={sortKey === "sell"}
+                direction={sortDir}
+                onClick={() => toggleSort("sell")}
+              />
+              <SortableTh
+                label="Margin"
+                align="right"
+                active={sortKey === "margin"}
+                direction={sortDir}
+                onClick={() => toggleSort("margin")}
+              />
+              <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Saran ({initialData.minMarginPercent}%)
+              </th>
+              <th className="w-40 px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Harga Jual Baru
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border bg-surface">
+            {sortedItems.map((r) => {
                 const tone =
                   r.status === "LOSS"
                     ? "rose"
@@ -209,7 +245,7 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                 return (
                   <tr
                     key={r.productId}
-                    className={isModified ? "bg-emerald-50/40" : undefined}
+                    className={isModified ? "bg-primary-soft/45" : "hover:bg-surface-subtle/60"}
                   >
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-1.5">
@@ -237,12 +273,12 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                       {formatRupiah(r.currentSellPrice)}
                     </td>
                     <td
-                      className={`px-3 py-2 text-right font-semibold tabular-nums ${
+                      className={`px-4 py-3 text-right font-semibold tabular-nums ${
                         r.status === "LOSS"
-                          ? "text-rose-700"
+                          ? "text-status-danger"
                           : r.status === "THIN"
-                            ? "text-amber-700"
-                            : "text-emerald-700"
+                            ? "text-status-warning"
+                            : "text-status-success"
                       }`}
                     >
                       <div>{formatRupiah(r.marginAmount)}</div>
@@ -272,10 +308,9 @@ export function PricingClient({ initialData }: { initialData: PricingAnalysisDto
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+          </tbody>
+        </table>
+      </TableContainer>
     </div>
   );
 }

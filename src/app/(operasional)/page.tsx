@@ -21,13 +21,13 @@ import { formatRupiah } from "@/lib/currency";
 import { getDashboardSummary } from "@/server/products/queries";
 
 const CLASS_CHART_COLOR: Record<DrugClassification, string> = {
-  BIASA: "#157347",
+  BIASA: "#16803c",
   BEBAS_TERBATAS: "#0369a1",
-  KERAS: "#be123c",
-  PSIKOTROPIKA: "#7e22ce",
-  NARKOTIKA: "#b91c1c",
-  ALKES: "#5c5952",
-  LAINNYA: "#8c877d",
+  KERAS: "#dc2626",
+  PSIKOTROPIKA: "#6d28d9",
+  NARKOTIKA: "#991b1b",
+  ALKES: "#646980",
+  LAINNYA: "#94a3b8",
 };
 
 function buildDonutGradientStops(
@@ -103,19 +103,19 @@ async function DashboardContent() {
       <section aria-label="KPI Operasional Utama" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/dashboard/penjualan"
-          className="group flex flex-col justify-between rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)] ring-1 ring-white/[0.06] transition-colors hover:bg-slab-elevated"
+          className="group flex flex-col justify-between rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)] ring-1 ring-white/[0.06] transition-colors hover:bg-slab-elevated"
         >
           <div className="flex items-center justify-between text-[11px] font-semibold text-slab-muted">
             <span>Omzet Penjualan (Bulan Ini)</span>
             <ArrowRight
-              className="h-3.5 w-3.5 text-slab-muted transition-transform group-hover:translate-x-0.5 group-hover:text-rail-accent"
+              className="h-3.5 w-3.5 text-slab-muted transition-transform group-hover:translate-x-0.5 group-hover:text-white"
               aria-hidden="true"
             />
           </div>
-          <div className="mt-2.5 text-2xl font-bold leading-tight tracking-tight tabular-nums text-[#fdfcfa]">
+          <div className="mt-2.5 text-2xl font-bold leading-tight tracking-tight tabular-nums text-white">
             {formatRupiah(summary.monthRevenue)}
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-rail-border pt-2.5 text-[11px] tabular-nums text-slab-muted">
+          <div className="mt-3 flex items-center justify-between border-t border-slab-border pt-2.5 text-[11px] tabular-nums text-slab-muted">
             <span className="font-medium text-emerald-300">Hari ini: {formatRupiah(summary.todayRevenue)}</span>
             <span>{summary.todaySalesCount} struk</span>
           </div>
@@ -410,10 +410,10 @@ export default function OperasionalHomePage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Dashboard Operasional Apotek
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau omzet, margin FEFO, aset stok, peringatan obat defecta &amp; ED, lalu eksekusi modul terkait dalam satu klik.
           </p>
         </div>
@@ -421,28 +421,28 @@ export default function OperasionalHomePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/kasir"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] shadow-[0_1px_2px_rgba(30,79,214,0.2)] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-[0_1px_2px_rgba(103,61,230,0.2)] transition-colors hover:bg-primary-hover"
           >
             <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
             Buka Kasir POS
           </Link>
           <Link
             href="/pembelian/baru"
-            className="inline-flex h-9 items-center gap-1 rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-primary transition-colors hover:border-primary-border hover:bg-primary-soft/50"
           >
-            <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Terima Faktur PBF
           </Link>
           <Link
             href="/resep/baru"
-            className="inline-flex h-9 items-center gap-1 rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             <Pill className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             Input Resep
           </Link>
           <Link
             href="/laporan?tab=laba-rugi"
-            className="inline-flex h-9 items-center gap-1 rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-9.5 items-center gap-1 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             Laporan Keuangan
           </Link>

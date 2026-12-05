@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  Checkbox,
   Field,
   Input,
   Select,
   Textarea,
 } from "@/components/ui/form-controls";
+import { Switch } from "@/components/ui/switch";
 import type { ApotekSettingsDto } from "@/server/settings/queries";
 
 export function SystemConfigForm({
@@ -81,21 +81,23 @@ export function SystemConfigForm({
           <h2 className="text-sm font-bold text-heading">
             1. Transaksi, Pajak &amp; Penomoran Dokumen
           </h2>
-          <div className="space-y-2.5">
-            <Checkbox
+          <div className="space-y-3 pt-1">
+            <Switch
               label="Aktifkan Status PKP (Pengusaha Kena Pajak)"
               checked={form.enablePkp}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, enablePkp: e.target.checked }))
+              onCheckedChange={(checked) =>
+                setForm((p) => ({ ...p, enablePkp: checked }))
               }
             />
-            <Checkbox
-              label="Sembunyikan transaksi VOID secara default di daftar"
-              checked={form.hideVoidedByDefault}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, hideVoidedByDefault: e.target.checked }))
-              }
-            />
+            <div>
+              <Switch
+                label="Sembunyikan transaksi VOID secara default di daftar"
+                checked={form.hideVoidedByDefault}
+                onCheckedChange={(checked) =>
+                  setForm((p) => ({ ...p, hideVoidedByDefault: checked }))
+                }
+              />
+            </div>
           </div>
 
           <div className="grid gap-3 pt-2 sm:grid-cols-3">

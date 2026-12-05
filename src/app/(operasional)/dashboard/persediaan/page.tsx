@@ -48,7 +48,7 @@ async function InventoryDashboardLoader({
               href={`/dashboard/persediaan?days=${opt}`}
               className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
                 days === opt
-                  ? "bg-primary text-[#fdfcfa]"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -59,11 +59,11 @@ async function InventoryDashboardLoader({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Nilai Aset Stok Saat Ini
           </p>
-          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-[#fdfcfa]">
+          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-white">
             {formatRupiah(data.kpis.currentStockValue)}
           </p>
           <p className="mt-2 text-[11px] tabular-nums text-emerald-300">
@@ -273,10 +273,10 @@ export default function DashboardPersediaanPage(
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Dashboard Persediaan &amp; Nilai Stok
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Valuasi persediaan harian berdasarkan HPP batch FEFO, sebaran antar gudang, serta risiko kedaluwarsa.
           </p>
         </div>
@@ -284,13 +284,13 @@ export default function DashboardPersediaanPage(
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/analisis/defecta"
-            className="inline-flex h-9 items-center rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground hover:bg-surface-subtle"
+            className="inline-flex h-9.5 items-center rounded-[10px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground hover:bg-surface-subtle"
           >
             Analisis Defecta
           </Link>
           <Link
             href="/persediaan/kadaluarsa"
-            className="inline-flex h-9 items-center rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] shadow-[0_1px_2px_rgba(30,79,214,0.2)] hover:bg-primary-hover"
+            className="inline-flex h-9.5 items-center rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-[0_1px_2px_rgba(103,61,230,0.2)] hover:bg-primary-hover"
           >
             Kelola Stok ED
           </Link>

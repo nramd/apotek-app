@@ -14,7 +14,12 @@ import {
   StockStatusBadge,
 } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
-import { EmptyState } from "@/components/ui/table-shell";
+import {
+  EmptyState,
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import type { PageMeta } from "@/lib/api/response";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D } from "@/lib/decimal";
@@ -36,6 +41,15 @@ export function ProductTableClient({
     tab: StockCardDrawerTab;
   } | null>(null);
 
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(items, {
+    name: (it) => it.name,
+    classification: (it) => it.drugClassification,
+    stock: (it) => Number(it.stockTotalBase),
+    expiry: (it) => it.nearestExpireDate ?? "9999-99-99",
+    hna: (it) => Number(it.priceBuyRef),
+    sell: (it) => (it.baseSellPrice ? Number(it.baseSellPrice) : 0),
+  });
+
   const buildPageHref = (page: number) => {
     const params = new URLSearchParams();
     if (query.q) params.set("q", query.q);
@@ -54,7 +68,7 @@ export function ProductTableClient({
         action={
           <Link
             href="/master/produk/baru"
-            className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9.5 items-center rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             + Tambah Produk Baru
           </Link>
@@ -65,21 +79,56 @@ export function ProductTableClient({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-        <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <TableContainer>
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface">
             <tr>
-              <th className="px-3.5 py-2.5">Obat &amp; Zat Aktif</th>
-              <th className="px-3 py-2.5">Golongan</th>
-              <th className="px-3 py-2.5 text-right">Stok Multi-Satuan</th>
-              <th className="px-3 py-2.5">Batch FEFO #1</th>
-              <th className="px-3 py-2.5 text-right">HNA / HPP</th>
-              <th className="px-3 py-2.5 text-right">Harga Jual</th>
-              <th className="px-3.5 py-2.5 text-right">Aksi</th>
+              <SortableTh
+                label="Obat & Zat Aktif"
+                active={sortKey === "name"}
+                direction={sortDir}
+                onClick={() => toggleSort("name")}
+              />
+              <SortableTh
+                label="Golongan"
+                active={sortKey === "classification"}
+                direction={sortDir}
+                onClick={() => toggleSort("classification")}
+              />
+              <SortableTh
+                label="Stok Multi-Satuan"
+                align="right"
+                active={sortKey === "stock"}
+                direction={sortDir}
+                onClick={() => toggleSort("stock")}
+              />
+              <SortableTh
+                label="Batch FEFO #1"
+                active={sortKey === "expiry"}
+                direction={sortDir}
+                onClick={() => toggleSort("expiry")}
+              />
+              <SortableTh
+                label="HNA / HPP"
+                align="right"
+                active={sortKey === "hna"}
+                direction={sortDir}
+                onClick={() => toggleSort("hna")}
+              />
+              <SortableTh
+                label="Harga Jual"
+                align="right"
+                active={sortKey === "sell"}
+                direction={sortDir}
+                onClick={() => toggleSort("sell")}
+              />
+              <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Aksi
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {items.map((item) => {
+            {sortedItems.map((item) => {
               const marginPct = computeMarginPercent(
                 item.priceBuyRef,
                 item.baseSellPrice,
@@ -92,10 +141,10 @@ export function ProductTableClient({
               return (
                 <tr
                   key={item.id}
-                  className="transition-colors hover:bg-surface-subtle"
+                  className="transition-colors hover:bg-surface-subtle/70"
                 >
                   {/* 1. Obat & Zat Aktif + SKU/Rak */}
-                  <td className="px-3.5 py-2.5">
+                  <td className="px-4 py-3.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Link
                         href={`/master/produk/${item.id}`}
@@ -220,21 +269,21 @@ export function ProductTableClient({
                   </td>
 
                   {/* 7. Aksi: Kartu Stok Drawer + Edit */}
-                  <td className="whitespace-nowrap px-3.5 py-2.5 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                    <div className="inline-flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() =>
                           setDrawerState({ productId: item.id, tab: "mutations" })
                         }
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border-strong bg-surface-subtle px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:border-primary-border hover:bg-primary-soft/60"
                       >
-                        <FileClock className="h-3 w-3 text-primary" aria-hidden="true" />
+                        <FileClock className="h-3.5 w-3.5" aria-hidden="true" />
                         Kartu Stok
                       </button>
                       <Link
                         href={`/master/produk/${item.id}`}
-                        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-2 text-[11px] font-medium text-foreground-secondary transition-colors hover:bg-muted"
+                        className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
                       >
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         Edit
@@ -246,7 +295,7 @@ export function ProductTableClient({
             })}
           </tbody>
         </table>
-      </div>
+      </TableContainer>
 
       <Pagination meta={meta} buildHref={buildPageHref} />
 

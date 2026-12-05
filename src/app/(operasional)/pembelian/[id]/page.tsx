@@ -306,10 +306,10 @@ export default function DetailPembelianPage(props: PageProps<"/pembelian/[id]">)
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Detail Faktur Pembelian
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Rincian batch stok FEFO, pajak, jurnal akuntansi, dan pembatalan faktur.
           </p>
         </div>

@@ -96,16 +96,16 @@ export function ProductFilters({
   return (
     <form
       onSubmit={handleEnterSubmit}
-      className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3"
+      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="relative min-w-[240px] flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet" aria-hidden="true" />
+      <div className="relative min-w-0 w-full sm:min-w-[240px] sm:flex-1">
+        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-quiet" aria-hidden="true" />
         <Input
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari nama obat, zat aktif, SKU, atau scan barcode (tekan /)"
-          className="bg-surface pl-8 pr-8"
+          className="h-10 bg-surface pl-9 pr-9 shadow-[0_1px_2px_rgb(16_18_35/0.03)]"
         />
         {q && (
           <button
@@ -115,15 +115,15 @@ export function ProductFilters({
               pushFilters({ q: "", classification, stock });
             }}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-2.5 cursor-pointer text-quiet hover:text-foreground"
+            className="absolute right-2.5 top-3 cursor-pointer text-quiet hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="inline-flex h-10 max-w-full items-center overflow-x-auto rounded-[10px] border border-border-strong bg-surface p-1 text-xs shadow-[0_1px_2px_rgb(16_18_35/0.03)]">
           {STOCK_PILLS.map((pill) => (
             <button
               key={pill.id}
@@ -131,9 +131,9 @@ export function ProductFilters({
               onClick={() => {
                 pushFilters({ q, classification, stock: pill.id });
               }}
-              className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
+              className={`h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-[7px] px-3 font-semibold transition-colors ${
                 stock === pill.id
-                  ? "bg-primary text-[#fdfcfa]"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -150,7 +150,7 @@ export function ProductFilters({
             setClassification(next);
             pushFilters({ q, classification: next, stock });
           }}
-          className="w-44 bg-surface"
+          className="h-10 w-44 bg-surface shadow-[0_1px_2px_rgb(16_18_35/0.03)]"
         >
           <option value="">Semua Golongan</option>
           {CLASSIFICATIONS.map((cls) => (

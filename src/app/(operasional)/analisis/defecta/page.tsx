@@ -43,7 +43,7 @@ async function DefectaLoader({
       <ProcurementStepsBar active="defecta" />
 
       <form
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3.5 text-xs"
+        className="erp-card flex flex-wrap items-end gap-3 p-4 text-xs"
         method="get"
       >
         <div>
@@ -109,7 +109,7 @@ async function DefectaLoader({
         </label>
         <button
           type="submit"
-          className="h-8 cursor-pointer rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+          className="h-8.5 cursor-pointer rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           Hitung Ulang Saran
         </button>
@@ -124,10 +124,10 @@ export default function DefectaPage(props: PageProps<"/analisis/defecta">) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
           Analisis Pembelian (Defecta) &amp; Auto-PO
         </h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Kelompokkan kebutuhan order berdasarkan histori penjualan &amp; PBF terakhir, lalu terbitkan Surat Pesanan (PO/SP) langsung.
         </p>
       </div>

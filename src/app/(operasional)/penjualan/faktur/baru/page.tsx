@@ -29,10 +29,10 @@ export default function FakturPenjualanB2bPage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Faktur Penjualan B2B / Kredit
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Terbitkan faktur penjualan kredit dengan jatuh tempo (TOP), DP opsional, dan alokasi FEFO atomik.
           </p>
         </div>

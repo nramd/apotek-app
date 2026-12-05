@@ -116,7 +116,7 @@ async function AuditLogLoader({
           </a>
           <a
             href={`/api/reports/export?${exportParams.toString()}&format=xls`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-[10px] border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export Excel (.xls)
@@ -124,18 +124,17 @@ async function AuditLogLoader({
         </div>
       </div>
 
-      <div className="erp-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-3.5 py-2.5">Waktu (WIB)</th>
-                <th className="px-3.5 py-2.5">Pengguna &amp; Role</th>
-                <th className="px-3.5 py-2.5">Aktivitas</th>
-                <th className="px-3.5 py-2.5">Ringkasan Perubahan</th>
-                <th className="px-3.5 py-2.5">IP / Entitas</th>
-              </tr>
-            </thead>
+      <div className="erp-card overflow-x-auto">
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
+            <tr>
+              <th className="px-4 py-3.5">Waktu (WIB)</th>
+              <th className="px-4 py-3.5">Pengguna &amp; Role</th>
+              <th className="px-4 py-3.5">Aktivitas</th>
+              <th className="px-4 py-3.5">Ringkasan Perubahan</th>
+              <th className="px-4 py-3.5">IP / Entitas</th>
+            </tr>
+          </thead>
             <tbody className="divide-y divide-border bg-surface">
               {data.items.length === 0 ? (
                 <tr>
@@ -181,7 +180,6 @@ async function AuditLogLoader({
               )}
             </tbody>
           </table>
-        </div>
       </div>
     </div>
   );
@@ -193,7 +191,7 @@ export default function AuditLogPage(
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
           Audit Log Aktivitas Sensitif
         </h1>
         <p className="text-xs text-muted-foreground">

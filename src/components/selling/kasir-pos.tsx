@@ -1154,7 +1154,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
       )}
 
       {/* Split-Pane Workstation (Square POS × Linear) */}
-      <div className="grid gap-3 rounded-2xl border border-border bg-muted/45 p-2.5 sm:p-3 lg:h-[calc(100dvh-152px)] lg:min-h-[600px] lg:grid-cols-[minmax(0,1.28fr)_430px] xl:grid-cols-[minmax(0,1.35fr)_460px]">
+      <div className="grid gap-3 rounded-2xl border border-border bg-muted/35 p-2.5 sm:p-3 lg:h-[calc(100dvh-164px)] lg:min-h-[580px] lg:grid-cols-[minmax(0,1.28fr)_430px] xl:grid-cols-[minmax(0,1.35fr)_460px]">
         {/* ================= PANE KIRI: SEARCH, NAVIGASI PANAH, SATUAN & BATCH FEFO ================= */}
         <section
           aria-label="Katalog dan Pencarian Obat"
@@ -1367,7 +1367,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         onMouseEnter={() => setHighlightedIndex(index)}
                         className={`rounded-xl border px-3 py-2.5 transition-colors ${
                           isHighlighted
-                            ? "border-primary/70 bg-[var_primary_soft]"
+                            ? "border-primary/70 bg-primary-soft"
                             : "border-border bg-surface hover:border-border-strong"
                         } ${!hasStock ? "opacity-80" : ""}`}
                       >
@@ -1497,7 +1497,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                         key={rx.id}
                         className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3 text-xs transition-colors ${
                           checked
-                            ? "border-primary bg-[var_primary_soft]"
+                            ? "border-primary bg-primary-soft"
                             : "border-border bg-surface hover:border-border-strong"
                         }`}
                       >
@@ -1558,7 +1558,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       key={b.id}
                       type="button"
                       onClick={() => addBundleToCart(b.id)}
-                      className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-primary hover:bg-[var_primary_soft]"
+                      className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-primary hover:bg-primary-soft"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -2129,7 +2129,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 {selectedPrescriptions.map((rx) => (
                   <div
                     key={rx.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-[var_primary_soft] px-2.5 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary-soft px-2.5 py-2 text-xs"
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-foreground">
@@ -2377,7 +2377,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   <button
                     type="button"
                     onClick={() => setCashQuickAmount(grandTotal.toFixed(0))}
-                    className="h-9 shrink-0 cursor-pointer rounded-lg border border-primary-border bg-primary-soft px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
+                    className="h-9.5 shrink-0 cursor-pointer rounded-[10px] border border-primary-border bg-primary-soft px-3 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     Pas (F10)
                   </button>
@@ -2393,7 +2393,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                       key={chip.val}
                       type="button"
                       onClick={() => setCashQuickAmount(chip.val)}
-                      className="cursor-pointer rounded-md border border-border-strong bg-surface-subtle py-1 font-mono text-foreground transition-colors hover:border-primary hover:bg-[var_primary_soft]"
+                      className="cursor-pointer rounded-md border border-border-strong bg-surface-subtle py-1 font-mono text-foreground transition-colors hover:border-primary hover:bg-primary-soft"
                     >
                       {chip.label}
                     </button>
@@ -2502,7 +2502,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
           </div>
 
           {/* 5. Sticky High-Contrast Checkout Footer */}
-          <div className="space-y-2 border-t border-rail-border bg-slab px-3.5 py-3 text-slab-ink">
+          <div className="space-y-2 border-t border-slab-border bg-slab px-3.5 py-3 text-slab-ink">
             <div className="flex items-end justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slab-muted">
@@ -2534,7 +2534,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 variant="primary"
                 disabled={!canCheckout}
                 onClick={() => void submitCheckout(false)}
-                className="h-10 flex-1 !bg-[#2563eb] hover:!bg-[#1d4ed8] text-sm font-bold shadow-[0_2px_10px_rgba(37,99,235,0.35)]"
+                className="h-10 flex-1 text-sm font-bold shadow-[0_2px_10px_rgba(103,61,230,0.35)]"
               >
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                 {submitting ? "Memproses..." : "Bayar · F2"}
@@ -2544,7 +2544,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                 type="button"
                 disabled={holding || !hasCartContent}
                 onClick={() => void handleHoldCart()}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-rail-border bg-slab-elevated px-3 text-xs font-semibold text-slab-ink transition-colors hover:bg-[#313440] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-slab-border bg-slab-elevated px-3 text-xs font-semibold text-slab-ink transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{holding ? "..." : "Tunda · F4"}</span>
@@ -2565,7 +2565,7 @@ export function KasirPos({ lookups }: { lookups: KasirPosLookups }) {
                   onClick={() => setConfirmReset(true)}
                   title="Reset keranjang & pembayaran"
                   aria-label="Reset keranjang dan pembayaran"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-rail-border bg-transparent text-slab-muted transition-colors hover:bg-slab-elevated hover:text-slab-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-slab-border bg-transparent text-slab-muted transition-colors hover:bg-slab-elevated hover:text-slab-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>

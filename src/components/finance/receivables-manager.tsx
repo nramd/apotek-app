@@ -157,7 +157,7 @@ export function ReceivablesManager({
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Piutang Tertagih
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {formatRupiah(summary.totalCollected)}
           </p>
         </div>
@@ -309,7 +309,7 @@ export function ReceivablesManager({
       {tab === "INVOICES" ? (
         <div className="overflow-x-auto erp-card">
           <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
               <tr>
                 <th className="px-3 py-2.5">Struk / Faktur &amp; Pelanggan</th>
                 <th className="px-3 py-2.5">Jatuh Tempo</th>
@@ -357,7 +357,7 @@ export function ReceivablesManager({
                       <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                         {formatRupiah(inv.creditReturnAmount)}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-emerald-700">
+                      <td className="px-3 py-2 text-right tabular-nums text-status-success">
                         {formatRupiah(inv.paidAmount)}
                       </td>
                       <td className="px-3 py-2 text-right font-bold tabular-nums text-foreground">
@@ -396,7 +396,7 @@ export function ReceivablesManager({
       ) : (
         <div className="overflow-x-auto erp-card">
           <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
               <tr>
                 <th className="px-3 py-2.5">No. Bukti</th>
                 <th className="px-3 py-2.5">Tanggal</th>
@@ -440,7 +440,7 @@ export function ReceivablesManager({
                       {p.channelId}
                       {p.referenceNo ? ` · ${p.referenceNo}` : ""}
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold tabular-nums text-emerald-700">
+                    <td className="px-3 py-2 text-right font-semibold tabular-nums text-status-success">
                       {formatRupiah(p.amount)}
                     </td>
                   </tr>

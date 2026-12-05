@@ -41,10 +41,10 @@ export default function ReturPenjualanPage(
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
           Retur Penjualan Pelanggan
         </h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Catat pengembalian obat dari pasien, pulihkan saldo batch stok (SALE_RETURN_IN), dan sesuaikan kas / piutang.
         </p>
       </div>

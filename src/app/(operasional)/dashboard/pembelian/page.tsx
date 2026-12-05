@@ -60,7 +60,7 @@ async function PurchasingDashboardLoader({
                 href={`/dashboard/pembelian?from=${p.from}&to=${p.to}`}
                 className={`inline-flex h-7 items-center rounded-md px-2.5 font-semibold transition-colors ${
                   active
-                    ? "bg-primary text-[#fdfcfa]"
+                    ? "bg-primary text-primary-foreground"
                     : "border border-border-strong bg-surface-subtle text-foreground-secondary hover:bg-muted"
                 }`}
               >
@@ -88,7 +88,7 @@ async function PurchasingDashboardLoader({
           />
           <button
             type="submit"
-            className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="h-8.5 cursor-pointer rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             Terapkan
           </button>
@@ -96,11 +96,11 @@ async function PurchasingDashboardLoader({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Total Pembelian ({data.kpis.invoiceCount} faktur)
           </p>
-          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-[#fdfcfa]">
+          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-white">
             {formatRupiah(data.kpis.totalPurchasing)}
           </p>
         </div>
@@ -337,17 +337,17 @@ export default function DashboardPembelianPage(
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Dashboard Pembelian &amp; Utang PBF
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau realisasi pembelian, utang kredit jatuh tempo, Surat Pesanan aktif, dan performa PBF.
           </p>
         </div>
 
         <Link
           href="/pembelian/baru"
-          className="inline-flex h-9 items-center rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] shadow-[0_1px_2px_rgba(30,79,214,0.2)] transition-colors hover:bg-primary-hover"
+          className="inline-flex h-9.5 items-center rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-[0_1px_2px_rgba(103,61,230,0.2)] transition-colors hover:bg-primary-hover"
         >
           + Terima Faktur PBF
         </Link>

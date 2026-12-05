@@ -448,7 +448,7 @@ export function PurchaseForm({
               {lookups.suppliers.length === 0 && (
                 <Link
                   href="/master/kontak/baru?tab=supplier"
-                  className="inline-flex h-8 items-center rounded-lg bg-primary px-3 font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+                  className="inline-flex h-8.5 items-center rounded-[10px] bg-primary px-3 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                 >
                   + Tambah Supplier / PBF
                 </Link>
@@ -492,13 +492,13 @@ export function PurchaseForm({
           </div>
           <Link
             href="/pembelian/baru"
-            className="rounded-lg border border-primary-border bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary hover:text-[#fdfcfa]"
+            className="rounded-[9px] border border-primary-border bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
           >
             Lepas PO
           </Link>
         </div>
       ) : openOrders.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-4 py-2.5 text-xs">
+        <div className="erp-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-medium text-foreground-secondary">
             <FileCheck2
               className="h-4 w-4 text-primary"
@@ -531,7 +531,7 @@ export function PurchaseForm({
       ) : null}
 
       {/* Seksi Header Faktur */}
-      <section className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+      <section className="erp-card p-4">
         <h2 className="mb-3 text-sm font-bold text-foreground">
           Informasi Faktur &amp; Supplier PBF
         </h2>
@@ -715,7 +715,7 @@ export function PurchaseForm({
       </section>
 
       {/* Seksi Daftar Item 2-Baris Bebas Scroll Horizontal */}
-      <section className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+      <section className="erp-card space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-foreground">
@@ -944,7 +944,7 @@ export function PurchaseForm({
                     )}
                   </div>
 
-                  <div className="flex flex-col justify-center rounded-lg border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-2.5 py-1.5 text-right tabular-nums sm:col-span-2">
+                  <div className="flex flex-col justify-center rounded-[10px] border border-border bg-surface-subtle px-2.5 py-1.5 text-right tabular-nums sm:col-span-2">
                     <div className="text-xs font-bold text-foreground">
                       {formatRupiah(preview?.subtotalDec.toFixed(2) ?? "0")}
                     </div>
@@ -1111,7 +1111,7 @@ export function PurchaseForm({
 
       {/* Seksi Penyesuaian & Settlement Slab */}
       <section className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4 lg:col-span-7">
+        <div className="erp-card space-y-3 p-4 lg:col-span-7">
           <h2 className="text-sm font-bold text-foreground">
             Penyesuaian Faktur &amp; Lampiran Foto
           </h2>
@@ -1225,7 +1225,7 @@ export function PurchaseForm({
                         )
                       }
                       aria-label="Hapus foto"
-                      className="absolute right-0.5 top-0.5 rounded-full bg-slab/80 p-0.5 text-[#fdfcfa] hover:bg-slab"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-slab/80 p-0.5 text-white hover:bg-slab"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
                     </button>
@@ -1237,14 +1237,14 @@ export function PurchaseForm({
         </div>
 
         {/* High-Contrast Dark Terminal Settlement Slab */}
-        <div className="flex flex-col justify-between rounded-xl bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)] lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-[14px] bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)] lg:col-span-5">
           <div className="space-y-2.5 text-xs">
-            <h2 className="text-sm font-bold text-[#fdfcfa]">
+            <h2 className="text-sm font-bold text-white">
               Ringkasan Total Faktur
             </h2>
             <div className="flex justify-between text-slab-muted">
               <span>Total Produk ({fields.length} baris)</span>
-              <span className="font-semibold tabular-nums text-[#fdfcfa]">
+              <span className="font-semibold tabular-nums text-white">
                 {formatRupiah(productTotal.toFixed(2))}
               </span>
             </div>
@@ -1266,7 +1266,7 @@ export function PurchaseForm({
                 - {formatRupiah(watchedCashback || "0")}
               </span>
             </div>
-            <div className="flex items-baseline justify-between border-t border-[#324b3f] pt-3">
+            <div className="flex items-baseline justify-between border-t border-slab-border pt-3">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slab-muted">
                 GRAND TOTAL FAKTUR
               </span>
@@ -1276,11 +1276,11 @@ export function PurchaseForm({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-rail-border pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-slab-border pt-4">
             <button
               type="button"
               onClick={() => router.push("/pembelian")}
-              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-slab-elevated px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-[#2b4237]"
+              className="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-slab-border bg-slab-elevated px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
             >
               Batal
             </button>
@@ -1291,7 +1291,7 @@ export function PurchaseForm({
                 setValue("status", PurchaseInvoiceStatus.DRAFT);
                 void handleSubmit(onSubmit)();
               }}
-              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#324b3f] bg-slab-elevated px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-[#2b4237] disabled:opacity-50"
+              className="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-slab-border bg-slab-elevated px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15 disabled:opacity-50"
             >
               {submitting ? "Memproses..." : "Simpan sebagai Draft"}
             </button>

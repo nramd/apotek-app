@@ -35,7 +35,7 @@ async function CopyResepLoader({
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href={`/resep/penerimaan/${file.id}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-8.5 items-center gap-1.5 rounded-[10px] border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Detail Berkas Resep

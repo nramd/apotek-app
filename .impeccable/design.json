@@ -1,84 +1,91 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T22:00:00Z",
-  "title": "Design System: Apotek Utama — Apothecary Cobalt & Warm Linen",
+  "generatedAt": "2026-12-05T15:50:00Z",
+  "title": "Design System: Apotek Utama — Obsidian Frame & Crisp Indigo Canvas",
   "extensions": {
     "colorMeta": {
-      "primary-cobalt": {
+      "primary-indigo": {
         "role": "primary",
-        "displayName": "Apothecary Cobalt",
-        "canonical": "oklch(47% 0.21 262)",
-        "tonalRamp": ["#0f2361", "#143188", "#173fb3", "#1e4fd6", "#2563eb", "#6094ff", "#c3d4f9", "#edf2fd"]
+        "displayName": "Crisp Electric Indigo",
+        "canonical": "oklch(52% 0.23 283)",
+        "tonalRamp": ["#1B1438", "#2E1C72", "#4725B8", "#562FD0", "#673DE6", "#8B69F0", "#D5C7FA", "#F1ECFE"]
       },
-      "rail-charcoal": {
+      "frame-obsidian": {
         "role": "secondary",
-        "displayName": "Architectural Rail Charcoal",
-        "canonical": "oklch(21% 0.01 265)",
-        "tonalRamp": ["#14161b", "#18191d", "#20222a", "#23252c", "#27324b", "#5f5b53", "#9e9c96", "#f4f2ec"]
+        "displayName": "Obsidian Top Frame",
+        "canonical": "oklch(19% 0.05 288)",
+        "tonalRamp": ["#141122", "#1B1438", "#24194D", "#2A2150", "#33295E", "#756FA3", "#B8B3D1", "#F8F9FC"]
       },
-      "canvas-linen": {
+      "rail-mist": {
         "role": "neutral",
-        "displayName": "Daylight Warm Linen",
-        "canonical": "oklch(95.5% 0.008 82)",
-        "tonalRamp": ["#18191d", "#3b3936", "#5c5952", "#8c877d", "#cfc9bc", "#e4dfd5", "#ece8e0", "#f3f0ea"]
+        "displayName": "Collapsible Mist Rail",
+        "canonical": "oklch(96.5% 0.005 270)",
+        "tonalRamp": ["#1D1E2C", "#474B60", "#63687D", "#9DA2B8", "#D5D8E4", "#E4E6EF", "#E9EBF2", "#F3F4F8", "#FFFFFF"]
       },
-      "surface-ivory": {
+      "canvas-cloud": {
         "role": "neutral",
-        "displayName": "Elevated Warm Ivory",
-        "canonical": "oklch(99% 0.004 82)",
-        "tonalRamp": ["#18191d", "#3b3936", "#5f5b53", "#9e9c96", "#cfc9bc", "#e4dfd5", "#f7f4ee", "#fdfcfa"]
+        "displayName": "Crisp Cloud Canvas",
+        "canonical": "oklch(97.8% 0.004 265)",
+        "tonalRamp": ["#181926", "#1F2130", "#474B60", "#646980", "#72778F", "#D5D8E4", "#E5E7F0", "#ECEEF4", "#F4F5F9", "#F7F8FB", "#FFFFFF"]
       },
-      "semantic-pine": {
-        "role": "semantic",
-        "displayName": "Botanical Pine",
-        "canonical": "oklch(50% 0.13 158)",
-        "tonalRamp": ["#0c281c", "#115e3b", "#157347", "#2d9469", "#6ee7b7", "#b7e1c8", "#eaf6ef", "#fdfcfa"]
+      "ink-obsidian": {
+        "role": "neutral",
+        "displayName": "Obsidian Operational Ink",
+        "canonical": "oklch(22% 0.02 275)",
+        "tonalRamp": ["#181926", "#1F2130", "#474B60", "#646980", "#72778F", "#9EA3B8"]
       },
-      "semantic-narkotika": {
+      "semantic-emerald": {
         "role": "semantic",
-        "displayName": "Narkotika Crimson",
-        "canonical": "oklch(50% 0.20 27)",
-        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f29b9b", "#fee2e2", "#fef2f2"]
-      },
-      "semantic-psikotropika": {
-        "role": "semantic",
-        "displayName": "Psikotropika Violet",
-        "canonical": "oklch(49% 0.21 304)",
-        "tonalRamp": ["#2e1065", "#4c1d95", "#6b21a8", "#7e22ce", "#9333ea", "#dfc5f8", "#f5eefc", "#faf5ff"]
+        "displayName": "Botanical Emerald",
+        "canonical": "oklch(52% 0.14 150)",
+        "tonalRamp": ["#052E16", "#14532D", "#16803C", "#22A953", "#86EFAC", "#BBF7D0", "#ECFDF3", "#FFFFFF"]
       },
       "semantic-fefo-amber": {
         "role": "semantic",
         "displayName": "FEFO Amber",
         "canonical": "oklch(58% 0.16 62)",
-        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f5cf87", "#fef5e7", "#fffbeb"]
+        "tonalRamp": ["#451A03", "#78350F", "#92400E", "#B45309", "#D97706", "#FDE68A", "#FFFBEB", "#FFFFFF"]
       },
       "semantic-danger": {
         "role": "semantic",
-        "displayName": "Dispensary Rose",
-        "canonical": "oklch(51% 0.20 12)",
-        "tonalRamp": ["#4c0519", "#881337", "#9f1239", "#be123c", "#e11d48", "#f8c4d0", "#fdf0f3", "#fff1f2"]
+        "displayName": "Dispensary Crimson Rose",
+        "canonical": "oklch(53% 0.21 25)",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#991B1B", "#DC2626", "#EF4444", "#FECACA", "#FEF2F2", "#FFFFFF"]
+      },
+      "semantic-narkotika": {
+        "role": "semantic",
+        "displayName": "Narkotika Crimson",
+        "canonical": "oklch(44% 0.18 26)",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#991B1B", "#B91C1C", "#DC2626", "#FCA5A5", "#FEE2E2", "#FEF2F2"]
+      },
+      "semantic-psikotropika": {
+        "role": "semantic",
+        "displayName": "Psikotropika Violet",
+        "canonical": "oklch(47% 0.23 292)",
+        "tonalRamp": ["#2E1065", "#4C1D95", "#5B21B6", "#6D28D9", "#7C3AED", "#D8B4FE", "#F3E8FF", "#FAF5FF"]
       },
       "semantic-info": {
         "role": "semantic",
         "displayName": "Info Cerulean",
         "canonical": "oklch(50% 0.14 236)",
-        "tonalRamp": ["#0c4a6e", "#075985", "#0369a1", "#0284c7", "#38bdf8", "#bae0f5", "#ecf5fc", "#f0f9ff"]
+        "tonalRamp": ["#0C4A6E", "#075985", "#0369A1", "#0284C7", "#38BDF8", "#BAE6FD", "#F0F9FF", "#FFFFFF"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Total & Terminal Display", "purpose": "High-contrast grand totals and executive KPIs with tabular alignment." },
-      "headline": { "displayName": "Workstation Headline", "purpose": "Page titles across Dashboard, POS, Inventory, Purchasing, and Reports." },
-      "title": { "displayName": "Item & Tab Title", "purpose": "Product names, active navigation tabs, and section headings." },
-      "body": { "displayName": "Clinical Body", "purpose": "Active ingredients, supplier names, and inline customer/physician notes." },
-      "label": { "displayName": "Batch & Keycap Label", "purpose": "FEFO dates, batch identifiers, SKU codes, and keyboard hints." },
-      "micro": { "displayName": "Slab Micro-Caption", "purpose": "Compact table column headers, voucher prefixes, and keycap glyphs (10px)." }
+      "display": { "displayName": "Total & Executive Display", "purpose": "High-contrast grand totals and executive KPIs with tabular alignment." },
+      "headline": { "displayName": "Page Headline", "purpose": "Clean 24px sans-serif page titles across all operational workstations." },
+      "title": { "displayName": "Section & Card Title", "purpose": "Card headers, table group labels, and active navigation items." },
+      "body": { "displayName": "Operational Body", "purpose": "Product descriptions, active ingredients, patient/physician metadata, and table rows." },
+      "label": { "displayName": "Batch & Keycap Label", "purpose": "FEFO dates, batch identifiers, SKU codes, and keyboard shortcut hints." },
+      "micro": { "displayName": "Compact Table & Pill Caption", "purpose": "Sortable table column labels, pill badges, and keycap glyphs." }
     },
     "shadows": [
-      { "name": "card-ambient", "value": "0 1px 2px rgb(24 25 29 / 0.04), 0 6px 18px -10px rgb(24 25 29 / 0.07)", "purpose": "Elevated warm-ivory card lift over daylight warm-linen canvas." },
-      { "name": "slab-executive", "value": "0 8px 24px -12px rgba(24, 25, 29, 0.35)", "purpose": "High-contrast dark charcoal Omzet, Asset, and Laba Bersih anchors." }
+      { "name": "card-subtle", "value": "0 1px 2px rgb(16 18 35 / 0.03)", "purpose": "Subtle 1px-bordered crisp white cards and tables on light cloud canvas." },
+      { "name": "rail-drawer", "value": "12px 0 32px -12px rgb(16 18 35 / 0.16)", "purpose": "Floating expanded sidebar drawer over main workspace canvas on hover." },
+      { "name": "slab-executive", "value": "0 8px 24px -12px rgb(20 17 34 / 0.35)", "purpose": "High-contrast dark obsidian Omzet, Laba Bersih, and POS Total Tagihan focal slabs." }
     ],
     "motion": [
-      { "name": "ease-pos", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Snappy 150ms feedback on unit chips, tabs, buttons, and inline disclosures." }
+      { "name": "ease-pos", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Crisp 150ms transitions for sidebar drawer expansion, switches, tabs, and row hover." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
@@ -90,44 +97,55 @@
   },
   "components": [
     {
-      "name": "Primary Checkout Button",
+      "name": "Primary Action Button",
       "kind": "button",
-      "refersTo": "button-terminal-action",
-      "description": "High-visibility luminous Cobalt settlement CTA anchored inside the dark charcoal Total Tagihan footer.",
-      "html": "<button class=\"ds-btn-checkout\">Bayar · F2</button>",
-      "css": ".ds-btn-checkout { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 10px 18px; border-radius: 9px; border: none; background: #2563eb; color: #fdfcfa; font-weight: 700; cursor: pointer; }"
+      "refersTo": "button-primary",
+      "description": "Electric Indigo primary CTA (#673DE6) with crisp white text and 10px radius.",
+      "html": "<button class=\"ds-btn-primary\">Tambah Produk</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 8px 16px; border-radius: 10px; border: none; background: #673DE6; color: #FFFFFF; font-weight: 600; cursor: pointer; }"
     },
     {
-      "name": "Elevated Operational Card",
+      "name": "Crisp Operational Card",
       "kind": "card",
       "refersTo": "card-panel",
-      "description": "Elevated warm-ivory operational card with soft ambient shadow over warm linen backdrop.",
+      "description": "Pure white operational surface with 1px subtle hairline border and 14px radius over cloud canvas.",
       "html": "<div class=\"erp-card\"></div>",
-      "css": ".erp-card { background-color: #fdfcfa; border: 1px solid rgb(228 223 213 / 0.85); border-radius: 0.875rem; box-shadow: 0 1px 2px rgb(24 25 29 / 0.04), 0 6px 18px -10px rgb(24 25 29 / 0.07); }"
+      "css": ".erp-card { background-color: #FFFFFF; border: 1px solid #E5E7F0; border-radius: 0.875rem; box-shadow: 0 1px 2px rgb(16 18 35 / 0.03); }"
+    },
+    {
+      "name": "Modern Pill Switch",
+      "kind": "switch",
+      "refersTo": "switch-toggle",
+      "description": "Accessible pill toggle switch (#D5D8E4 off, #673DE6 on) for active/inactive statuses and configuration flags.",
+      "html": "<button role=\"switch\" aria-checked=\"true\" class=\"ds-switch\"></button>",
+      "css": ".ds-switch { width: 40px; height: 22px; border-radius: 9999px; background: #673DE6; padding: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "Apothecary Cobalt & Warm Linen",
-    "overview": "Architectural dark-charcoal navigation rail paired with a warm alabaster topbar, daylight warm-linen canvas, elevated warm-ivory cards, WCAG AAA Apothecary Cobalt primary anchors, and unambiguous pharmacy regulatory status semantics.",
+    "northStar": "Obsidian Frame & Crisp Indigo Canvas",
+    "overview": "A dark obsidian-violet top frame cradling a rounded light cloud canvas (#F7F8FB), a collapsible mist-gray left sidebar (62px icon rail collapsing cleanly and expanding to a 252px drawer with white active pills and categorized sub-menus), pure white 1px-bordered cards and spacious sortable tables (#FFFFFF), electric indigo primary actions (#673DE6), and unambiguous Indonesian pharmacy regulatory status semantics.",
     "keyCharacteristics": [
-      "Clear figure-ground separation between dark navigation rail (#18191d), alabaster topbar (#faf8f4), linen canvas (#f3f0ea), and elevated ivory cards (#fdfcfa).",
-      "WCAG AAA Apothecary Cobalt (#1e4fd6) primary triggers paired with reserved Pine/Amber/Rose/Crimson/Violet clinical status tones.",
-      "Mandatory tabular-nums alignment across prices, HPP, FEFO batch dates, and inventory ledgers.",
-      "Provenance Header Bands and single inset <select> chevrons across all 65 operational routes."
+      "Dark obsidian top frame (#141122 / #1B1438–#24194D) contrasting crisply against a rounded 16px light cloud workspace shell (#F7F8FB).",
+      "Collapsible left sidebar switching seamlessly between 62px icon-only rail (design_ref1) and 252px floating/pinned drawer with grouped categories and active white pills (design_ref2).",
+      "Single-row horizontal filter bars (wide search input on the left + compact filter dropdowns on the right).",
+      "Spacious sortable data tables with 1px subtle borders (#E5E7F0), pill badges, modern toggle switches, and clean outline-indigo secondary actions.",
+      "Mandatory tabular-nums alignment across prices, HPP, FEFO batch dates, stock counts, and thermal receipts."
     ],
     "rules": [
-      { "name": "The Shift-Safe Linen Canvas Rule", "section": "colors", "body": "Use Warm Linen (#f3f0ea) behind Elevated Warm Ivory (#fdfcfa) panels on operational screens instead of glaring #ffffff." },
-      { "name": "The Reserved Clinical Spectrum Rule", "section": "colors", "body": "Reserve Crimson, Violet, Rose, Amber, and Pine for regulatory classifications, risk alerts, active shift health, and profit figures while Apothecary Cobalt owns primary interactions." }
+      { "name": "The Rounded Shell & Obsidian Frame Rule", "section": "layout", "body": "Frame the light #F7F8FB workspace inside a rounded 16px container beneath the dark #1B1438 topbar, pairing with a collapsible #F3F4F8 left rail." },
+      { "name": "The Crisp 1px Hairline Rule", "section": "elevation", "body": "Rely on clean 1px #E5E7F0 borders and generous whitespace rather than heavy drop shadows." },
+      { "name": "The Reserved Clinical Spectrum Rule", "section": "colors", "body": "Reserve Crimson, Violet, Amber, Emerald, and Cerulean for Indonesian pharmacy regulatory classifications, FEFO expiry alerts, active shift status, and financial signals while Electric Indigo (#673DE6) owns primary actions and active states." }
     ],
     "dos": [
-      "Use semantic CSS variables/Tailwind theme tokens across every surface.",
-      "Keep whitespace-nowrap on Badge pills and short inline links.",
-      "Enforce tabular-nums on all numerical, stock, and currency figures."
+      "Use semantic CSS variables and Tailwind v4 theme tokens (bg-frame, bg-topbar, bg-rail, bg-background, bg-surface, text-heading, bg-primary) consistently.",
+      "Keep search bars and dropdown filters on one clean horizontal row whenever layout allows.",
+      "Use sortable table column indicators, generous cell padding, pill badges, and modern Switch toggles.",
+      "Preserve tabular-nums on every monetary, stock, percentage, and batch date figure."
     ],
     "donts": [
-      "Don't render cool legacy slate/sage surfaces on non-print screens.",
-      "Don't use one-sided border bars on rounded boxes or eyebrow kickers above headings.",
-      "Don't use window.confirm or stacked payment modals during POS checkouts."
+      "Don't use legacy warm-linen/cobalt or pale-sage hexes (#f3f0ea, #fdfcfa, #1e4fd6, #177a52, #324b3f).",
+      "Don't use one-sided border-l-2/border-l-4 accents on rounded cards or eyebrow kickers above section headings.",
+      "Don't replace real pharmacy confirmation/checkout flows with window.confirm, window.alert, or stacked payment popups."
     ]
   }
 }
