@@ -324,6 +324,125 @@ Cloudflare akan mencetak URL acak `https://xxxx.trycloudflare.com` yang langsung
 - **Tunnel Name:** `farmatix-mac` (`apotek-app-cloudflared-1` aktif dengan 4 koneksi QUIC ke node Cloudflare Singapura).
 - **Ingress Route Aktif:** `https://app.farmatix.my.id` → `http://app:3000` (status `app` & `postgres`: **healthy**).
 
+---
+
+## Tahap 5 — Operasional Harian, Otomasi Backup, Monitoring & Panduan Laptop Kasir+Server (Windows 11)
+
+### 5.1 Monitoring Kesehatan & Log Harian
+Gunakan skrip **`scripts/health-check.sh`** (macOS/Linux/Git Bash) untuk memeriksa seluruh kondisi sistem dalam satu perintah:
+
+```bash
+# Cek cepat status Docker, container, /api/health, kesegaran backup, dan sisa disk
+./scripts/health-check.sh
+
+# Cek kesehatan sekaligus melihat 30 baris log terakhir (app, postgres, cloudflared)
+./scripts/health-check.sh --logs
+```
+
+Perintah operasional harian lain yang aman (tidak menghapus data):
+```bash
+# Cek pemakaian CPU & RAM tiap container secara ringkas
+docker stats --no-stream
+
+# Lihat log error terbaru di aplikasi atau tunnel
+docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs --tail=50 app cloudflared
+
+# Restart container aplikasi saja tanpa memutus database
+docker compose -f docker-compose.yml -f docker-compose.tunnel.yml restart app
+
+# Matikan seluruh stack dengan aman (data Postgres & foto faktur tetap tersimpan di volume)
+docker compose -f docker-compose.yml -f docker-compose.tunnel.yml down
+```
+
+### 5.2 Otomasi Backup Database + Backup Offsite (Anti-Hilang Data)
+
+Skrip baru **`scripts/backup-docker.sh`** (macOS/Linux) dan **`scripts/backup-windows.ps1`** (Windows 11) menjalankan `pg_dump` langsung di dalam container `postgres`, memverifikasi keutuhan arsip `.sql.gz`, menyalin ke `OFFSITE_BACKUP_DIR` (jika disetel), dan menghapus backup lama sesuai `BACKUP_RETENTION_DAYS` (default 14 hari).
+
+1. **Otomasi di macOS / Linux / VPS (`cron`):**
+   Jalankan `crontab -e` lalu tambahkan baris ini (backup otomatis tiap malam pukul **22:00**):
+   ```cron
+   0 22 * * * /Users/dhani/Documents/development/apotek/apotek-app/scripts/backup-docker.sh >> /Users/dhani/Documents/development/apotek/apotek-app/backups/backup.log 2>&1
+   ```
+   *(Sesuaikan path folder sesuai lokasi repositori di server Anda).*
+
+2. **Otomasi di Windows 11 — Laptop Lenovo Kakak (`Task Scheduler`):**
+   - Buka **Task Scheduler** → klik **Create Basic Task...** → beri nama `Farmatix Daily Backup`.
+   - **Trigger:** pilih **Daily**, atur jam **20:00** *(atau sebelum jam tutup apotek saat laptop masih menyala)*.
+   - **Action:** pilih **Start a program**:
+     - **Program/script:** `powershell.exe`
+     - **Add arguments:** `-NoProfile -ExecutionPolicy Bypass -File "C:\Users\<NamaUser>\apotek-app\scripts\backup-windows.ps1"`
+   - Di tab **Settings** (setelah selesai klik kanan task → *Properties*), centang **"Run task as soon as possible after a scheduled start is missed"** supaya backup tetap jalan apabila jam 20:00 laptop sempat mati.
+   - **Backup Offsite Otomatis ke Cloud:** instal **Google Drive for Desktop** atau **OneDrive** di Windows 11, buat folder khusus (mis. `G:\My Drive\Farmatix-Backup`), lalu isi di `.env`:
+     ```env
+     OFFSITE_BACKUP_DIR="G:\My Drive\Farmatix-Backup"
+     ```
+     Setiap kali backup harian selesai, salinannya otomatis ikut terunggah ke Google Drive/OneDrive!
+
+3. **Backup Berkala Foto Faktur (`uploads_data`):**
+   Database tersimpan di `postgres_data`, sedangkan file foto faktur tersimpan di volume Docker `uploads_data`. Cadangkan secara berkala (mis. seminggu sekali) dengan perintah berikut:
+   ```bash
+   docker run --rm -v apotek-app_uploads_data:/data -v "$PWD/backups":/backups alpine tar czf /backups/uploads_$(date +%Y%m%d).tar.gz -C /data .
+   ```
+
+### 5.3 Panduan Persiapan Laptop Lenovo `81W3` (Windows 11: Kasir + Server) & Remote Access
+
+Skema ini menjalankan **Farmatix** dan aplikasi kasir secara bersamaan di laptop **Lenovo `81W3`** (Ryzen 3 4300U / RAM 8 GB / Windows 11) hanya saat jam operasional apotek:
+
+1. **Batasi Pemakaian RAM Docker/WSL2 (`.wslconfig`):**
+   Agar Windows 11 (8 GB RAM) + browser kasir tetap ringan, buat file teks di `C:\Users\<NamaUser>\.wslconfig` (tanpa ekstensi `.txt`) berisi:
+   ```ini
+   [wsl2]
+   memory=3GB
+   processors=2
+   swap=2GB
+   ```
+   Lalu jalankan `wsl --shutdown` di Command Prompt/PowerShell dan buka ulang Docker Desktop.
+
+2. **Lindungi Baterai Saat Dicolok Sepanjang Jam Buka:**
+   Buka aplikasi **Lenovo Vantage** → masuk ke pengaturan **Power / Battery** → aktifkan **Conservation Mode** agar pengisian baterai berhenti otomatis di ~55–60% saat charger terpasang seharian.
+
+3. **Auto-Start Otomatis Saat Laptop Dinyalakan Pagi Hari:**
+   Buka **Docker Desktop → Settings → General** → centang **"Start Docker Desktop when you sign in to your computer"**. Karena seluruh container (`postgres`, `app`, `cloudflared`) sudah memakai `restart: unless-stopped`, Farmatix otomatis menyala begitu Windows login.
+
+4. **Bedakan Alamat Akses Kasir vs Pemilik:**
+   - **Di Laptop Kasir (Apotek):** buka **`http://localhost:3000`** (tetap bisa bertransaksi normal meski Wi-Fi/internet apotek terputus!).
+   - **Dari Luar Apotek / HP Pemilik:** buka **`https://app.farmatix.my.id`** melalui Cloudflare Tunnel.
+
+5. **Cegah Windows Update Restart di Tengah Jam Kerja:**
+   Buka **Settings → Windows Update → Advanced options → Active hours** → ubah ke **Manually** dan setel sesuai jam buka apotek (mis. `07:00` – `22:00`).
+
+6. **Aplikasi Remote Control dari Mac Anda ke Windows 11 Kakak:**
+   Untuk instalasi dan maintenance jarak jauh tanpa harus pulang:
+   - **RustDesk** *(Rekomendasi Utama)*: *open-source*, ringan, gratis penuh tanpa pembatasan sesi komersial seperti TeamViewer/AnyDesk. Instal di Windows 11 kakak & Mac Anda, pasang **Permanent Password** + aktifkan *Unattended Access* di laptop kakak agar Anda bisa masuk kapan saja saat laptop apotek menyala.
+   - **Chrome Remote Desktop** *(Alternatif Paling Mudah)*: cukup pasang ekstensi/aplikasi resmi di browser Chrome (`remotedesktop.google.com/access`) dengan akun Google; sangat cocok untuk setup awal dari Mac.
+
+### 5.4 Checklist Uji Coba Pilot Apotek (UAT) Sebelum Go-Live
+
+Centang seluruh item di bawah ini sebelum mulai dipakai melayani pembeli sungguhan:
+
+- [ ] **Keamanan & Akun**
+  - [ ] Password default pemilik (`sumberagungapotek@gmail.com`) dan akun admin platform (`admin@apotek.local`) sudah diganti dengan password baru yang kuat.
+  - [ ] Akun kasir & apoteker sudah dibuat dengan peran (*role*) masing-masing (`CASHIER`, `PHARMACIST`, `ADMIN`).
+  - [ ] Uji login pakai akun `CASHIER` dan pastikan menu sensitif (seperti hapus faktur/pengaturan admin) tidak dapat diakses.
+- [ ] **Master Data & Stok Awal**
+  - [ ] Profil apotek (nama, alamat, nomor SIA/SIPA, footer struk) sudah sesuai identitas **Sumber Agung Apotek**.
+  - [ ] Sampel produk obat bebas, obat keras, dan narkotika/psikotropika beserta multi-satuan (Box/Strip/Tablet) serta harga bertingkat (*tier*) sudah diinput.
+  - [ ] Stok awal dan tanggal kedaluwarsa (**ED**) tiap batch (`StockLot`) sudah diverifikasi sesuai stok fisik rak.
+- [ ] **Alur Kasir POS & Shift**
+  - [ ] Buka shift kasir → lakukan penjualan normal → pastikan stok berkurang otomatis sesuai batch ED terdekat (**FEFO**).
+  - [ ] Uji penjualan yang memotong **2 batch sekaligus** (*split-lot*) dan transaksi dengan item mendekati/melewati ED.
+  - [ ] Uji cetak struk thermal/browser, transaksi *void*/retur penjualan, serta tutup shift kasir dan cocokkan selisih kas.
+- [ ] **Pembelian, Resep & Laporan**
+  - [ ] Input faktur pembelian PBF beserta PPN dan unggah foto faktur → pastikan foto muncul kembali di detail faktur.
+  - [ ] Uji draft resep & racikan (pastikan stok belum berkurang sebelum ditebus di kasir), lalu tebus di POS.
+  - [ ] Uji transaksi **Narkotika/Psikotropika** tanpa data lengkap pasien/dokter/SIP → pastikan ditolak sistem (`400`), lalu lengkapi hingga berhasil dan muncul di laporan **SIPNAP**.
+  - [ ] Cek Laporan Laba-Rugi dan Kartu Stok apakah cocok dengan transaksi uji coba.
+- [ ] **Ketahanan Operasional & Backup/Restore**
+  - [ ] Jalankan `./scripts/health-check.sh` → `app`, `postgres`, dan `cloudflared` berstatus sehat.
+  - [ ] Uji simulasi **restart laptop** lalu pastikan Docker + Farmatix otomatis menyala kembali dan data uji coba tetap utuh.
+  - [ ] Uji backup (`scripts/backup-docker.sh` atau `scripts/backup-windows.ps1`) serta simulasi restore ke DB uji coba untuk memastikan file `.sql.gz` dapat dipulihkan 100%.
+
+
 
 
 
