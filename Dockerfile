@@ -23,7 +23,7 @@ RUN npm run build
 
 # Stage 3: Production runtime
 FROM node:22-alpine AS runner
-RUN apk add --no-cache libc6-compat openssl wget postgresql16-client
+RUN apk add --no-cache libc6-compat openssl wget
 WORKDIR /app
 
 ENV NODE_ENV=production
