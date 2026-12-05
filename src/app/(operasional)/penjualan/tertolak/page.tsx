@@ -28,10 +28,10 @@ export default function PenjualanTertolakPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
           Penjualan Tertolak (Lost Sales)
         </h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Rekam permintaan obat yang tidak dapat dilayani (stok kosong atau belum tersedia) sebagai bahan evaluasi pengadaan.
         </p>
       </div>

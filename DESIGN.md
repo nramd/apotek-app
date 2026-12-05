@@ -1,45 +1,53 @@
 ---
 name: Apotek Utama Design System
-description: Architectural dark-charcoal navigation rail, warm-linen daylight workspace, elevated warm-ivory cards, WCAG AAA Apothecary Cobalt interactive anchors, tabular numerals, and unambiguous pharmacy regulatory semantics.
+description: Dark obsidian-violet top frame, rounded light cloud workspace shell, collapsible mist-gray icon-rail and expanded drawer sidebar, crisp white 1px-bordered cards and spacious sortable tables, electric indigo interactive anchors, tabular numerals, and unambiguous pharmacy regulatory semantics.
 colors:
-  primary-cobalt: "#1e4fd6"
-  primary-cobalt-deep: "#173fb3"
-  primary-cobalt-soft: "#edf2fd"
-  primary-cobalt-border: "#c3d4f9"
-  primary-slab-cta: "#2563eb"
-  rail-charcoal: "#18191d"
-  rail-elevated: "#23252c"
-  rail-active: "#27324b"
-  rail-border: "#2c2f38"
-  rail-ink: "#f4f2ec"
-  rail-muted: "#9e9c96"
-  rail-accent: "#6094ff"
-  topbar-alabaster: "#faf8f4"
-  canvas-linen: "#f3f0ea"
-  surface-ivory: "#fdfcfa"
-  surface-subtle: "#f7f4ee"
-  surface-muted: "#ece8e0"
-  border-hairline: "#e4dfd5"
-  border-strong: "#cfc9bc"
-  ink-primary: "#18191d"
-  ink-heading: "#14161b"
-  ink-secondary: "#3b3936"
-  ink-muted: "#5c5952"
-  ink-quiet: "#5f5b53"
-  slab-charcoal: "#18191d"
-  slab-elevated: "#252730"
-  slab-ink: "#f8f7f3"
-  slab-muted: "#b5b2aa"
-  semantic-pine: "#157347"
-  semantic-pine-soft: "#eaf6ef"
-  semantic-narkotika: "#b91c1c"
-  semantic-psikotropika: "#7e22ce"
-  semantic-danger: "#be123c"
-  semantic-danger-soft: "#fdf0f3"
-  semantic-fefo-amber: "#b45309"
-  semantic-fefo-soft: "#fef5e7"
-  semantic-info: "#0369a1"
-  semantic-info-soft: "#ecf5fc"
+  primary-indigo: "#673DE6"
+  primary-indigo-deep: "#562FD0"
+  primary-indigo-soft: "#F1ECFE"
+  primary-indigo-border: "#D5C7FA"
+  primary-foreground: "#FFFFFF"
+  frame-obsidian: "#141122"
+  topbar-obsidian: "#1B1438"
+  topbar-obsidian-end: "#24194D"
+  topbar-elevated: "#2A2150"
+  topbar-border: "#33295E"
+  topbar-ink: "#F8F9FC"
+  topbar-muted: "#B8B3D1"
+  rail-mist: "#F3F4F8"
+  rail-elevated: "#FFFFFF"
+  rail-hover: "#E9EBF2"
+  rail-active: "#FFFFFF"
+  rail-border: "#E4E6EF"
+  rail-ink: "#1D1E2C"
+  rail-muted: "#63687D"
+  rail-accent: "#673DE6"
+  canvas-cloud: "#F7F8FB"
+  surface-white: "#FFFFFF"
+  surface-subtle: "#F4F5F9"
+  surface-muted: "#ECEEF4"
+  border-hairline: "#E5E7F0"
+  border-strong: "#D5D8E4"
+  ink-heading: "#181926"
+  ink-primary: "#1F2130"
+  ink-secondary: "#474B60"
+  ink-muted: "#646980"
+  ink-quiet: "#72778F"
+  slab-obsidian: "#18142C"
+  slab-elevated: "#251F42"
+  slab-border: "#322B56"
+  slab-ink: "#F8F9FC"
+  slab-muted: "#B8B3D1"
+  semantic-emerald: "#16803C"
+  semantic-emerald-soft: "#ECFDF3"
+  semantic-narkotika: "#991B1B"
+  semantic-psikotropika: "#6D28D9"
+  semantic-danger: "#DC2626"
+  semantic-danger-soft: "#FEF2F2"
+  semantic-fefo-amber: "#B45309"
+  semantic-fefo-soft: "#FFFBEB"
+  semantic-info: "#0369A1"
+  semantic-info-soft: "#F0F9FF"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
@@ -49,10 +57,10 @@ typography:
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.25rem"
+    fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.25
-    letterSpacing: "-0.015em"
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
@@ -81,7 +89,7 @@ typography:
     fontFeature: "tnum"
 rounded:
   sm: "6px"
-  md: "9px"
+  md: "10px"
   lg: "12px"
   card: "14px"
   xl: "16px"
@@ -94,22 +102,28 @@ spacing:
   xl: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary-cobalt}"
-    textColor: "{colors.surface-ivory}"
+    backgroundColor: "{colors.primary-indigo}"
+    textColor: "{colors.primary-foreground}"
     rounded: "{rounded.md}"
-    padding: "8px 14px"
-    height: "36px"
+    padding: "8px 16px"
+    height: "38px"
   button-primary-hover:
-    backgroundColor: "{colors.primary-cobalt-deep}"
+    backgroundColor: "{colors.primary-indigo-deep}"
   button-secondary:
-    backgroundColor: "{colors.surface-ivory}"
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink-primary}"
     rounded: "{rounded.md}"
     padding: "8px 14px"
-    height: "36px"
+    height: "38px"
+  button-outline-primary:
+    backgroundColor: "{colors.surface-white}"
+    textColor: "{colors.primary-indigo}"
+    rounded: "{rounded.md}"
+    padding: "8px 14px"
+    height: "38px"
   button-terminal-action:
-    backgroundColor: "{colors.primary-slab-cta}"
-    textColor: "{colors.surface-ivory}"
+    backgroundColor: "{colors.primary-indigo}"
+    textColor: "{colors.primary-foreground}"
     rounded: "{rounded.md}"
     padding: "10px 16px"
     height: "40px"
@@ -119,18 +133,18 @@ components:
     rounded: "{rounded.md}"
     padding: "6px 10px"
   input-search:
-    backgroundColor: "{colors.surface-ivory}"
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink-primary}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.md}"
     padding: "8px 12px"
-    height: "38px"
+    height: "40px"
   card-panel:
-    backgroundColor: "{colors.surface-ivory}"
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink-primary}"
     rounded: "{rounded.card}"
     padding: "16px"
   card-total-slab:
-    backgroundColor: "{colors.slab-charcoal}"
+    backgroundColor: "{colors.slab-obsidian}"
     textColor: "{colors.slab-ink}"
     rounded: "{rounded.card}"
     padding: "16px"
@@ -140,54 +154,55 @@ components:
 
 ## Overview
 
-**Visual Direction: "Apothecary Cobalt & Warm Linen"**
+**Visual Direction: "Obsidian Frame & Crisp Indigo Canvas"**
 
-Apotek Utama pairs an architectural dark charcoal navigation rail (`#18191d`), a warm alabaster status topbar (`#faf8f4`), and a daylight warm-linen backdrop (`#f3f0ea`) with elevated warm-ivory cards (`#fdfcfa`) so every layer of the workspace separates naturally without heavy border clutter or sterile `#ffffff` glare during 8-hour pharmacy shifts.
+Apotek Utama pairs a deep obsidian-violet top frame (`#141122` / `#1B1438`–`#24194D`) with a rounded light cloud workspace shell (`#F7F8FB`), a collapsible mist-gray left sidebar (`#F3F4F8` switching seamlessly between a `62px` icon-only rail and a `252px` drawer with active white pills and grouped sub-menus), and crisp white `1px`-bordered operational cards and spacious tables (`#FFFFFF` with `#E5E7F0` hairlines).
 
-Primary interactive actions use WCAG AAA **Apothecary Cobalt** (`#1e4fd6`, `#2563eb` on dark settlement slabs), keeping **Botanical Pine** (`#157347`), **FEFO Amber** (`#b45309`), **Dispensary Rose** (`#be123c`), **Narkotika Crimson** (`#b91c1c`), **Psikotropika Violet** (`#7e22ce`), and **Info Cerulean** (`#0369a1`) strictly reserved for financial profitability, active shift health, stock/expiry alerts, and Indonesian pharmacy regulatory classifications.
+Primary interactive actions use **Electric Indigo** (`#673DE6`, hover `#562FD0`), while **Botanical Emerald** (`#16803C`), **FEFO Amber** (`#B45309`), **Dispensary Rose/Crimson** (`#DC2626` / `#991B1B`), **Psikotropika Violet** (`#6D28D9`), and **Info Cerulean** (`#0369A1`) stay strictly reserved for financial profitability, active cashier shift health, FEFO expiry alerts, stock defecta, and Indonesian pharmacy regulatory classifications.
 
 ## Colors
 
-### Shell & Surfaces
-- **Rail Charcoal** (`#18191d`, elevated `#23252c`, active selection `#27324b` with `#6094ff` accent dot): Persistent 256px desktop navigation rail and mobile drawer.
-- **Topbar Alabaster** (`#faf8f4`): Sticky 56px operational header separating tenant/session controls cleanly from both the dark rail and warm-linen workspace.
-- **Canvas Linen** (`#f3f0ea`): Shift-safe warm neutral backdrop.
-- **Surface Ivory** (`#fdfcfa`): Primary elevated card, form, drawer, and POS pane surface (paired with `.erp-card` ambient elevation).
-- **Surface Subtle / Muted** (`#f7f4ee` / `#ece8e0`): Provenance Header Bands, table headers, segmented tracks, and recessed filter wells.
+### Frame, Shell & Collapsible Sidebar
+- **Obsidian Top Frame** (`#141122`, header gradient `#1B1438` → `#24194D`, elevated `#2A2150`, border `#33295E`, ink `#F8F9FC`): Sticky `52px` top operational header cradling the rounded light workspace shell.
+- **Collapsible Mist Rail** (`#F3F4F8`, active white pill `#FFFFFF`, hover `#E9EBF2`, border `#E4E6EF`, ink `#1D1E2C`, muted `#63687D`): `62px` icon-only rail by default on desktop (`design_ref1`), expanding smoothly to a `252px` overlay drawer on hover (`design_ref2`) or docking in-flow when pinned by the operator.
+- **Cloud Canvas** (`#F7F8FB`): Soft neutral workspace ground inside the rounded shell (`rounded-[16px]`).
+- **Crisp White Surface** (`#FFFFFF`): Elevated cards, tables, modals, drawers, and POS panes framed by subtle `1px` borders (`#E5E7F0`).
+- **Surface Subtle / Muted** (`#F4F5F9` / `#ECEEF4`): Provenance bands, recessed segmented tabs, and subtle hover tints.
 
 ### Primary & High-Contrast Anchor
-- **Apothecary Cobalt** (`#1e4fd6`, hover `#173fb3`, soft `#edf2fd`, border `#c3d4f9`): Primary CTAs, active tabs, focus rings, unit selection accents, and chart bars.
-- **Dark Settlement & Executive Slab** (`#18191d`, elevated `#252730`, ink `#f8f7f3`): Strictly reserved for executive Omzet / Laba Bersih / Aset Stok summary slabs and the sticky POS `Total Tagihan` footer (paired with bright Cobalt `#2563eb` for `Bayar · F2`).
+- **Electric Indigo** (`#673DE6`, hover `#562FD0`, soft `#F1ECFE`, border `#D5C7FA`, ink `#FFFFFF`): Primary CTAs, active toggles, active tabs, outline-primary secondary buttons (`Perpanjang`, `Transfer`), and focus rings.
+- **Dark Obsidian Focal Slab** (`#18142C`, elevated `#251F42`, border `#322B56`, ink `#F8F9FC`): Strictly reserved for executive Omzet / Laba Bersih / Aset Stok summary slabs and the sticky POS `Total Tagihan` settlement footer.
 
 ### Clinical & Regulatory Semantics
-- **Botanical Pine** (`#157347` / soft `#eaf6ef`): Active cashier session (`Buka sejak`), stock-safe (`Tersedia`), gross/net profit metrics, and stock inflow deltas.
-- **Narkotika Crimson** (`#b91c1c` + indicator dot): Exclusively for `NARKOTIKA` classifications and SIPNAP compliance blockers.
-- **Psikotropika Violet** (`#7e22ce`): Distinct pill styling for `PSIKOTROPIKA` items.
-- **Dispensary Rose** (`#be123c` / soft `#fdf0f3`): Zero-stock alerts (`Habis`), overdue payables, and `OBAT_KERAS` / `OOT` badges.
-- **FEFO Amber** (`#b45309` / soft `#fef5e7`): Near-expiry alerts (`<= 90` days), low stock (`Menipis`), and `PREKURSOR` classifications.
-- **Info Cerulean** (`#0369a1` / soft `#ecf5fc`): `BEBAS_TERBATAS`, open PO/prescription counts, and informational statuses.
+- **Botanical Emerald** (`#16803C` / soft `#ECFDF3`): Active cashier session (`Buka sejak`), active status check pills (`Aktif`), stock-safe (`Tersedia`), gross/net profit metrics, and stock inflow deltas.
+- **Narkotika Crimson** (`#991B1B` + `#B91C1C` indicator dot): Exclusively for `NARKOTIKA` classifications and SIPNAP compliance blockers.
+- **Psikotropika Violet** (`#6D28D9` / soft `#F3E8FF`): Distinct pill styling for `PSIKOTROPIKA` items.
+- **Dispensary Crimson Rose** (`#DC2626` / soft `#FEF2F2`): Zero-stock alerts (`Habis`), overdue payables, void badges, and `OBAT_KERAS` / `OOT` badges.
+- **FEFO Amber** (`#B45309` / soft `#FFFBEB`): Near-expiry alerts (`<= 90` days), low stock (`Menipis`), and `PREKURSOR` classifications.
+- **Info Cerulean** (`#0369A1` / soft `#F0F9FF`): `BEBAS_TERBATAS`, open PO/prescription counts, and informational statuses.
 
 ## Typography & Numerals
 
-- **Primary UI Font:** Self-hosted `Plus Jakarta Sans` (`next/font/local`) across headings, labels, controls, and table cells.
-- **Mono & Data Font:** Self-hosted `JetBrains Mono` (`next/font/local`) for SKU codes, FEFO batch identifiers, session codes, and shortcut keycaps (`F1`–`F10`).
+- **Primary UI Font:** Self-hosted `Plus Jakarta Sans` (`next/font/local`) across page headlines (`24px` bold `-0.02em`), titles, form labels, and spacious table cells.
+- **Mono & Data Font:** Self-hosted `JetBrains Mono` (`next/font/local`) for SKU codes, FEFO batch identifiers, session codes, invoice numbers, and shortcut keycaps (`F1`–`F10`).
 - **Universal `tabular-nums`:** Every currency figure, margin percentage, batch expiry date, stock quantity, and conversion ratio enforces `font-variant-numeric: tabular-nums`.
 
 ## Elevation, Shapes & Signature Moves
 
-- **Soft Ambient Card Elevation (`.erp-card`):** `border-radius: 14px`, `1px solid rgb(228 223 213 / 0.85)`, and `0 1px 2px rgb(24 25 29 / 0.04), 0 6px 18px -10px rgb(24 25 29 / 0.07)` — replacing flat sage outlines with natural figure-ground lift without heavy shadows.
-- **Provenance Header Band (`.provenance-band`):** Warm `#f7f4ee` header bands inside alert panels, tables, and the `/login` header (`#18191d`) establish context cleanly.
-- **Single Inset Select Chevron:** Global CSS hides native Chromium/WebKit arrows and `::picker-icon` (`select:not([multiple]):not([size])::picker-icon { display: none; }`) and draws one crisp inset SVG chevron (`right 0.75rem`, `pr-9`).
+- **Crisp `1px` Border Cards (`.erp-card`):** `border-radius: 14px`, `1px solid #E5E7F0`, and subtle `0 1px 2px rgb(16 18 35 / 0.03)` — letting generous whitespace and clean borders establish hierarchy without heavy shadows.
+- **Single-Row Filter Toolbar (`FilterToolbar`):** Wide search bar (`flex-1`, `h-10`) paired horizontally with compact filter dropdowns on the right.
+- **Spacious Sortable Tables (`TableContainer` + `SortableTh`):** Clean white column headers with dual sort arrows, generous row padding, status pill badges (`StatusPill`), modern pill `<Switch />` toggles, and clean outline-indigo secondary + tertiary action buttons on the right.
+- **Single Inset Select Chevron:** Global CSS hides native Chromium/WebKit arrows and `::picker-icon` and draws one crisp inset SVG chevron (`right 0.75rem`, `pr-9`).
 - **Severity Indicators Without One-Sided Borders:** Critical defecta, near-expiry, and risk rows signal severity via leading indicator dots and soft semantic row tints rather than one-sided vertical bar strips.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use centralized CSS custom properties / Tailwind semantic tokens (`bg-background`, `bg-surface`, `bg-slab`, `text-foreground`, `bg-primary`, `text-status-success`) across every surface.
+- **Do** use centralized CSS custom properties / Tailwind semantic tokens (`bg-frame`, `bg-topbar`, `bg-rail`, `bg-background`, `bg-surface`, `text-heading`, `bg-primary`, `text-status-success`) across every surface.
 - **Do** keep `whitespace-nowrap` on status/expiry `Badge` pills and inline KPI links so batch metadata and short actions never split awkwardly mid-pill.
 - **Do** preserve `tabular-nums` on every price, stock badge, percentage, and receipt calculation.
 
 ### Don't:
-- **Don't** render pure `#ffffff` operational surfaces (thermal/document print views excepted) or legacy cool-gray/sage hexes.
+- **Don't** leave legacy warm-linen/cobalt or sage hexes (`#f3f0ea`, `#fdfcfa`, `#1e4fd6`, `#177a52`, `#324b3f`) on operational surfaces.
 - **Don't** use one-sided `border-l-2`/`border-l-4` bars on rounded boxes or eyebrow kickers above section headings.
 - **Don't** replace real pharmacy confirmation/checkout flows with `window.confirm`, `window.alert`, or stacked payment popups.

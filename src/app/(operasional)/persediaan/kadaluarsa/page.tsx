@@ -37,10 +37,10 @@ export default function StokKadaluarsaPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Stok Kedaluwarsa &amp; Pemusnahan Batch
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau batch mendekati atau melewati tanggal ED, audit kartu stok per batch, serta catat berita acara pemusnahan.
           </p>
         </div>

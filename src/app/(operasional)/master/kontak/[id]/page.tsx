@@ -60,7 +60,7 @@ async function EditContactLoader({
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Detail Kontak: {contact.name}
           </h1>
           <p className="text-xs text-muted-foreground">

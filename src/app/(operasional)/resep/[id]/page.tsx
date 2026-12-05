@@ -73,7 +73,7 @@ async function PrescriptionDetailLoader({
             <div className="flex items-center gap-2">
               <Link
                 href="/kasir"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary shadow-xs transition-colors px-3 text-xs font-semibold text-white hover:bg-primary-hover"
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
               >
                 <ShoppingCart className="h-3.5 w-3.5" />
                 Tebus di Kasir POS
@@ -187,10 +187,10 @@ export default function DetailResepPage(props: PageProps<"/resep/[id]">) {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Detail Resep
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Rincian komposisi resep dan status penebusan di Kasir POS.
           </p>
         </div>

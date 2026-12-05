@@ -35,7 +35,7 @@ export async function PurchaseTable({ query }: { query: PurchaseListQuery }) {
         action={
           <Link
             href="/pembelian/baru"
-            className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9.5 items-center rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             + Terima Faktur Baru
           </Link>
@@ -46,18 +46,18 @@ export async function PurchaseTable({ query }: { query: PurchaseListQuery }) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-        <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="erp-card overflow-x-auto">
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
             <tr>
-              <th className="px-3.5 py-2.5">No. Faktur &amp; PO</th>
-              <th className="px-3 py-2.5">Supplier / PBF</th>
-              <th className="px-3 py-2.5">Gudang</th>
-              <th className="px-3 py-2.5">Tgl Faktur / Terima</th>
-              <th className="px-3 py-2.5">Pembayaran &amp; Jatuh Tempo</th>
-              <th className="px-3 py-2.5 text-right">Item</th>
-              <th className="px-3 py-2.5 text-right">Grand Total</th>
-              <th className="px-3.5 py-2.5 text-right">Aksi</th>
+              <th className="px-4 py-3.5">No. Faktur &amp; PO</th>
+              <th className="px-4 py-3.5">Supplier / PBF</th>
+              <th className="px-4 py-3.5">Gudang</th>
+              <th className="px-4 py-3.5">Tgl Faktur / Terima</th>
+              <th className="px-4 py-3.5">Pembayaran &amp; Jatuh Tempo</th>
+              <th className="px-4 py-3.5 text-right">Item</th>
+              <th className="px-4 py-3.5 text-right">Grand Total</th>
+              <th className="px-4 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

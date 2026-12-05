@@ -26,34 +26,38 @@ export default function OperasionalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-frame text-foreground print:block print:bg-white">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-slab focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-slab-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[10px] focus:bg-primary focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-primary-foreground"
       >
         Loncat ke konten utama
       </a>
 
-      <Suspense
-        fallback={
-          <div className="hidden w-[256px] shrink-0 border-r border-rail-border bg-rail lg:block" />
-        }
-      >
-        <SidebarLoader />
-      </Suspense>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 h-14 border-b border-topbar-border bg-topbar/95 text-foreground backdrop-blur-xs print:hidden">
-          <Suspense fallback={<HeaderStatusSkeleton />}>
-            <HeaderStatus />
-          </Suspense>
-        </header>
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="flex-1 px-4 py-5 focus:outline-none sm:px-6 lg:px-7 lg:py-6 print:p-0"
+      <header className="topbar-gradient sticky top-0 z-40 h-13 shrink-0 text-topbar-ink print:hidden">
+        <Suspense fallback={<HeaderStatusSkeleton />}>
+          <HeaderStatus />
+        </Suspense>
+      </header>
+
+      <div className="flex min-h-0 flex-1 sm:gap-2 sm:px-2 sm:pb-2 print:block print:p-0">
+        <Suspense
+          fallback={
+            <div className="hidden w-[256px] shrink-0 rounded-[14px] rail-surface lg:block" />
+          }
         >
-          {children}
-        </main>
+          <SidebarLoader />
+        </Suspense>
+
+        <div className="relative flex min-h-0 min-w-0 flex-1 overflow-x-clip bg-background sm:rounded-[16px] sm:ring-1 sm:ring-white/10 print:rounded-none print:bg-white print:ring-0">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-3.5 py-4 focus:outline-none sm:px-6 lg:px-8 lg:py-7 print:p-0"
+          >
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

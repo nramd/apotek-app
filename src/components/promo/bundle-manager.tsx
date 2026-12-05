@@ -3,10 +3,16 @@
 import { PackagePlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
-import { EmptyState } from "@/components/ui/table-shell";
+import { Switch } from "@/components/ui/switch";
+import {
+  EmptyState,
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D } from "@/lib/decimal";
 import type { ProductBundleDto } from "@/server/promo/dto";
@@ -240,7 +246,7 @@ export function BundleManager({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Paket Aktif
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {activeCount}
           </p>
         </div>
@@ -290,7 +296,7 @@ export function BundleManager({
             <span className="text-xs text-muted-foreground">
               Estimasi Normal: <strong>{formatRupiah(estimatedRegularTotal.toFixed(2))}</strong>
               {estimatedSavings.gt(0) && (
-                <span className="ml-2 text-emerald-700">
+                <span className="ml-2 text-status-success">
                   (Hemat {formatRupiah(estimatedSavings.toFixed(2))})
                 </span>
               )}
@@ -475,92 +481,131 @@ export function BundleManager({
           description="Buat paket bundling untuk menjual beberapa item sekaligus dengan harga spesial di Kasir POS."
         />
       ) : (
-        <div className="erp-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-border text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-3.5 py-2.5">Paket</th>
-                  <th className="px-3.5 py-2.5">Komponen</th>
-                  <th className="px-3.5 py-2.5 text-right">Harga Paket</th>
-                  <th className="px-3.5 py-2.5">Periode &amp; Kuota</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border bg-surface">
-                {bundles.map((b) => (
-                  <tr key={b.id} className="hover:bg-surface-subtle/70">
-                    <td className="px-3.5 py-2.5 align-top">
-                      <div className="font-mono text-[11px] font-bold text-primary">
-                        {b.code}
-                      </div>
-                      <div className="font-semibold text-foreground">{b.name}</div>
-                      {b.description && (
-                        <div className="mt-0.5 text-[11px] text-muted-foreground">
-                          {b.description}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <ul className="space-y-0.5 text-foreground-secondary">
-                        {b.items.map((it) => (
-                          <li key={it.id}>
-                            <span className="font-semibold">
-                              {formatIndonesianNumber(it.qty, 2)} {it.packagingUnitLabel}
-                            </span>{" "}
-                            {it.productName}
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-right tabular-nums">
-                      <div className="font-bold text-foreground">
-                        {formatRupiah(b.bundlePrice)}
-                      </div>
-                      <div className="text-[11px] text-quiet line-through">
-                        {formatRupiah(b.regularTotal)}
-                      </div>
-                      {D(b.savingsAmount).gt(0) && (
-                        <div className="text-[11px] font-semibold text-emerald-700">
-                          Hemat {formatRupiah(b.savingsAmount)}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
-                      <div>
-                        {b.startsAt ?? "Kapan saja"} s/d {b.endsAt ?? "Seterusnya"}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        Terpakai: {b.usedCount} / {b.quota ?? "∞"}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <Badge tone={b.isActive ? "emerald" : "slate"}>
-                        {b.isActive ? "Aktif" : "Nonaktif"}
-                      </Badge>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-right">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={togglingId === b.id}
-                        onClick={() => handleToggle(b)}
-                      >
-                        {togglingId === b.id
-                          ? "..."
-                          : b.isActive
-                            ? "Nonaktifkan"
-                            : "Aktifkan"}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <BundleTable
+          bundles={bundles}
+          togglingId={togglingId}
+          onToggle={(b) => void handleToggle(b)}
+        />
       )}
     </div>
+  );
+}
+
+function BundleTable({
+  bundles,
+  togglingId,
+  onToggle,
+}: {
+  bundles: ProductBundleDto[];
+  togglingId: string | null;
+  onToggle: (bundle: ProductBundleDto) => void;
+}) {
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(bundles, {
+    name: (b) => b.name,
+    price: (b) => Number(b.bundlePrice),
+    status: (b) => b.isActive,
+  });
+
+  return (
+    <TableContainer>
+      <table className="min-w-full divide-y divide-border text-[13px]">
+        <thead className="border-b border-border bg-surface">
+          <tr>
+            <SortableTh
+              label="Paket"
+              active={sortKey === "name"}
+              direction={sortDir}
+              onClick={() => toggleSort("name")}
+            />
+            <th className="px-4 py-3.5 text-left text-[13px] font-semibold text-foreground-secondary">
+              Komponen
+            </th>
+            <SortableTh
+              label="Harga Paket"
+              align="right"
+              active={sortKey === "price"}
+              direction={sortDir}
+              onClick={() => toggleSort("price")}
+            />
+            <th className="px-4 py-3.5 text-left text-[13px] font-semibold text-foreground-secondary">
+              Periode &amp; Kuota
+            </th>
+            <SortableTh
+              label="Status"
+              active={sortKey === "status"}
+              direction={sortDir}
+              onClick={() => toggleSort("status")}
+            />
+            <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+              Aktif
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border bg-surface">
+          {sortedItems.map((b) => (
+            <tr key={b.id} className="transition-colors hover:bg-surface-subtle/70">
+              <td className="px-4 py-3.5 align-top">
+                <div className="font-mono text-[11px] font-bold text-primary">
+                  {b.code}
+                </div>
+                <div className="font-semibold text-foreground">{b.name}</div>
+                {b.description && (
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    {b.description}
+                  </div>
+                )}
+              </td>
+              <td className="px-4 py-3.5 align-top">
+                <ul className="space-y-0.5 text-foreground-secondary">
+                  {b.items.map((it) => (
+                    <li key={it.id}>
+                      <span className="font-semibold">
+                        {formatIndonesianNumber(it.qty, 2)} {it.packagingUnitLabel}
+                      </span>{" "}
+                      {it.productName}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              <td className="px-4 py-3.5 align-top text-right tabular-nums">
+                <div className="font-bold text-foreground">
+                  {formatRupiah(b.bundlePrice)}
+                </div>
+                <div className="text-[11px] text-quiet line-through">
+                  {formatRupiah(b.regularTotal)}
+                </div>
+                {D(b.savingsAmount).gt(0) && (
+                  <div className="text-[11px] font-semibold text-status-success">
+                    Hemat {formatRupiah(b.savingsAmount)}
+                  </div>
+                )}
+              </td>
+              <td className="px-4 py-3.5 align-top text-muted-foreground">
+                <div className="tabular-nums">
+                  {b.startsAt ?? "Kapan saja"} s/d {b.endsAt ?? "Seterusnya"}
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                  Terpakai: {b.usedCount} / {b.quota ?? "∞"}
+                </div>
+              </td>
+              <td className="px-4 py-3.5 align-top">
+                <StatusPill active={b.isActive} />
+              </td>
+              <td className="px-4 py-3.5 align-top text-right">
+                <div className="inline-flex items-center justify-end">
+                  <Switch
+                    size="sm"
+                    aria-label={`Ubah status paket ${b.name}`}
+                    checked={b.isActive}
+                    disabled={togglingId === b.id}
+                    onCheckedChange={() => onToggle(b)}
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableContainer>
   );
 }

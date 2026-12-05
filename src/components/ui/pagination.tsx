@@ -32,14 +32,14 @@ export function Pagination({
 
       <div className="flex items-center gap-1.5">
         {prevDisabled ? (
-          <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted px-2.5 text-quiet">
+          <span className="inline-flex h-8.5 items-center gap-1 rounded-[10px] border border-border bg-muted px-3 text-quiet">
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Sebelumnya
           </span>
         ) : (
           <Link
             href={buildHref(meta.page - 1)}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 font-medium text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-8.5 items-center gap-1 rounded-[10px] border border-border-strong bg-surface px-3 font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Sebelumnya
@@ -47,14 +47,14 @@ export function Pagination({
         )}
 
         {nextDisabled ? (
-          <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted px-2.5 text-quiet">
+          <span className="inline-flex h-8.5 items-center gap-1 rounded-[10px] border border-border bg-muted px-3 text-quiet">
             Berikutnya
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
         ) : (
           <Link
             href={buildHref(meta.page + 1)}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 font-medium text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-8.5 items-center gap-1 rounded-[10px] border border-border-strong bg-surface px-3 font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             Berikutnya
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

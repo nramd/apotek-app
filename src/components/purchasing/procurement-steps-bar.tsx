@@ -44,7 +44,7 @@ export function ProcurementStepsBar({
   return (
     <nav
       aria-label="Alur Pengadaan PBF"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3 py-2 text-xs"
+      className="erp-card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         {steps.map((step, idx) => {
@@ -71,7 +71,7 @@ export function ProcurementStepsBar({
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{step.label}</span>
                 {step.badge && (
-                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#fdfcfa]">
+                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-primary-foreground">
                     {step.badge}
                   </span>
                 )}
@@ -84,7 +84,7 @@ export function ProcurementStepsBar({
       {active !== "receive" && (
         <Link
           href="/pembelian/baru"
-          className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+          className="inline-flex h-7.5 items-center gap-1 rounded-[9px] bg-primary px-3 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           + Terima Faktur PBF
         </Link>

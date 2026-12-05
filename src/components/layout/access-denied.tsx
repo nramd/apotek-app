@@ -26,7 +26,7 @@ export function AccessDenied({
           <h1 className="text-lg font-bold text-heading">{title}</h1>
           <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
         </div>
-        <div className="rounded-lg border border-border bg-muted px-3.5 py-2.5 text-xs text-foreground-secondary">
+        <div className="rounded-[10px] border border-border bg-muted px-3.5 py-2.5 text-xs text-foreground-secondary">
           Peran aktif Anda:{" "}
           <span className="font-mono font-bold text-foreground">{role}</span> · Izin
           dibutuhkan:{" "}
@@ -37,7 +37,7 @@ export function AccessDenied({
         <div className="pt-1">
           <Link
             href="/"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-primary px-4 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Beranda

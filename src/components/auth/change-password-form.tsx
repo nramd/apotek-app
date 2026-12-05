@@ -85,13 +85,13 @@ export function ChangePasswordForm({
         </div>
 
         {errorMsg && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+          <div className="rounded-[10px] border border-rose-200 bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium text-status-danger">
             {errorMsg}
           </div>
         )}
 
         {successMsg && (
-          <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+          <div className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-status-success-soft px-3.5 py-2.5 text-xs font-medium text-status-success">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>

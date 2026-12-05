@@ -18,6 +18,11 @@ import { StockCardDrawer } from "@/components/products/stock-card-drawer";
 import { Badge, DrugClassBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form-controls";
+import {
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D, roundMoney } from "@/lib/decimal";
 import type { DefectaAnalysisDto } from "@/server/analytics/queries";
@@ -101,6 +106,17 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
       return true;
     });
   }, [initialData.rows, statusFilter, pbfFilter, searchQ]);
+
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(
+    filteredRows,
+    {
+      name: (r) => r.productName,
+      stock: (r) => Number(r.currentStockBase),
+      sold: (r) => Number(r.soldQtyPeriod),
+      dos: (r) => (r.daysOfSupply ? Number(r.daysOfSupply) : Number.MAX_SAFE_INTEGER),
+      suggested: (r) => Number(r.suggestedOrderQty),
+    },
+  );
 
   const selectedItems = useMemo(() => {
     return initialData.rows
@@ -259,7 +275,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
           className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
             statusFilter === "SAFE"
               ? "border-primary bg-primary-soft"
-              : "border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] hover:bg-surface-subtle"
+              : "erp-card hover:bg-surface-subtle"
           }`}
         >
           <span className="font-medium text-muted-foreground">Stok Aman</span>
@@ -268,7 +284,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
           </span>
         </button>
 
-        <div className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
+        <div className="erp-card flex items-center justify-between px-3.5 py-2.5">
           <span className="font-medium text-muted-foreground">Dipilih Untuk PO</span>
           <span className="text-sm font-bold tabular-nums text-foreground">
             {selectedItems.length} item · {formatRupiah(estimatedTotal.toFixed(2))}
@@ -277,7 +293,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
       </div>
 
       {/* Konfigurasi PO & Filter PBF */}
-      <div className="space-y-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+      <div className="erp-card space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
           <h2 className="text-sm font-bold text-foreground">
             Konfigurasi Surat Pesanan (Auto-PO)
@@ -292,7 +308,7 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
             </a>
             <a
               href="/api/reports/export?type=defecta&format=xls"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export Excel
@@ -441,14 +457,14 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/pembelian/pesanan/${resultBanner.poId}/cetak`}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary-border bg-primary-soft px-2.5 text-[11px] font-semibold text-primary hover:bg-primary hover:text-[#fdfcfa]"
+                  className="inline-flex h-7.5 items-center gap-1 rounded-[9px] border border-primary-border bg-primary-soft px-2.5 text-[11px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
                 >
                   <Printer className="h-3 w-3" aria-hidden="true" />
                   Cetak SP
                 </Link>
                 <Link
                   href={`/pembelian/baru?poId=${resultBanner.poId}`}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] hover:bg-primary-hover"
+                  className="inline-flex h-7.5 items-center gap-1 rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
                 >
                   Langsung Terima Faktur PBF
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -460,36 +476,70 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
       </div>
 
       {/* Tabel Defecta */}
-      <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <TableContainer>
+        <table className="min-w-full divide-y divide-border text-xs">
+          <thead className="border-b border-border bg-surface">
+            <tr>
+              <th className="w-10 px-4 py-3.5 text-center text-[13px] font-semibold text-foreground-secondary">
+                Pilih
+              </th>
+              <SortableTh
+                label="Produk, Golongan & Status"
+                active={sortKey === "name"}
+                direction={sortDir}
+                onClick={() => toggleSort("name")}
+              />
+              <SortableTh
+                label="Stok / Min"
+                align="right"
+                active={sortKey === "stock"}
+                direction={sortDir}
+                onClick={() => toggleSort("stock")}
+              />
+              <SortableTh
+                label={`Laku (${initialData.periodDays}h)`}
+                align="right"
+                active={sortKey === "sold"}
+                direction={sortDir}
+                onClick={() => toggleSort("sold")}
+              />
+              <SortableTh
+                label="Days of Supply"
+                align="right"
+                active={sortKey === "dos"}
+                direction={sortDir}
+                onClick={() => toggleSort("dos")}
+              />
+              <SortableTh
+                label="Saran"
+                align="right"
+                active={sortKey === "suggested"}
+                direction={sortDir}
+                onClick={() => toggleSort("suggested")}
+              />
+              <th className="w-28 px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Qty PO
+              </th>
+              <th className="w-36 px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Est. Harga Beli
+              </th>
+              <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Kartu Stok
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {sortedItems.length === 0 ? (
               <tr>
-                <th className="w-10 px-3 py-2.5 text-center">Pilih</th>
-                <th className="px-3 py-2.5">Produk, Golongan &amp; Status</th>
-                <th className="px-3 py-2.5 text-right">Stok / Min</th>
-                <th className="px-3 py-2.5 text-right">
-                  Laku ({initialData.periodDays}h)
-                </th>
-                <th className="px-3 py-2.5 text-right">Days of Supply</th>
-                <th className="px-3 py-2.5 text-right">Saran</th>
-                <th className="w-28 px-3 py-2.5 text-right">Qty PO</th>
-                <th className="w-36 px-3 py-2.5 text-right">Est. Harga Beli</th>
-                <th className="px-3 py-2.5 text-right">Kartu Stok</th>
+                <td
+                  colSpan={9}
+                  className="px-4 py-10 text-center text-quiet"
+                >
+                  Tidak ada produk yang cocok dengan filter defecta saat ini.
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredRows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={9}
-                    className="px-3 py-8 text-center text-quiet"
-                  >
-                    Tidak ada produk yang cocok dengan filter defecta saat ini.
-                  </td>
-                </tr>
-              ) : (
-                filteredRows.map((r) => {
+            ) : (
+              sortedItems.map((r) => {
                   const d = drafts[r.productId];
                   const tone =
                     r.status === "CRITICAL"
@@ -608,13 +658,12 @@ export function DefectaClient({ initialData }: { initialData: DefectaAnalysisDto
                   );
                 })
               )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+          </tbody>
+        </table>
+      </TableContainer>
 
       {/* Sticky Bottom Settlement Slab untuk Auto-PO */}
-      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slab px-4 py-3 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-slab px-4 py-3 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-wider text-slab-muted">
             RINGKASAN SURAT PESANAN OTOMATIS ({selectedItems.length} ITEM DIPILIH)

@@ -301,7 +301,7 @@ export function PurchaseOrderManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3">
+      <div className="erp-card flex flex-wrap items-center justify-between gap-2.5 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-56">
             <Search
@@ -331,7 +331,7 @@ export function PurchaseOrderManager({
                 onClick={() => setFilterStatus(pill.id)}
                 className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                   filterStatus === pill.id
-                    ? "bg-primary text-[#fdfcfa]"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -380,7 +380,7 @@ export function PurchaseOrderManager({
       {showForm && (
         <form
           onSubmit={handleCreatePo}
-          className="space-y-4 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4"
+          className="erp-card space-y-4 p-4"
         >
           <div className="flex items-center justify-between border-b border-border pb-2.5">
             <h2 className="text-sm font-bold text-foreground">
@@ -612,18 +612,18 @@ export function PurchaseOrderManager({
         </form>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-        <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="erp-card overflow-x-auto">
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
             <tr>
-              <th className="px-3.5 py-2.5">No. SP / PO</th>
-              <th className="px-3 py-2.5">Jenis SP</th>
-              <th className="px-3 py-2.5">Supplier / PBF</th>
-              <th className="px-3 py-2.5">Tgl Order &amp; Tiba</th>
-              <th className="px-3 py-2.5">Status</th>
-              <th className="px-3 py-2.5 text-right">Item</th>
-              <th className="px-3 py-2.5 text-right">Est. Total</th>
-              <th className="px-3.5 py-2.5 text-right">Aksi</th>
+              <th className="px-4 py-3.5">No. SP / PO</th>
+              <th className="px-4 py-3.5">Jenis SP</th>
+              <th className="px-4 py-3.5">Supplier / PBF</th>
+              <th className="px-4 py-3.5">Tgl Order &amp; Tiba</th>
+              <th className="px-4 py-3.5">Status</th>
+              <th className="px-4 py-3.5 text-right">Item</th>
+              <th className="px-4 py-3.5 text-right">Est. Total</th>
+              <th className="px-4 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -703,7 +703,7 @@ export function PurchaseOrderManager({
                         {canReceive && (
                           <Link
                             href={`/pembelian/baru?poId=${po.id}`}
-                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+                            className="inline-flex h-7.5 items-center gap-1 rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                           >
                             <FileCheck2 className="h-3 w-3" aria-hidden="true" />
                             Terima Faktur PBF
@@ -719,7 +719,7 @@ export function PurchaseOrderManager({
                                 onClick={() =>
                                   handleStatusAction(po.id, "CANCELLED")
                                 }
-                                className="inline-flex h-7 cursor-pointer items-center rounded-lg bg-rose-600 px-2 text-[11px] font-semibold text-[#fdfcfa] hover:bg-rose-700"
+                                className="inline-flex h-7.5 cursor-pointer items-center rounded-[9px] bg-status-danger px-2.5 text-[11px] font-semibold text-white hover:bg-[#b91c1c]"
                               >
                                 Yakin Batal?
                               </button>

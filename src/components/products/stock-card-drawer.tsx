@@ -141,7 +141,7 @@ export function StockCardDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={data ? `Kartu Stok ${data.product.name}` : "Kartu Stok & Batch FEFO"}
-        className="flex h-full w-full max-w-2xl flex-col border-l border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] text-foreground"
+        className="flex h-full w-full max-w-2xl flex-col border-l border-border bg-surface text-foreground shadow-[-12px_0_32px_-12px_rgba(16,18,35,0.18)]"
       >
         {/* Header Drawer */}
         <header className="flex items-start justify-between gap-3 border-b border-border bg-surface-subtle px-5 py-4">
@@ -382,7 +382,7 @@ export function StockCardDrawer({
                       Belum ada batch stok aktif pada gudang terpilih.
                     </div>
                   ) : (
-                    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+                    <div className="erp-card divide-y divide-border overflow-hidden">
                       {data.fefoLots.map((lot) => {
                         const rem = D(lot.qtyRemaining);
                         const init = D(lot.qtyInitial);
@@ -404,7 +404,7 @@ export function StockCardDrawer({
                                 <span
                                   className={`inline-flex h-5 items-center rounded-md px-1.5 font-mono text-[10px] font-bold tabular-nums ${
                                     isFirst
-                                      ? "bg-primary text-[#fdfcfa]"
+                                      ? "bg-primary text-primary-foreground"
                                       : "bg-muted text-foreground-secondary"
                                   }`}
                                 >
@@ -475,7 +475,7 @@ export function StockCardDrawer({
                           onClick={() => setRange(opt.id)}
                           className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                             range === opt.id
-                              ? "bg-primary text-[#fdfcfa]"
+                              ? "bg-primary text-primary-foreground"
                               : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
@@ -493,9 +493,9 @@ export function StockCardDrawer({
                       Belum ada riwayat mutasi stok pada periode dan gudang ini.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+                    <div className="erp-card overflow-x-auto">
                       <table className="min-w-full divide-y divide-border text-xs">
-                        <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <thead className="border-b border-border bg-surface text-left text-[12px] font-semibold text-foreground-secondary">
                           <tr>
                             <th className="px-3 py-2">Waktu &amp; Jenis</th>
                             <th className="px-3 py-2">Batch &amp; Dokumen</th>
@@ -581,7 +581,7 @@ export function StockCardDrawer({
                     </div>
                   </div>
 
-                  <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+                  <div className="erp-card divide-y divide-border overflow-hidden">
                     {data.product.units.map((unit) => {
                       const ratio = D(unit.dividend).div(D(unit.divisor));
                       const unitHna = D(data.product.priceBuyRef).mul(ratio).toFixed(2);
@@ -638,7 +638,7 @@ export function StockCardDrawer({
             </span>
             <Link
               href={`/pembelian/baru`}
-              className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+              className="inline-flex h-8.5 items-center rounded-[10px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               + Terima Stok Baru (PBF)
             </Link>

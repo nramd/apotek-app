@@ -1,4 +1,5 @@
 import { DrugClassification } from "@prisma/client";
+import { CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   DRUG_CLASS_SEMANTICS,
@@ -7,17 +8,18 @@ import {
   type SemanticTone,
 } from "@/lib/pharmacy-semantics";
 
-type Tone = SemanticTone | "cobalt";
+type Tone = SemanticTone | "cobalt" | "indigo";
 
 const TONE_CLASSES: Record<Tone, string> = {
-  slate: "border-[#dad4c8] bg-[#ece8e0] text-[#3b3936]",
-  cobalt: "border-primary-border bg-primary-soft text-primary",
-  emerald: "border-[#b7e1c8] bg-[#eaf6ef] text-[#115e3b]",
-  sky: "border-[#bae0f5] bg-[#ecf5fc] text-[#075985]",
-  amber: "border-[#f5cf87] bg-[#fef5e7] text-[#92400e]",
-  rose: "border-[#f8c4d0] bg-[#fdf0f3] text-[#9f1239]",
-  purple: "border-[#dfc5f8] bg-[#f5eefc] text-[#6b21a8]",
-  crimson: "border-[#f29b9b] bg-[#fee2e2] text-[#7f1d1d] font-bold",
+  slate: "border-[#e1e4ee] bg-[#f4f5f9] text-[#474b60]",
+  cobalt: "border-primary-border bg-primary-soft text-primary-hover",
+  indigo: "border-primary-border bg-primary-soft text-primary-hover",
+  emerald: "border-[#bbf7d0] bg-[#ecfdf3] text-[#16803c]",
+  sky: "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]",
+  amber: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+  rose: "border-[#fecaca] bg-[#fef2f2] text-[#dc2626]",
+  purple: "border-[#d8b4fe] bg-[#f3e8ff] text-[#6d28d9]",
+  crimson: "border-[#fca5a5] bg-[#fee2e2] text-[#991b1b] font-bold",
 };
 
 export function Badge({
@@ -31,9 +33,43 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
+    </span>
+  );
+}
+
+export function StatusPill({
+  active,
+  activeLabel = "Aktif",
+  inactiveLabel = "Nonaktif",
+  className = "",
+}: {
+  active: boolean;
+  activeLabel?: string;
+  inactiveLabel?: string;
+  className?: string;
+}) {
+  if (active) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-heading ${className}`}
+      >
+        <CheckCircle2
+          className="h-4 w-4 shrink-0 fill-[#16803c] text-white"
+          aria-hidden="true"
+        />
+        <span>{activeLabel}</span>
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground ${className}`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-quiet" aria-hidden="true" />
+      <span>{inactiveLabel}</span>
     </span>
   );
 }
@@ -50,7 +86,7 @@ export function DrugClassBadge({
       {isNarkotika && (
         <span
           aria-hidden="true"
-          className="inline-block h-1.5 w-1.5 rounded-full bg-red-700"
+          className="inline-block h-1.5 w-1.5 rounded-full bg-[#b91c1c]"
         />
       )}
       {meta.label}

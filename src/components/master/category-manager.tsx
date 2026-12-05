@@ -112,7 +112,7 @@ export function CategoryManager({ initialItems }: { initialItems: CategoryDto[] 
             {editingId === "new" ? "Tambah Kategori Baru" : "Edit Kategori"}
           </h2>
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Nama Kategori" required className="min-w-[240px] flex-1">
+            <Field label="Nama Kategori" required className="min-w-0 w-full sm:min-w-[240px] sm:flex-1">
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -138,7 +138,7 @@ export function CategoryManager({ initialItems }: { initialItems: CategoryDto[] 
       <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
               <tr>
                 <th className="w-14 px-3 py-2.5 text-center">No.</th>
                 <th className="px-3 py-2.5">Nama Kategori</th>

@@ -4,7 +4,8 @@ import { PaymentMethod } from "@prisma/client";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Checkbox, Input, Select } from "@/components/ui/form-controls";
+import { Input, Select } from "@/components/ui/form-controls";
+import { Switch } from "@/components/ui/switch";
 
 const PAYMENT_METHODS = Object.values(PaymentMethod);
 
@@ -51,18 +52,18 @@ export function PurchaseFilters({
         e.preventDefault();
         pushFilters({ q, paymentMethod, includeVoided });
       }}
-      className="flex flex-wrap items-center gap-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3"
+      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="relative min-w-[220px] flex-1">
+      <div className="relative min-w-0 w-full sm:min-w-[220px] sm:flex-1">
         <Search
-          className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet"
+          className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-quiet"
           aria-hidden="true"
         />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari nomor faktur, PO, atau nama supplier PBF..."
-          className="bg-surface pl-8 pr-8"
+          className="h-10 bg-surface pl-9 pr-9 shadow-[0_1px_2px_rgb(16_18_35/0.03)]"
         />
         {q && (
           <button
@@ -72,40 +73,44 @@ export function PurchaseFilters({
               pushFilters({ q: "", paymentMethod, includeVoided });
             }}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-2.5 cursor-pointer text-quiet hover:text-foreground"
+            className="absolute right-2.5 top-3 cursor-pointer text-quiet hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <Select
-        aria-label="Filter metode bayar"
-        value={paymentMethod}
-        onChange={(e) => {
-          const next = e.target.value;
-          setPaymentMethod(next);
-          pushFilters({ q, paymentMethod: next, includeVoided });
-        }}
-        className="w-40 bg-surface"
-      >
-        <option value="">Semua Metode</option>
-        {PAYMENT_METHODS.map((pm) => (
-          <option key={pm} value={pm}>
-            {pm}
-          </option>
-        ))}
-      </Select>
+      <div className="flex flex-wrap items-center gap-3">
+        <Select
+          aria-label="Filter metode bayar"
+          value={paymentMethod}
+          onChange={(e) => {
+            const next = e.target.value;
+            setPaymentMethod(next);
+            pushFilters({ q, paymentMethod: next, includeVoided });
+          }}
+          className="h-10 w-44 bg-surface shadow-[0_1px_2px_rgb(16_18_35/0.03)]"
+        >
+          <option value="">Semua Metode</option>
+          {PAYMENT_METHODS.map((pm) => (
+            <option key={pm} value={pm}>
+              {pm}
+            </option>
+          ))}
+        </Select>
 
-      <Checkbox
-        label="Tampilkan Void"
-        checked={includeVoided}
-        onChange={(e) => {
-          const next = e.target.checked;
-          setIncludeVoided(next);
-          pushFilters({ q, paymentMethod, includeVoided: next });
-        }}
-      />
+        <div className="flex h-10 items-center rounded-[10px] border border-border-strong bg-surface px-3 shadow-[0_1px_2px_rgb(16_18_35/0.03)]">
+          <Switch
+            size="sm"
+            label="Tampilkan Void"
+            checked={includeVoided}
+            onCheckedChange={(next) => {
+              setIncludeVoided(next);
+              pushFilters({ q, paymentMethod, includeVoided: next });
+            }}
+          />
+        </div>
+      </div>
     </form>
   );
 }

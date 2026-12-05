@@ -10,7 +10,7 @@ export function StockLotsPanel({
   defaultUnitLabel: string;
 }) {
   return (
-    <section className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+    <section className="erp-card p-4">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-bold text-foreground">
@@ -50,7 +50,7 @@ export function StockLotsPanel({
                       <span
                         className={`inline-flex h-5 items-center rounded px-1.5 font-mono text-[10px] font-bold tabular-nums ${
                           idx === 0
-                            ? "bg-primary text-[#fdfcfa]"
+                            ? "bg-primary text-primary-foreground"
                             : "bg-muted text-foreground-secondary"
                         }`}
                       >

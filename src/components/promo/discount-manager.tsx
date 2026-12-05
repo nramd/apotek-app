@@ -3,10 +3,16 @@
 import { Percent, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
-import { EmptyState } from "@/components/ui/table-shell";
+import { Switch } from "@/components/ui/switch";
+import {
+  EmptyState,
+  SortableTh,
+  TableContainer,
+} from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import type { ProductPromoDto } from "@/server/promo/dto";
 import type { PromoProductLookupDto } from "@/server/promo/lookups";
@@ -142,6 +148,13 @@ export function DiscountManager({
   const activeCount = promos.filter((p) => p.isActive).length;
   const totalUsed = promos.reduce((acc, p) => acc + p.usedCount, 0);
 
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(promos, {
+    name: (p) => p.name,
+    product: (p) => p.productName,
+    period: (p) => p.endsAt,
+    status: (p) => p.isActive,
+  });
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -157,7 +170,7 @@ export function DiscountManager({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Promo Aktif
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {activeCount}
           </p>
         </div>
@@ -355,80 +368,97 @@ export function DiscountManager({
           description="Tambahkan promo diskon produk otomatis berbasis persentase atau nominal potongan per item."
         />
       ) : (
-        <div className="erp-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-border text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-3.5 py-2.5">Promo</th>
-                  <th className="px-3.5 py-2.5">Produk &amp; Kemasan</th>
-                  <th className="px-3.5 py-2.5">Besaran Diskon</th>
-                  <th className="px-3.5 py-2.5">Periode &amp; Kuota</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border bg-surface">
-                {promos.map((p) => (
-                  <tr key={p.id} className="hover:bg-surface-subtle/70">
-                    <td className="px-3.5 py-2.5 align-top">
-                      <div className="font-mono text-[11px] font-bold text-primary">
-                        {p.code}
+        <TableContainer>
+          <table className="min-w-full divide-y divide-border text-[13px]">
+            <thead className="border-b border-border bg-surface">
+              <tr>
+                <SortableTh
+                  label="Promo"
+                  active={sortKey === "name"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("name")}
+                />
+                <SortableTh
+                  label="Produk & Kemasan"
+                  active={sortKey === "product"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("product")}
+                />
+                <th className="px-4 py-3.5 text-left text-[13px] font-semibold text-foreground-secondary">
+                  Besaran Diskon
+                </th>
+                <SortableTh
+                  label="Periode & Kuota"
+                  active={sortKey === "period"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("period")}
+                />
+                <SortableTh
+                  label="Status"
+                  active={sortKey === "status"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("status")}
+                />
+                <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                  Aktif
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border bg-surface">
+              {sortedItems.map((p) => (
+                <tr key={p.id} className="transition-colors hover:bg-surface-subtle/70">
+                  <td className="px-4 py-3.5 align-top">
+                    <div className="font-mono text-[11px] font-bold text-primary">
+                      {p.code}
+                    </div>
+                    <div className="font-semibold text-foreground">{p.name}</div>
+                    {p.notes && (
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                        {p.notes}
                       </div>
-                      <div className="font-semibold text-foreground">{p.name}</div>
-                      {p.notes && (
-                        <div className="mt-0.5 text-[11px] text-muted-foreground">
-                          {p.notes}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <div className="font-medium text-foreground">
-                        {p.productName}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {p.packagingUnitLabel ?? "Semua Kemasan"} · Min. Qty{" "}
-                        {formatIndonesianNumber(p.minQty, 2)}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top font-semibold text-emerald-700">
-                      {p.discountType === "PERCENT"
-                        ? `${formatIndonesianNumber(p.discountValue, 2)}%`
-                        : `${formatRupiah(p.discountValue)} / unit`}
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-muted-foreground">
-                      <div>
-                        {p.startsAt} s/d {p.endsAt}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        Terpakai: {p.usedCount} / {p.quota ?? "∞"}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top">
-                      <Badge tone={p.isActive ? "emerald" : "slate"}>
-                        {p.isActive ? "Aktif" : "Nonaktif"}
-                      </Badge>
-                    </td>
-                    <td className="px-3.5 py-2.5 align-top text-right">
-                      <Button
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 align-top">
+                    <div className="font-medium text-foreground">
+                      {p.productName}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {p.packagingUnitLabel ?? "Semua Kemasan"} · Min. Qty{" "}
+                      {formatIndonesianNumber(p.minQty, 2)}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 align-top font-semibold text-status-success">
+                    {p.discountType === "PERCENT"
+                      ? `${formatIndonesianNumber(p.discountValue, 2)}%`
+                      : `${formatRupiah(p.discountValue)} / unit`}
+                  </td>
+                  <td className="px-4 py-3.5 align-top text-muted-foreground">
+                    <div className="tabular-nums">
+                      {p.startsAt} s/d {p.endsAt}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                      Terpakai: {p.usedCount} / {p.quota ?? "∞"}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 align-top">
+                    <StatusPill active={p.isActive} />
+                  </td>
+                  <td className="px-4 py-3.5 align-top text-right">
+                    <div className="inline-flex items-center justify-end">
+                      <Switch
                         size="sm"
-                        variant="secondary"
+                        aria-label={`Ubah status promo ${p.name}`}
+                        checked={p.isActive}
                         disabled={togglingId === p.id}
-                        onClick={() => handleToggle(p)}
-                      >
-                        {togglingId === p.id
-                          ? "..."
-                          : p.isActive
-                            ? "Nonaktifkan"
-                            : "Aktifkan"}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                        onCheckedChange={() => void handleToggle(p)}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableContainer>
       )}
     </div>
   );

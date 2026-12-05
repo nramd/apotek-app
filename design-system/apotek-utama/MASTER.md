@@ -1,13 +1,13 @@
 # Design System Master File — Apotek Utama
 
-> **LOGIC:** Referensi utama untuk seluruh UI operasional Apotek Utama (Next.js 16 + Tailwind CSS v4).
-> Menggabungkan panduan `ui-ux-pro-max` (Data-Dense Dashboard + Minimalism & Swiss Style + WCAG AA >= 4.5:1 + semantic CSS tokens) dengan identitas visual dari `referensi_design/` (Cobalt Blue Chrome + Clinical Teal CTA + High-Density Pharmacy POS & ERP).
+> **LOGIC:** Referensi ringkas untuk seluruh UI operasional Apotek Utama (Next.js 16 + Tailwind CSS v4).
+> Sinkron dengan `DESIGN.md` dan `.impeccable/design.json` (**Obsidian Frame & Crisp Indigo Canvas**, terinspirasi `referensi_design/design_ref1.png` & `referensi_design/design_ref2.png`).
 
 ---
 
 **Project:** Apotek Utama — Sistem Manajemen & POS Farmasi  
 **Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 (`@theme inline`) · Lucide Icons  
-**Design Dials:** Variance `4/10` (Structured Enterprise) · Motion `2/10` (Subtle `150ms`) · Density `8/10` (Dense / Operational)
+**Design Dials:** Variance `4/10` (Structured Enterprise) · Motion `2/10` (Subtle `150ms`) · Density `7/10` (Spacious Operational Tables)
 
 ---
 
@@ -15,53 +15,47 @@
 
 | Role | Hex | CSS Variable | Usage |
 |------|-----|--------------|-------|
-| **Chrome Primary (Light Mint)** | `#E3F5EC` | `--color-chrome` | Sidebar rail, top header bar, POS bottom bar |
-| **Chrome Deep** | `#C7EAD9` | `--color-chrome-deep` | Hover / secondary surface on chrome |
-| **Chrome Border** | `#ADDCC4` | `--color-chrome-border` | Chrome hairline border |
-| **Chrome Ink** | `#104930` | `--color-chrome-ink` | Primary text on light mint chrome |
-| **Chrome Muted** | `#2E6D51` | `--color-chrome-muted` | Secondary text on light mint chrome |
-| **Action Primary (Pharmacy Green)** | `#177A52` | `--color-primary` | Primary CTA (`Bayar`, `Produk Baru`, `+ Tambah`) |
-| **Action Primary Hover** | `#126140` | `--color-primary-hover` | Hover state primary CTA |
-| **Canvas Background** | `#F5FBF8` | `--color-background` | Main operational workspace background |
-| **Surface / Card** | `#FFFFFF` | `--color-surface` | Cards, tables, modals, floating active sidebar group |
-| **Surface Subtle** | `#F1F9F5` | `--color-surface-subtle` | Table headers, hover rows, inset panels |
-| **Foreground Ink** | `#0F291E` | `--color-foreground` | Primary body & numerical values |
-| **Heading Forest Green** | `#125236` | `--color-heading` | Page titles (`<h1>`) and dashboard section headings |
-| **Muted Text** | `#4C6B5C` | `--color-muted-foreground` | Captions, table metadata, helper hints |
-| **Border Hairline** | `#DBECE3` | `--color-border` | Card hairlines, table dividers, form inputs |
-| **Destructive** | `#DC2626` | `--color-destructive` | Void badges, errors, expired warnings |
-| **Focus Ring** | `#177A52` | `--color-ring` | `focus-visible:ring-2` for keyboard accessibility |
-
-### KPI Icon Pastel Tones
-- **Teal / Emerald:** `bg-emerald-50 text-emerald-700 border-emerald-100`
-- **Cobalt / Sky:** `bg-sky-50 text-sky-700 border-sky-100`
-- **Amber / Peach:** `bg-amber-50 text-amber-700 border-amber-100`
-- **Rose / Red:** `bg-rose-50 text-rose-700 border-rose-100`
-- **Indigo / Violet (SIPNAP only):** `bg-indigo-50 text-indigo-700 border-indigo-100`
+| **Frame Obsidian** | `#141122` | `--color-frame` | Outer frame wrapping the rounded workspace shell |
+| **Topbar Gradient** | `#1B1438` → `#24194D` | `--color-topbar` | Sticky `52px` dark top operational header |
+| **Collapsible Light Rail** | `#F3F4F8` | `--color-rail` | `62px` icon-only rail & `252px` expanded sidebar drawer |
+| **Rail Active Pill** | `#FFFFFF` | `--color-rail-active` | Active navigation pill inside expanded/collapsed rail |
+| **Primary (Electric Indigo)** | `#673DE6` | `--color-primary` | Primary CTAs, active switches, active tab underlines |
+| **Primary Hover** | `#562FD0` | `--color-primary-hover` | Hover state for primary indigo actions |
+| **Primary Soft** | `#F1ECFE` | `--color-primary-soft` | Subtle indigo pill & active sub-item highlights |
+| **Canvas Background** | `#F7F8FB` | `--color-background` | Rounded light operational workspace backdrop |
+| **Surface / Card** | `#FFFFFF` | `--color-surface` | Cards, spacious tables, drawers, modals |
+| **Surface Subtle** | `#F4F5F9` | `--color-surface-subtle` | Row hover & secondary recessed panels |
+| **Heading Ink** | `#181926` | `--color-heading` | Page titles (`<h1>`) and key totals |
+| **Foreground Ink** | `#1F2130` | `--color-foreground` | Primary body & numerical values |
+| **Muted Text** | `#646980` | `--color-muted-foreground` | Subtitles, captions, table metadata |
+| **Border Hairline** | `#E5E7F0` | `--color-border` | Crisp `1px` card & table dividers |
+| **Border Strong** | `#D5D8E4` | `--color-border-strong` | Form inputs, secondary buttons, inactive switch tracks |
+| **Focal Slab** | `#18142C` | `--color-slab` | Executive Omzet / Laba Bersih & POS Total Tagihan footer |
+| **Destructive** | `#DC2626` | `--color-status-danger` | Void badges, errors, expired warnings |
+| **Focus Ring** | `#673DE6` | `--color-ring` | `focus-visible:ring-2` for keyboard accessibility |
 
 ---
 
-## 2. Typography (`next/font/google`)
+## 2. Typography (`next/font/local`)
 
-- **UI Sans:** `Plus Jakarta Sans` (`--font-sans`) — tajam, modern, terbaca jelas untuk label medis/Indonesia padat informasi.
+- **UI Sans:** `Plus Jakarta Sans` (`--font-sans`) — tajam, modern, terbaca jelas untuk judul `24px` (`-0.02em`) maupun tabel padat informasi.
 - **Monospace & Numerik Kode:** `JetBrains Mono` (`--font-mono`) — untuk SKU, barcode, no. faktur, no. struk, kode batch, kode EMR.
 - **Aturan Angka:** Seluruh harga (`Rp`), stok, subtotal, dan tanggal memakai `tabular-nums`.
 
 ---
 
-## 3. Layout Shell & Elevation
+## 3. Layout Shell & Components
 
 - **App Shell:**
-  - Sidebar kiri lebar `244px` (`bg-chrome` `#1E50B5`), dilengkapi kotak pencarian menu di kiri atas, branding apotek, serta grup navigasi di mana grup/halaman aktif ditampilkan dalam **kartu putih mengambang** (`bg-white rounded-xl shadow-sm`).
-  - Header topbar tinggi `52px` (`bg-chrome` menyatu dengan sidebar) menampilkan toggle sidebar mobile/desktop, `Kode Sesi`, `Gudang Aktif`, `Pengguna/Apoteker`, dan status sesi kasir (`WIB`).
-- **Elevation & Radius:**
-  - Cards: `rounded-xl bg-white border border-slate-200/80 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]`
-  - Inputs & Buttons: `rounded-lg`, tinggi standar `h-9` (dense `h-8` di tabel/toolbar), `focus-visible:ring-2 focus-visible:ring-ring`.
-  - Tabel: Header putih/sangat terang dengan `text-[11px] font-semibold uppercase tracking-wider text-slate-500`, pembatas baris tipis `divide-slate-100`, selalu dibungkus `overflow-x-auto`.
+  - Dark obsidian-violet topbar (`52px`) + rounded `16px` light cloud workspace shell (`#F7F8FB`).
+  - Left collapsible sidebar: default `62px` icon-only rail (`design_ref1`), smoothly expanding on hover to a `252px` drawer with grouped categories and active white pills (`design_ref2`), plus optional pin-lock toggle.
+- **Tables & Filters:**
+  - Single-row filter bar: wide search input (`flex-1`, `h-10`) + dropdown filters on the right.
+  - Spacious sortable tables (`TableContainer` + `SortableTh`) with `1px` `#E5E7F0` borders, pill badges (`StatusPill`, `Badge`), modern `<Switch />` toggles, and clean right-aligned actions.
 
 ---
 
 ## 4. Anti-Patterns & Accessibility Checklist
 
-- **DILARANG:** Gradien AI ungu-pink, sidebar hitam polos kaku tanpa hierarki, angka uang tanpa `tabular-nums`, tombol aksi tanpa `cursor-pointer` atau `focus-visible`, teks abu-abu terlalu pudar (< 4.5:1).
+- **DILARANG:** Sisa hex gaya lama (`#f3f0ea`, `#fdfcfa`, `#1e4fd6`, `#177a52`, `#324b3f`), garis border satu sisi (`border-l-2`/`border-l-4`) pada kartu membulat, eyebrow kickers di atas judul, angka uang tanpa `tabular-nums`.
 - **WAJIB:** Semua ikon menggunakan `lucide-react` (`aria-hidden="true"` bila dekoratif), tabel responsif (`overflow-x-auto`), `prefers-reduced-motion` dihormati, seluruh alur bisnis/validasi server & API tetap tidak berubah.

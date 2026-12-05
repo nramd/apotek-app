@@ -46,10 +46,10 @@ export default function DetailBerkasResepPage(
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Detail Berkas Resep &amp; Penebusan Iter
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau kuota iterasi, buat antrean penebusan bertahap ke kasir, dan cetak Copy Resep.
           </p>
         </div>

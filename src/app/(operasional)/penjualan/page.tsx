@@ -38,7 +38,7 @@ async function SalesHistoryLoader({
         action={
           <Link
             href="/kasir"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary shadow-xs transition-colors px-3.5 text-xs font-semibold text-white hover:bg-primary-hover"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
           >
             <ShoppingCart className="h-4 w-4" />
             Buka Kasir POS
@@ -60,17 +60,17 @@ async function SalesHistoryLoader({
     <div className="space-y-3">
       <div className="overflow-x-auto erp-card">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
             <tr>
-              <th className="px-3 py-2.5">No. Struk & PIN</th>
-              <th className="px-3 py-2.5">Sesi & Waktu</th>
-              <th className="px-3 py-2.5">Pasien</th>
-              <th className="px-3 py-2.5">Metode Bayar</th>
-              <th className="px-3 py-2.5 text-right">Item</th>
-              <th className="px-3 py-2.5 text-right">Total Tagihan</th>
-              <th className="px-3 py-2.5 text-right">HPP (FEFO)</th>
-              <th className="px-3 py-2.5 text-right">Laba Kotor</th>
-              <th className="px-3 py-2.5 text-right">Aksi</th>
+              <th className="px-4 py-3.5">No. Struk & PIN</th>
+              <th className="px-4 py-3.5">Sesi & Waktu</th>
+              <th className="px-4 py-3.5">Pasien</th>
+              <th className="px-4 py-3.5">Metode Bayar</th>
+              <th className="px-4 py-3.5 text-right">Item</th>
+              <th className="px-4 py-3.5 text-right">Total Tagihan</th>
+              <th className="px-4 py-3.5 text-right">HPP (FEFO)</th>
+              <th className="px-4 py-3.5 text-right">Laba Kotor</th>
+              <th className="px-4 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -146,17 +146,17 @@ export default function RiwayatPenjualanPage(props: PageProps<"/penjualan">) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Riwayat Transaksi Penjualan (POS)
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau omzet, HPP aktual per batch FEFO, laba kotor, dan pembatalan struk.
           </p>
         </div>
 
         <Link
           href="/kasir"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary shadow-xs transition-colors px-3.5 text-xs font-semibold text-white hover:bg-primary-hover"
+          className="inline-flex h-9.5 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
         >
           <ShoppingCart className="h-4 w-4" />
           Buka Kasir POS

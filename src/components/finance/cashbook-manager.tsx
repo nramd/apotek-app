@@ -232,7 +232,7 @@ export function CashbookManager({
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Kas Masuk (Netto)
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {formatRupiah(tabSummary.totalIn)}
           </p>
         </div>
@@ -406,7 +406,7 @@ export function CashbookManager({
 
       <div className="overflow-x-auto erp-card">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
             <tr>
               <th className="px-3 py-2.5">Kode &amp; Tanggal</th>
               <th className="px-3 py-2.5">Akun Kas</th>
@@ -470,7 +470,7 @@ export function CashbookManager({
                   <td
                     className={`px-3 py-2 text-right font-semibold tabular-nums ${
                       it.transactionType === CashTransactionType.IN
-                        ? "text-emerald-700"
+                        ? "text-status-success"
                         : "text-rose-700"
                     }`}
                   >

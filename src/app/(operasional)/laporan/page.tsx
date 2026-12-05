@@ -82,7 +82,7 @@ function ExportButtons({
       </a>
       <a
         href={`/api/reports/export?${qs}&format=xls`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[#fdfcfa]"
+        className="inline-flex h-8.5 items-center gap-1.5 rounded-[10px] border border-primary-border bg-primary-soft px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         Export Excel (.xls)
@@ -147,7 +147,7 @@ async function ReportContentLoader({
       >
         <Link
           href="/dashboard/persediaan"
-          className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-subtle"
+          className="erp-card flex items-center justify-between px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-subtle"
         >
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
@@ -175,7 +175,7 @@ async function ReportContentLoader({
           </div>
           <Link
             href="/analisis/defecta"
-            className="inline-flex h-7 shrink-0 items-center rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] hover:bg-primary-hover"
+            className="inline-flex h-7.5 shrink-0 items-center rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Buat PO
           </Link>
@@ -199,10 +199,10 @@ async function ReportContentLoader({
           </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
+        <div className="erp-card flex items-center justify-between gap-2 px-4 py-3">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-              <FileCheck2 className="h-3.5 w-3.5 text-[#0369a1]" aria-hidden="true" />
+              <FileCheck2 className="h-3.5 w-3.5 text-status-info" aria-hidden="true" />
               PO PBF Terbuka
             </div>
             <div className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
@@ -219,10 +219,10 @@ async function ReportContentLoader({
       </section>
 
       {/* Toolbar Tab + Filter Periode */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3">
+      <div className="erp-card flex flex-wrap items-center justify-between gap-3 p-3.5">
         <nav
           aria-label="Pilih Tab Laporan"
-          className="inline-flex flex-wrap rounded-lg border border-border bg-muted p-0.5 text-xs"
+          className="inline-flex flex-wrap rounded-[10px] border border-border bg-muted p-0.5 text-xs"
         >
           {tabs.map((t) => {
             const active = tab === t.key;
@@ -230,9 +230,9 @@ async function ReportContentLoader({
               <Link
                 key={t.key}
                 href={`/laporan?tab=${t.key}&from=${from}&to=${to}`}
-                className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
+                className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
                   active
-                    ? "bg-primary text-[#fdfcfa]"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -289,7 +289,7 @@ async function ReportContentLoader({
             />
             <button
               type="submit"
-              className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+              className="h-8.5 cursor-pointer rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               Terapkan
             </button>
@@ -345,7 +345,7 @@ async function ProfitLossSection({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Pendapatan Bersih ({pl.transactionCount} trx)
           </p>
@@ -353,7 +353,7 @@ async function ProfitLossSection({
             {formatRupiah(pl.netSalesRevenue)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Laba Kotor (Margin {pl.grossMarginPercent}%)
           </p>
@@ -361,11 +361,11 @@ async function ProfitLossSection({
             {formatRupiah(pl.grossProfit)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Total Beban, MDR &amp; ED
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-rose-700">
+          <p className="mt-1 text-lg font-bold tabular-nums text-status-danger">
             {formatRupiah(
               D(pl.operatingExpenses)
                 .add(D(pl.mdrFees))
@@ -374,7 +374,7 @@ async function ProfitLossSection({
             )}
           </p>
         </div>
-        <div className="rounded-xl bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Laba Bersih (Margin {pl.netMarginPercent}%)
           </p>
@@ -389,7 +389,7 @@ async function ProfitLossSection({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <section className="space-y-2 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4 text-xs">
+        <section className="erp-card space-y-2 p-4 text-xs">
           <h2 className="border-b border-border pb-2 text-sm font-bold text-foreground">
             Ikhtisar Laporan Laba-Rugi ({pl.from} s/d {pl.to})
           </h2>
@@ -464,7 +464,7 @@ async function ProfitLossSection({
                 -{formatRupiah(pl.expiredDisposalLoss)}
               </span>
             </div>
-            <div className="flex justify-between rounded-lg bg-slab px-3 py-2.5 text-sm font-bold text-[#fdfcfa]">
+            <div className="flex justify-between rounded-[10px] bg-slab px-3 py-2.5 text-sm font-bold text-white">
               <span>Laba Bersih ({pl.netMarginPercent}%)</span>
               <span
                 className={`tabular-nums ${
@@ -477,7 +477,7 @@ async function ProfitLossSection({
           </div>
         </section>
 
-        <section className="space-y-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <section className="erp-card space-y-2.5 p-4">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <h2 className="text-sm font-bold text-foreground">
               Rincian Beban Operasional
@@ -548,7 +548,7 @@ async function SalesProfitSection({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Omzet Penjualan ({report.transactionCount} trx)
           </p>
@@ -556,7 +556,7 @@ async function SalesProfitSection({
             {formatRupiah(report.grossRevenue)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Total HPP Aktual (FEFO)
           </p>
@@ -564,7 +564,7 @@ async function SalesProfitSection({
             {formatRupiah(report.totalCogs)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Laba Kotor (Margin {report.marginPercent}%)
           </p>
@@ -572,7 +572,7 @@ async function SalesProfitSection({
             {formatRupiah(report.grossProfit)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Total Pembelian Periode
           </p>
@@ -582,9 +582,9 @@ async function SalesProfitSection({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+      <div className="erp-card overflow-x-auto">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[12px] font-semibold text-foreground-secondary">
             <tr>
               <th className="px-3.5 py-2.5">No. Struk</th>
               <th className="px-3 py-2.5">Waktu</th>
@@ -687,7 +687,7 @@ async function PurchaseSection({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-4 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Total Pembelian ({report.invoiceCount} faktur)
           </p>
@@ -695,7 +695,7 @@ async function PurchaseSection({
             {formatRupiah(report.totalPurchasing)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Pembelian Tunai
           </p>
@@ -703,15 +703,15 @@ async function PurchaseSection({
             {formatRupiah(report.cashPurchasing)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Pembelian Kredit (Tempo)
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-amber-800">
+          <p className="mt-1 text-lg font-bold tabular-nums text-status-warning">
             {formatRupiah(report.creditPurchasing)}
           </p>
         </div>
-        <div className="rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-4">
+        <div className="erp-card p-4">
           <p className="text-[11px] font-medium text-muted-foreground">
             Total PPN / Pajak Masukan
           </p>
@@ -721,9 +721,9 @@ async function PurchaseSection({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+      <div className="erp-card overflow-x-auto">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[12px] font-semibold text-foreground-secondary">
             <tr>
               <th className="px-3.5 py-2.5">No. Faktur</th>
               <th className="px-3 py-2.5">Tanggal</th>
@@ -839,7 +839,7 @@ async function StockCardSection({
           </select>
           <button
             type="submit"
-            className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="h-8.5 cursor-pointer rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             Tampilkan Kartu Stok
           </button>
@@ -853,9 +853,9 @@ async function StockCardSection({
         />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+      <div className="erp-card overflow-x-auto">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[12px] font-semibold text-foreground-secondary">
             <tr>
               <th className="px-3.5 py-2.5">Produk</th>
               <th className="px-3 py-2.5 text-right">Stok Awal</th>
@@ -912,7 +912,7 @@ async function StockCardSection({
       </div>
 
       {productId && (
-        <section className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+        <section className="erp-card overflow-hidden">
           <div className="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-2.5">
             <h2 className="text-sm font-bold text-foreground">
               Buku Mutasi Kronologis (Kartu Stok Detail)
@@ -1022,22 +1022,22 @@ async function StockEdSection({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
+        <section className="erp-card overflow-hidden">
+          <div className="provenance-band flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <h2 className="text-sm font-bold text-foreground">
               Obat Defecta / Stok Minimum ({report.lowStockProducts.length})
             </h2>
             <div className="flex items-center gap-1.5">
               <Link
                 href="/pembelian/baru"
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground hover:bg-muted"
+                className="inline-flex h-7.5 items-center gap-1 rounded-[9px] border border-border-strong bg-surface px-2.5 text-[11px] font-semibold text-foreground hover:bg-muted"
               >
                 <PackagePlus className="h-3 w-3 text-primary" aria-hidden="true" />
                 Terima Faktur
               </Link>
               <Link
                 href="/analisis/defecta"
-                className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] hover:bg-primary-hover"
+                className="inline-flex h-7.5 items-center gap-1 rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
               >
                 <ShoppingBag className="h-3 w-3" aria-hidden="true" />
                 Buat Auto-PO
@@ -1101,14 +1101,14 @@ async function StockEdSection({
           )}
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
+        <section className="erp-card overflow-hidden">
+          <div className="provenance-band flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <h2 className="text-sm font-bold text-foreground">
               Batch Mendekati / Lewat ED (&le; 90h) ({report.expiringLots.length})
             </h2>
             <Link
               href="/persediaan/kadaluarsa"
-              className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-[#fdfcfa] hover:bg-primary-hover"
+              className="inline-flex h-7.5 items-center gap-1 rounded-[9px] bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               <Flame className="h-3 w-3" aria-hidden="true" />
               Kelola &amp; Musnahkan ED
@@ -1198,9 +1198,9 @@ async function SipnapSection({
         </a>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
+      <div className="erp-card overflow-x-auto">
         <table className="min-w-full divide-y divide-border text-xs">
-          <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-surface text-left text-[12px] font-semibold text-foreground-secondary">
             <tr>
               <th className="px-3.5 py-2.5">Tanggal</th>
               <th className="px-3 py-2.5">Produk &amp; Golongan</th>
@@ -1284,17 +1284,17 @@ export default function LaporanPage(props: PageProps<"/laporan">) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Laporan Keuangan, Stok &amp; SIPNAP
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Laba-rugi bersih, rincian penjualan &amp; pembelian, kartu stok periodik, peringatan defecta &amp; ED, serta SIPNAP.
           </p>
         </div>
 
         <Link
           href="/"
-          className="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-9.5 items-center rounded-[10px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-subtle"
         >
           Dashboard Operasional
         </Link>

@@ -4,9 +4,12 @@ import { ApotekRole } from "@prisma/client";
 import { KeyRound, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form-controls";
+import { Switch } from "@/components/ui/switch";
+import { SortableTh, TableContainer } from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import type { TenantStaffDto } from "@/server/auth/service";
 
 export function UsersManager({
@@ -35,6 +38,13 @@ export function UsersManager({
   } | null>(null);
 
   const activeCount = users.filter((u) => u.isActive).length;
+
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(users, {
+    name: (u) => u.fullName,
+    role: (u) => u.role,
+    status: (u) => u.isActive,
+    lastLogin: (u) => u.lastLoginAt ?? "",
+  });
 
   async function handleCreateUser(e: React.FormEvent) {
     e.preventDefault();
@@ -133,7 +143,7 @@ export function UsersManager({
           <p className="text-[11px] font-semibold uppercase text-muted-foreground">
             Owner &amp; Apoteker
           </p>
-          <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">
+          <p className="mt-1 text-xl font-bold tabular-nums text-status-success">
             {
               users.filter(
                 (u) => u.isActive && (u.role === "OWNER" || u.role === "APOTEKER"),
@@ -236,104 +246,119 @@ export function UsersManager({
         </form>
       )}
 
-      <div className="erp-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border text-xs">
-            <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-3.5 py-2.5">Pengguna</th>
-                <th className="px-3.5 py-2.5">Peran</th>
-                <th className="px-3.5 py-2.5">Status</th>
-                <th className="px-3.5 py-2.5">Login Terakhir</th>
-                <th className="px-3.5 py-2.5 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-surface">
-              {users.map((u) => {
-                const isSelf = u.userId === currentUserId;
-                return (
-                  <tr key={u.userId}>
-                    <td className="px-3.5 py-2.5">
-                      <div className="font-semibold text-foreground">
-                        {u.fullName}{" "}
-                        {isSelf && <Badge tone="sky">Anda</Badge>}
-                      </div>
-                      <div className="font-mono text-[11px] text-muted-foreground">
-                        {u.email}
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-2.5">
-                      <Select
-                        aria-label={`Ubah role ${u.fullName}`}
-                        disabled={busyUserId === u.userId}
-                        value={u.role}
-                        onChange={(e) =>
-                          void handlePatchUser(u.userId, {
-                            role: e.target.value as ApotekRole,
-                          })
+      <TableContainer>
+        <table className="min-w-full divide-y divide-border text-[13px]">
+          <thead className="border-b border-border bg-surface">
+            <tr>
+              <SortableTh
+                label="Pengguna"
+                active={sortKey === "name"}
+                direction={sortDir}
+                onClick={() => toggleSort("name")}
+              />
+              <SortableTh
+                label="Peran"
+                active={sortKey === "role"}
+                direction={sortDir}
+                onClick={() => toggleSort("role")}
+              />
+              <SortableTh
+                label="Status"
+                active={sortKey === "status"}
+                direction={sortDir}
+                onClick={() => toggleSort("status")}
+              />
+              <SortableTh
+                label="Login Terakhir"
+                active={sortKey === "lastLogin"}
+                direction={sortDir}
+                onClick={() => toggleSort("lastLogin")}
+              />
+              <th className="px-4 py-3.5 text-right text-[13px] font-semibold text-foreground-secondary">
+                Aktif &amp; Aksi
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border bg-surface">
+            {sortedItems.map((u) => {
+              const isSelf = u.userId === currentUserId;
+              return (
+                <tr key={u.userId} className="transition-colors hover:bg-surface-subtle/70">
+                  <td className="px-4 py-3.5">
+                    <div className="font-semibold text-foreground">
+                      {u.fullName}{" "}
+                      {isSelf && <Badge tone="sky">Anda</Badge>}
+                    </div>
+                    <div className="font-mono text-[11px] text-muted-foreground">
+                      {u.email}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <Select
+                      aria-label={`Ubah role ${u.fullName}`}
+                      disabled={busyUserId === u.userId}
+                      value={u.role}
+                      onChange={(e) =>
+                        void handlePatchUser(u.userId, {
+                          role: e.target.value as ApotekRole,
+                        })
+                      }
+                      className="h-8.5 w-36 text-xs"
+                    >
+                      <option value={ApotekRole.OWNER}>OWNER</option>
+                      <option value={ApotekRole.APOTEKER}>APOTEKER</option>
+                      <option value={ApotekRole.KASIR}>KASIR</option>
+                    </Select>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <StatusPill active={u.isActive} />
+                  </td>
+                  <td className="px-4 py-3.5 tabular-nums text-muted-foreground">
+                    {u.lastLoginAt
+                      ? new Intl.DateTimeFormat("id-ID", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                          timeZone: "Asia/Jakarta",
+                        }).format(new Date(u.lastLoginAt))
+                      : "Belum pernah"}
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    <div className="inline-flex items-center justify-end gap-3">
+                      <Switch
+                        size="sm"
+                        aria-label={`Ubah status aktif ${u.fullName}`}
+                        checked={u.isActive}
+                        disabled={busyUserId === u.userId || isSelf}
+                        onCheckedChange={(next) =>
+                          void handlePatchUser(u.userId, { isActive: next })
                         }
-                        className="h-8 w-36 text-xs"
-                      >
-                        <option value={ApotekRole.OWNER}>OWNER</option>
-                        <option value={ApotekRole.APOTEKER}>APOTEKER</option>
-                        <option value={ApotekRole.KASIR}>KASIR</option>
-                      </Select>
-                    </td>
-                    <td className="px-3.5 py-2.5">
-                      <Badge tone={u.isActive ? "emerald" : "slate"}>
-                        {u.isActive ? "Aktif" : "Nonaktif"}
-                      </Badge>
-                    </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
-                      {u.lastLoginAt
-                        ? new Intl.DateTimeFormat("id-ID", {
-                            dateStyle: "short",
-                            timeStyle: "short",
-                            timeZone: "Asia/Jakarta",
-                          }).format(new Date(u.lastLoginAt))
-                        : "Belum pernah"}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={busyUserId === u.userId}
-                          onClick={() => {
-                            const pwd = window.prompt(
-                              `Masukkan password baru untuk ${u.fullName} (min. 8 karakter):`,
-                            );
-                            if (pwd && pwd.trim().length >= 8) {
-                              void handlePatchUser(u.userId, {
-                                newPassword: pwd.trim(),
-                              });
-                            }
-                          }}
-                        >
-                          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                          Reset Pass
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={busyUserId === u.userId || isSelf}
-                          onClick={() =>
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline-primary"
+                        disabled={busyUserId === u.userId}
+                        onClick={() => {
+                          const pwd = window.prompt(
+                            `Masukkan password baru untuk ${u.fullName} (min. 8 karakter):`,
+                          );
+                          if (pwd && pwd.trim().length >= 8) {
                             void handlePatchUser(u.userId, {
-                              isActive: !u.isActive,
-                            })
+                              newPassword: pwd.trim(),
+                            });
                           }
-                        >
-                          {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                        }}
+                      >
+                        <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                        Reset Pass
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </TableContainer>
     </div>
   );
 }

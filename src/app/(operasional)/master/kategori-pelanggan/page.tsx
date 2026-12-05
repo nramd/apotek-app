@@ -21,7 +21,7 @@ export default function MasterKategoriPelangganPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
           Master Kategori Pelanggan / Member
         </h1>
         <p className="text-xs text-muted-foreground">

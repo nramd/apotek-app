@@ -38,7 +38,7 @@ function FormattedNumberInput({
   return (
     <div className="relative flex items-center">
       {prefix && (
-        <span className="pointer-events-none absolute left-2.5 text-xs font-semibold text-muted-foreground">
+        <span className="pointer-events-none absolute left-3 text-xs font-semibold text-muted-foreground">
           {prefix}
         </span>
       )}
@@ -75,8 +75,8 @@ function FormattedNumberInput({
             onChange(parsed);
           }
         }}
-        className={`h-9 w-full rounded-lg border border-border-strong bg-surface py-1.5 pr-2.5 text-right text-sm tabular-nums text-foreground placeholder:text-quiet transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-quiet ${
-          prefix ? "pl-8" : "pl-2.5"
+        className={`h-9.5 w-full rounded-[10px] border border-border-strong bg-surface py-1.5 pr-3 text-right text-[13px] tabular-nums text-foreground placeholder:text-quiet transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted disabled:text-quiet ${
+          prefix ? "pl-8" : "pl-3"
         } ${className}`}
       />
     </div>

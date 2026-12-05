@@ -145,7 +145,7 @@ export function PrescriptionFileDetailView({
 
         <Link
           href={`/resep/penerimaan/${file.id}/copy-resep`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white shadow-xs hover:bg-primary-hover"
+          className="inline-flex h-8.5 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary-hover"
         >
           <Printer className="h-3.5 w-3.5" />
           Cetak Copy Resep

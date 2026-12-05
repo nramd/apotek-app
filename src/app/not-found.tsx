@@ -22,14 +22,14 @@ export default function GlobalNotFoundPage() {
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <Link
             href="/"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-border-strong bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border-strong bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Dashboard Utama
           </Link>
           <Link
             href="/kasir"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
             Buka Kasir POS

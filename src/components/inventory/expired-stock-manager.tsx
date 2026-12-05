@@ -15,6 +15,8 @@ import { Badge, ExpiryBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { DecimalInput } from "@/components/ui/money-input";
+import { SortableTh, TableContainer } from "@/components/ui/table-shell";
+import { useTableSort } from "@/components/ui/use-table-sort";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
 import { D, roundMoney } from "@/lib/decimal";
 import type {
@@ -119,6 +121,16 @@ export function ExpiredStockManager({
       return true;
     });
   }, [lots, warehouseId, horizon, q]);
+
+  const { sortKey, sortDir, toggleSort, sortedItems: sortedLots } = useTableSort(
+    filteredLots,
+    {
+      name: (l) => l.productName,
+      expiry: (l) => l.expireDate,
+      qty: (l) => Number(l.qtyRemaining),
+      value: (l) => Number(l.stockValue),
+    },
+  );
 
   function openDisposeForm(lot: ExpiringLotRow) {
     setSelectedLot(lot);
@@ -234,7 +246,7 @@ export function ExpiredStockManager({
             {urgencySummary.warningCount} batch
           </span>
         </button>
-        <div className="flex items-center justify-between rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] px-3.5 py-2.5">
+        <div className="erp-card flex items-center justify-between px-4 py-3">
           <span className="font-medium text-muted-foreground">Nilai Risiko ED ≤180h</span>
           <span className="text-sm font-bold tabular-nums text-foreground">
             {formatRupiah(urgencySummary.riskValue)}
@@ -272,8 +284,8 @@ export function ExpiredStockManager({
 
       {tab === "lots" ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] p-3">
-            <div className="relative min-w-[220px] flex-1">
+          <div className="erp-card flex flex-wrap items-center justify-between gap-2.5 p-3">
+            <div className="relative min-w-0 w-full sm:min-w-[220px] sm:flex-1">
               <Search
                 className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-quiet"
                 aria-hidden="true"
@@ -295,7 +307,7 @@ export function ExpiredStockManager({
                     onClick={() => setHorizon(pill.id)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                       horizon === pill.id
-                        ? "bg-primary text-[#fdfcfa]"
+                        ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -320,31 +332,52 @@ export function ExpiredStockManager({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-border text-xs">
-                <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <tr>
-                    <th className="px-3.5 py-2.5">Produk &amp; SKU</th>
-                    <th className="px-3 py-2.5">Gudang &amp; Rak</th>
-                    <th className="px-3 py-2.5">Batch &amp; Tgl ED</th>
-                    <th className="px-3 py-2.5 text-right">Sisa Stok</th>
-                    <th className="px-3 py-2.5 text-right">Nilai HPP</th>
-                    <th className="px-3.5 py-2.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
+          <TableContainer>
+            <table className="min-w-full divide-y divide-border text-[13px]">
+              <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
+                <tr>
+                  <SortableTh
+                    label="Produk & SKU"
+                    active={sortKey === "name"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("name")}
+                  />
+                  <th className="px-4 py-3.5">Gudang &amp; Rak</th>
+                  <SortableTh
+                    label="Batch & Tgl ED"
+                    active={sortKey === "expiry"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("expiry")}
+                  />
+                  <SortableTh
+                    label="Sisa Stok"
+                    align="right"
+                    active={sortKey === "qty"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("qty")}
+                  />
+                  <SortableTh
+                    label="Nilai HPP"
+                    align="right"
+                    active={sortKey === "value"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("value")}
+                  />
+                  <th className="px-4 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
                 <tbody className="divide-y divide-border">
-                  {filteredLots.length === 0 ? (
+                  {sortedLots.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-3 py-8 text-center text-quiet"
+                        className="px-4 py-10 text-center text-quiet"
                       >
                         Tidak ada batch aktif pada rentang filter ini.
                       </td>
                     </tr>
                   ) : (
-                    filteredLots.map((lot) => (
+                    sortedLots.map((lot) => (
                       <tr
                         key={lot.id}
                         className="transition-colors hover:bg-surface-subtle"
@@ -411,14 +444,12 @@ export function ExpiredStockManager({
                   )}
                 </tbody>
               </table>
-            </div>
-          </div>
+            </TableContainer>
         </>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)]">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-border text-xs">
-              <thead className="bg-surface-subtle text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <TableContainer>
+          <table className="min-w-full divide-y divide-border text-[13px]">
+            <thead className="border-b border-border bg-surface text-left text-[13px] font-semibold text-foreground-secondary">
                 <tr>
                   <th className="px-3.5 py-2.5">Kode &amp; Tanggal</th>
                   <th className="px-3 py-2.5">Produk &amp; Batch</th>
@@ -486,8 +517,7 @@ export function ExpiredStockManager({
                 )}
               </tbody>
             </table>
-          </div>
-        </div>
+        </TableContainer>
       )}
 
       {/* Slide-Over Drawer Pemusnahan Batch */}
@@ -505,7 +535,7 @@ export function ExpiredStockManager({
             role="dialog"
             aria-modal="true"
             aria-label={`Pemusnahan Batch ${selectedLot.batchCode}`}
-            className="flex h-full w-full max-w-lg flex-col border-l border-border/90 bg-surface shadow-[0_1px_2px_rgba(24,25,29,0.04),0_6px_18px_-10px_rgba(24,25,29,0.06)] text-foreground"
+            className="flex h-full w-full max-w-lg flex-col border-l border-border bg-surface text-foreground shadow-[-12px_0_32px_-12px_rgba(16,18,35,0.18)]"
           >
             <header className="flex items-start justify-between gap-3 border-b border-border bg-surface-subtle px-5 py-4">
               <div className="space-y-1">

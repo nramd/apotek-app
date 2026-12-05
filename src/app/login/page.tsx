@@ -60,15 +60,15 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-5">
       <div className="erp-card overflow-hidden">
-        <div className="flex items-center gap-3.5 border-b border-rail-border bg-rail px-6 py-5 text-rail-ink">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-[#fdfcfa] shadow-[0_2px_10px_rgba(30,79,214,0.4)] ring-1 ring-white/15">
+        <div className="topbar-gradient flex items-center gap-3.5 border-b border-topbar-border px-6 py-5 text-topbar-ink">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#1b1438] shadow-xs">
             <Store className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-rail-ink">
+            <h1 className="text-lg font-bold tracking-tight text-topbar-ink">
               Masuk ke Farmatix
             </h1>
-            <p className="text-xs text-rail-muted">
+            <p className="text-xs text-topbar-muted">
               Sistem Manajemen &amp; POS Apotek · Multi-Tenant &amp; Kontrol Peran
             </p>
           </div>
@@ -76,7 +76,7 @@ function LoginForm() {
 
         <div className="space-y-5 p-6 sm:p-7">
           {errorMsg && (
-            <div className="rounded-lg border border-rose-200 bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium text-status-danger">
+            <div className="rounded-[10px] border border-rose-200 bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium text-status-danger">
               {errorMsg}
             </div>
           )}
@@ -85,7 +85,7 @@ function LoginForm() {
             <Field label="Email Pengguna" required>
               <div className="relative">
                 <Mail
-                  className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-quiet"
+                  className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-quiet"
                   aria-hidden="true"
                 />
                 <Input
@@ -103,7 +103,7 @@ function LoginForm() {
             <Field label="Password" required>
               <div className="relative">
                 <LockKeyhole
-                  className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-quiet"
+                  className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-quiet"
                   aria-hidden="true"
                 />
                 <Input
@@ -145,7 +145,7 @@ function LoginForm() {
                   setEmail(d.email);
                   setPassword("Apotek123!");
                 }}
-                className="cursor-pointer rounded-lg border border-border bg-surface-subtle px-2.5 py-2 text-left transition-colors hover:border-primary hover:bg-primary-soft/60"
+                className="cursor-pointer rounded-[10px] border border-border bg-surface-subtle px-2.5 py-2 text-left transition-colors hover:border-primary-border hover:bg-primary-soft/60"
               >
                 <div className="font-semibold text-foreground">{d.label}</div>
                 <div className="truncate font-mono text-[10px] text-muted-foreground">

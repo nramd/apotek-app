@@ -2,6 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import {
+  type BarChartDatum,
+  InteractiveBarChart,
+} from "@/components/dashboard/interactive-bar-chart";
 import { TableSkeleton } from "@/components/ui/table-shell";
 import { getPageApotekContext } from "@/lib/apotek-context";
 import { formatIndonesianNumber, formatRupiah } from "@/lib/currency";
@@ -39,10 +43,20 @@ async function SalesDashboardLoader({
   const data = await getSalesDashboard(ctx, from, to);
   const presets = getReportPeriodPresets(todayStr);
 
-  const maxRev = Math.max(
-    1,
-    ...data.dailyTrend.map((d) => Number(d.revenue)),
-  );
+  const salesTrendChartData: BarChartDatum[] = data.dailyTrend.map((d) => ({
+    id: d.date,
+    label: d.label,
+    fullDateLabel: new Intl.DateTimeFormat("id-ID", {
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    }).format(new Date(`${d.date}T12:00:00+07:00`)),
+    value: Number(d.revenue),
+    secondaryCount: d.transactions,
+    isToday: d.date === todayStr,
+  }));
 
   return (
     <div className="space-y-5">
@@ -57,7 +71,7 @@ async function SalesDashboardLoader({
                 href={`/dashboard/penjualan?from=${p.from}&to=${p.to}`}
                 className={`inline-flex h-7 items-center rounded-md px-2.5 font-semibold transition-colors ${
                   active
-                    ? "bg-primary text-[#fdfcfa]"
+                    ? "bg-primary text-primary-foreground"
                     : "border border-border-strong bg-surface-subtle text-foreground-secondary hover:bg-muted"
                 }`}
               >
@@ -85,7 +99,7 @@ async function SalesDashboardLoader({
           />
           <button
             type="submit"
-            className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-[#fdfcfa] transition-colors hover:bg-primary-hover"
+            className="h-8.5 cursor-pointer rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             Terapkan
           </button>
@@ -93,11 +107,11 @@ async function SalesDashboardLoader({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(24,25,29,0.35)]">
+        <div className="rounded-[14px] bg-slab p-5 text-slab-ink shadow-[0_8px_24px_-12px_rgba(20,17,34,0.35)]">
           <p className="text-[11px] font-medium text-slab-muted">
             Total Omzet ({data.kpis.totalTransactions} struk)
           </p>
-          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-[#fdfcfa]">
+          <p className="mt-1.5 text-2xl font-bold leading-tight tabular-nums text-white">
             {formatRupiah(data.kpis.totalRevenue)}
           </p>
           <p className="mt-2 text-[11px] tabular-nums text-emerald-300">
@@ -134,49 +148,24 @@ async function SalesDashboardLoader({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
-        <section className="erp-card space-y-3 p-5">
-          <div className="flex items-center justify-between">
+        <section className="erp-card min-w-0 space-y-3 p-5">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-heading">
                 Tren Omzet Penjualan Harian
               </h2>
               <p className="text-[11px] text-muted-foreground">
-                Struk penjualan non-void per hari (WIB)
+                Omzet &amp; jumlah struk non-void per hari dengan garis rata-rata periode (WIB)
               </p>
             </div>
             <Link
               href={`/laporan?tab=penjualan&from=${from}&to=${to}`}
-              className="text-xs font-semibold text-primary hover:underline"
+              className="shrink-0 text-xs font-semibold text-primary hover:underline"
             >
               Lihat Laporan &rarr;
             </Link>
           </div>
-          <div className="flex h-44 items-end gap-1.5 border-b border-border pb-2 pt-4">
-            {data.dailyTrend.map((d) => {
-              const rev = Number(d.revenue);
-              const pct =
-                rev > 0 ? Math.max(8, Math.round((rev / maxRev) * 100)) : 2;
-              return (
-                <div
-                  key={d.date}
-                  className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={`${d.date}: ${formatRupiah(d.revenue)} (${d.transactions} trx)`}
-                >
-                  <div className="flex w-full max-w-[32px] flex-1 items-end rounded-md bg-muted p-0.5">
-                    <div
-                      className={`w-full rounded-xs ${
-                        rev > 0 ? "bg-primary" : "bg-border-strong"
-                      }`}
-                      style={{ height: `${pct}%` }}
-                    />
-                  </div>
-                  <span className="font-mono text-[10px] tabular-nums text-quiet">
-                    {d.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <InteractiveBarChart mode="sales" data={salesTrendChartData} />
         </section>
 
         <section className="erp-card space-y-3 p-5">
@@ -340,17 +329,17 @@ export default function DashboardPenjualanPage(
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Dashboard Penjualan
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Pantau omzet harian, margin laba kotor FEFO, kanal pembayaran, serta peringkat produk &amp; pasien.
           </p>
         </div>
 
         <Link
           href="/kasir"
-          className="inline-flex h-9 items-center rounded-[9px] bg-primary px-3.5 text-xs font-semibold text-[#fdfcfa] shadow-[0_1px_2px_rgba(30,79,214,0.2)] transition-colors hover:bg-primary-hover"
+          className="inline-flex h-9.5 items-center rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-[0_1px_2px_rgba(103,61,230,0.2)] transition-colors hover:bg-primary-hover"
         >
           Buka Kasir POS
         </Link>

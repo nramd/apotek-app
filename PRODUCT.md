@@ -43,7 +43,7 @@ Satu platform web operasional apotek end-to-end dengan keandalan transaksional d
 - **Nama & Bahasa:** Menggunakan nama apotek aktif per-tenant (tanpa mengikat satu merek SaaS permanen); seluruh copy antarmuka, label form, pesan error, dan dokumen cetak berbahasa Indonesia.
 - **Batasan Visual & Ergonomika yang Ditetapkan:**
   - Mode **Operate**: kejelasan pemindaian, ketegasan hierarki visual, dan konsistensi operasional lebih diutamakan daripada hiasan dekoratif (patokan kualitas ergonomika setara Apotek Digital, Linear, dan Square POS).
-  - Permukaan warna neutral yang lembut untuk kenyamanan shift panjang (hindari putih murni atau hitam murni yang menyilaukan).
+  - Kanvas terang netral lembut (`#F7F8FB`) dengan kartu putih bersih (`#FFFFFF`) berborder tipis `1px` di dalam bingkai frame atas gelap (`#1B1438`) dan aksen primer indigo (`#673DE6`).
   - Wajib `tabular-nums` pada seluruh nominal harga, HPP, margin, kuantitas stok, dan angka tabel.
   - Lencana (*badge*) semantik yang konsisten di seluruh halaman untuk status stok menipis (*defecta*), batch mendekati kedaluwarsa (FEFO), dan golongan obat (`BIASA`, `BEBAS_TERBATAS`, `KERAS`, `PSIKOTROPIKA`, `NARKOTIKA`, `ALKES`, `LAINNYA`).
 

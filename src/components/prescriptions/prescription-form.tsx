@@ -246,7 +246,7 @@ export function PrescriptionForm({
               {lookups.customers.length === 0 && (
                 <Link
                   href="/master/kontak/baru?tab=pasien"
-                  className="inline-flex h-8 items-center rounded-lg bg-primary shadow-xs transition-colors px-3 font-semibold text-white hover:bg-primary-hover"
+                  className="inline-flex h-8.5 items-center rounded-[10px] bg-primary px-3 font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
                 >
                   + Registrasi Pasien
                 </Link>

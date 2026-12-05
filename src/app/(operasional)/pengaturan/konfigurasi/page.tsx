@@ -23,7 +23,7 @@ export default function PengaturanKonfigurasiPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Konfigurasi Sistem &amp; Struk
           </h1>
           <p className="text-xs text-muted-foreground">

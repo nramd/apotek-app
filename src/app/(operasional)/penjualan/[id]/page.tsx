@@ -53,7 +53,7 @@ async function SaleDetailLoader({
             {sale.physicianName ? ` · Dokter: ${sale.physicianName}` : ""}
           </p>
           {sale.voucherCode && D(sale.voucherDiscount).gt(0) && (
-            <p className="font-medium text-emerald-700">
+            <p className="font-medium text-status-success">
               Voucher {sale.voucherCode}: -{formatRupiah(sale.voucherDiscount)}
             </p>
           )}
@@ -258,10 +258,10 @@ export default function DetailPenjualanPage(props: PageProps<"/penjualan/[id]">)
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Detail Struk Penjualan
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Rincian item, batch FEFO yang dipotong, pembayaran, dan jurnal.
           </p>
         </div>

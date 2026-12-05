@@ -30,10 +30,10 @@ export default function TemplateRacikanPage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-heading">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-heading">
             Template Racikan Master
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Kelola formula racikan standar apotek untuk mempercepat input resep.
           </p>
         </div>
