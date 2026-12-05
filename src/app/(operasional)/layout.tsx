@@ -40,16 +40,16 @@ export default function OperasionalLayout({
         </Suspense>
       </header>
 
-      <div className="flex min-h-0 flex-1 sm:px-2 sm:pb-2 print:p-0">
-        <div className="relative flex min-h-0 min-w-0 flex-1 overflow-x-clip bg-background sm:rounded-[16px] sm:ring-1 sm:ring-white/10 print:rounded-none print:bg-white print:ring-0">
-          <Suspense
-            fallback={
-              <div className="hidden w-[62px] shrink-0 border-r border-rail-border bg-rail sm:rounded-l-[16px] lg:block" />
-            }
-          >
-            <SidebarLoader />
-          </Suspense>
+      <div className="flex min-h-0 flex-1 sm:gap-2 sm:px-2 sm:pb-2 print:block print:p-0">
+        <Suspense
+          fallback={
+            <div className="hidden w-[256px] shrink-0 rounded-[14px] rail-surface lg:block" />
+          }
+        >
+          <SidebarLoader />
+        </Suspense>
 
+        <div className="relative flex min-h-0 min-w-0 flex-1 overflow-x-clip bg-background sm:rounded-[16px] sm:ring-1 sm:ring-white/10 print:rounded-none print:bg-white print:ring-0">
           <main
             id="main-content"
             tabIndex={-1}

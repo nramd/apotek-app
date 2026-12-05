@@ -10,15 +10,15 @@
   --topbar-ink: #f8f9fc;
   --topbar-muted: #b8b3d1;
 
-  /* Collapsible Mist Sidebar Rail */
-  --rail: #f3f4f8;
-  --rail-elevated: #ffffff;
-  --rail-hover: #e9ebf2;
-  --rail-active: #ffffff;
-  --rail-border: #e4e6ef;
-  --rail-ink: #1d1e2c;
-  --rail-muted: #63687d;
-  --rail-accent: #673de6;
+  /* Bold Docked Obsidian Sidebar */
+  --rail: #17122b;
+  --rail-elevated: #231c42;
+  --rail-hover: #251e45;
+  --rail-active: #673de6;
+  --rail-border: #2c244f;
+  --rail-ink: #f3f2fa;
+  --rail-muted: #9b95bd;
+  --rail-accent: #8c6bff;
 
   /* Legacy chrome aliases mapped cleanly */
   --chrome: #1b1438;
@@ -182,6 +182,10 @@ body {
   background: linear-gradient(90deg, var(--topbar) 0%, var(--topbar-end) 55%, var(--topbar) 100%);
 }
 
+.rail-surface {
+  background: linear-gradient(180deg, #1c153a 0%, #151128 55%, #120e22 100%);
+}
+
 .erp-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -203,8 +207,12 @@ body {
 }
 
 .chrome-scroll::-webkit-scrollbar-thumb {
-  background: rgb(29 30 44 / 0.16);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
+}
+
+.chrome-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

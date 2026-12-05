@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { MOBILE_SIDEBAR_TOGGLE_EVENT } from "@/components/layout/mobile-nav-trigger";
 import { canAccessNavGroup } from "@/lib/auth/permissions";
 
@@ -298,34 +298,33 @@ export type SidebarUserProps = {
   apotekName?: string;
 };
 
-const SIDEBAR_PIN_KEY = "apotek_sidebar_pinned";
-const SIDEBAR_PIN_EVENT = "apotek-sidebar-pin-change";
+const SIDEBAR_COLLAPSED_KEY = "apotek_sidebar_collapsed";
+const SIDEBAR_COLLAPSED_EVENT = "apotek-sidebar-collapsed-change";
 
-function subscribeSidebarPin(onChange: () => void) {
+function subscribeSidebarCollapsed(onChange: () => void) {
   window.addEventListener("storage", onChange);
-  window.addEventListener(SIDEBAR_PIN_EVENT, onChange);
+  window.addEventListener(SIDEBAR_COLLAPSED_EVENT, onChange);
   return () => {
     window.removeEventListener("storage", onChange);
-    window.removeEventListener(SIDEBAR_PIN_EVENT, onChange);
+    window.removeEventListener(SIDEBAR_COLLAPSED_EVENT, onChange);
   };
 }
 
-function getSidebarPinSnapshot(): boolean {
+function getSidebarCollapsedSnapshot(): boolean {
   try {
-    return window.localStorage.getItem(SIDEBAR_PIN_KEY) === "1";
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
   } catch {
     return false;
   }
 }
 
-function getSidebarPinServerSnapshot(): boolean {
+function getSidebarCollapsedServerSnapshot(): boolean {
   return false;
 }
 
 function SidebarContent({
   expanded,
-  pinned,
-  onTogglePin,
+  onToggleCollapse,
   onNavigate,
   onCloseMobile,
   isMobile = false,
@@ -335,8 +334,7 @@ function SidebarContent({
   apotekName = "Apotek Utama",
 }: SidebarUserProps & {
   expanded: boolean;
-  pinned?: boolean;
-  onTogglePin?: () => void;
+  onToggleCollapse?: () => void;
   onNavigate?: () => void;
   onCloseMobile?: () => void;
   isMobile?: boolean;
@@ -402,25 +400,20 @@ function SidebarContent({
           onClick={onNavigate}
           title={group.title}
           aria-label={group.title}
-          className={`mx-auto flex h-10 w-10 items-center justify-center rounded-[11px] transition-all duration-150 ${
+          className={`mx-auto flex h-11 w-11 items-center justify-center rounded-[12px] transition-all duration-150 ${
             isGroupMatched
-              ? "bg-white text-heading shadow-[0_1px_3px_rgba(16,18,35,0.08)] ring-1 ring-rail-border"
-              : "text-rail-muted hover:bg-rail-hover hover:text-rail-ink"
+              ? "bg-primary text-white shadow-[0_6px_16px_-4px_rgba(103,61,230,0.75)] ring-1 ring-white/25"
+              : "text-[#a9a3ca] hover:bg-white/[0.08] hover:text-white"
           }`}
         >
-          <Icon
-            className={`h-[18px] w-[18px] ${
-              isGroupMatched ? "text-primary" : ""
-            }`}
-            aria-hidden="true"
-          />
+          <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
         </Link>
       );
     }
 
     if (isGroupExpanded && group.items && group.items.length > 0) {
       return (
-        <div key={group.id} className="space-y-1">
+        <div key={group.id} className="space-y-1.5">
           <button
             type="button"
             onClick={() =>
@@ -428,28 +421,31 @@ function SidebarContent({
                 expandedGroupId === group.id ? "__none__" : group.id,
               )
             }
-            className={`flex w-full cursor-pointer items-center justify-between rounded-[11px] px-3 py-2 text-left text-[13px] transition-all ${
+            className={`group flex w-full cursor-pointer items-center justify-between rounded-[12px] px-2.5 py-2 text-left text-[13px] transition-all ${
               isGroupMatched
-                ? "bg-white font-semibold text-heading shadow-[0_1px_2px_rgba(16,18,35,0.05)] ring-1 ring-rail-border/80"
-                : "font-semibold text-rail-ink hover:bg-rail-hover"
+                ? "bg-white/[0.11] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ring-1 ring-white/15"
+                : "font-semibold text-[#e3e0f2] hover:bg-white/[0.07] hover:text-white"
             }`}
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <Icon
-                className={`h-4 w-4 shrink-0 ${
-                  isGroupMatched ? "text-primary" : "text-rail-muted"
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-colors ${
+                  isGroupMatched
+                    ? "bg-primary text-white shadow-[0_4px_12px_-2px_rgba(103,61,230,0.75)]"
+                    : "bg-white/[0.07] text-[#a9a3ca] group-hover:bg-white/[0.12] group-hover:text-white"
                 }`}
-                aria-hidden="true"
-              />
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
               <span className="truncate">{group.title}</span>
             </span>
             <ChevronUp
-              className="h-3.5 w-3.5 shrink-0 text-rail-muted"
+              className="h-3.5 w-3.5 shrink-0 text-[#9b95bd]"
               aria-hidden="true"
             />
           </button>
 
-          <ul className="space-y-0.5 pl-4">
+          <ul className="ml-5 space-y-0.5 border-l border-white/12 pl-3">
             {group.items.map((item) => {
               const active = isSubItemActive(item.href, pathname, currentTab);
               return (
@@ -457,19 +453,19 @@ function SidebarContent({
                   <Link
                     href={item.href}
                     onClick={onNavigate}
-                    className={`flex items-center justify-between rounded-[9px] py-1.5 pl-5 pr-2.5 text-[12.5px] transition-colors ${
+                    className={`flex items-center justify-between rounded-[9px] px-2.5 py-1.5 text-[12.5px] transition-all ${
                       active
-                        ? "bg-primary-soft/80 font-semibold text-primary"
-                        : "font-medium text-rail-muted hover:bg-rail-hover hover:text-rail-ink"
+                        ? "bg-primary font-bold text-white shadow-[0_4px_12px_-3px_rgba(103,61,230,0.75)]"
+                        : "font-medium text-[#b5b0d1] hover:bg-white/[0.07] hover:text-white"
                     }`}
                   >
                     <span className="truncate">{item.label}</span>
                     {item.badge && (
                       <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                           active
-                            ? "bg-primary text-white"
-                            : "bg-white text-rail-muted"
+                            ? "bg-white/20 text-white"
+                            : "bg-white/10 text-[#c9c4e3]"
                         }`}
                       >
                         {item.badge}
@@ -489,23 +485,26 @@ function SidebarContent({
         key={group.id}
         type="button"
         onClick={() => setToggledGroupId(group.id)}
-        className={`flex w-full cursor-pointer items-center justify-between rounded-[11px] px-3 py-2 text-left text-[13px] transition-colors ${
+        className={`group flex w-full cursor-pointer items-center justify-between rounded-[12px] px-2.5 py-2 text-left text-[13px] transition-all ${
           isGroupMatched
-            ? "bg-white font-semibold text-heading shadow-[0_1px_2px_rgba(16,18,35,0.05)] ring-1 ring-rail-border/80"
-            : "font-medium text-rail-ink hover:bg-rail-hover"
+            ? "bg-white/[0.11] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ring-1 ring-white/15"
+            : "font-semibold text-[#e3e0f2] hover:bg-white/[0.07] hover:text-white"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <Icon
-            className={`h-4 w-4 shrink-0 ${
-              isGroupMatched ? "text-primary" : "text-rail-muted"
+          <span
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-colors ${
+              isGroupMatched
+                ? "bg-primary text-white shadow-[0_4px_12px_-2px_rgba(103,61,230,0.75)]"
+                : "bg-white/[0.07] text-[#a9a3ca] group-hover:bg-white/[0.12] group-hover:text-white"
             }`}
-            aria-hidden="true"
-          />
+          >
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
           <span className="truncate">{group.title}</span>
         </span>
         <ChevronDown
-          className="h-3.5 w-3.5 shrink-0 text-rail-muted"
+          className="h-3.5 w-3.5 shrink-0 text-[#9b95bd]"
           aria-hidden="true"
         />
       </button>
@@ -513,24 +512,24 @@ function SidebarContent({
   }
 
   return (
-    <div className="flex h-full flex-col bg-rail text-rail-ink">
-      {/* Header Apotek & Pin Toggle / Search saat expanded */}
+    <div className="flex h-full flex-col bg-rail bg-gradient-to-b from-[#1e173f] via-[#17122b] to-[#120e22] text-rail-ink">
+      {/* Header Apotek & Tombol Kecilkan / Search saat expanded */}
       {expanded && (
-        <div className="shrink-0 border-b border-rail-border px-3 pb-3 pt-3.5">
-          <div className="flex items-center justify-between gap-2 px-1">
+        <div className="shrink-0 border-b border-white/[0.09] px-3.5 pb-3.5 pt-4">
+          <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
               onClick={onNavigate}
               className="flex min-w-0 items-center gap-2.5"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-primary text-white shadow-xs">
-                <Store className="h-4 w-4" aria-hidden="true" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7c56f8] to-[#562fd0] text-white shadow-[0_6px_16px_-4px_rgba(103,61,230,0.65)] ring-1 ring-white/20">
+                <Store className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-heading">
+                <p className="truncate text-[13.5px] font-extrabold tracking-[-0.01em] text-white">
                   {apotekName}
                 </p>
-                <p className="truncate font-mono text-[10px] text-rail-muted">
+                <p className="truncate font-mono text-[10.5px] font-semibold text-[#b8b3d1]">
                   {apotekCode}
                 </p>
               </div>
@@ -542,38 +541,30 @@ function SidebarContent({
                 onClick={onCloseMobile}
                 aria-label="Tutup navigasi"
                 title="Tutup navigasi"
-                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-rail-border bg-white text-rail-muted transition-colors hover:text-heading"
+                className="inline-flex h-7.5 w-7.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/12 bg-white/[0.07] text-[#c8c3e2] transition-colors hover:bg-white/[0.15] hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : (
               !isMobile &&
-              onTogglePin && (
+              onToggleCollapse && (
                 <button
                   type="button"
-                  onClick={onTogglePin}
-                  title={pinned ? "Lepas kunci sidebar" : "Kunci sidebar tetap terbuka"}
-                  aria-label={pinned ? "Lepas kunci sidebar" : "Kunci sidebar tetap terbuka"}
-                  aria-pressed={pinned}
-                  className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
-                    pinned
-                      ? "border-primary-border bg-primary-soft text-primary"
-                      : "border-rail-border bg-white text-rail-muted hover:text-heading"
-                  }`}
+                  onClick={onToggleCollapse}
+                  title="Kecilkan sidebar"
+                  aria-label="Kecilkan sidebar"
+                  aria-expanded={true}
+                  className="inline-flex h-7.5 w-7.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/12 bg-white/[0.07] text-[#c8c3e2] transition-colors hover:bg-white/[0.15] hover:text-white"
                 >
-                  {pinned ? (
-                    <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
+                  <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )
             )}
           </div>
 
-          <div className="relative mt-2.5">
+          <div className="relative mt-3">
             <Search
-              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-rail-muted"
+              className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#9b95bd]"
               aria-hidden="true"
             />
             <input
@@ -582,9 +573,24 @@ function SidebarContent({
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder="Cari menu..."
               aria-label="Cari fitur menu"
-              className="h-8.5 w-full rounded-[10px] border border-rail-border bg-white pl-8 pr-3 text-xs font-medium text-heading placeholder:text-rail-muted transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+              className="h-9 w-full rounded-[10px] border border-white/12 bg-white/[0.07] pl-8.5 pr-3 text-xs font-medium text-white placeholder:text-[#9b95bd] transition-colors focus:border-[#8c6bff] focus:bg-white/[0.12] focus:outline-none focus:ring-2 focus:ring-[#673de6]/35"
             />
           </div>
+        </div>
+      )}
+
+      {!expanded && !isMobile && onToggleCollapse && (
+        <div className="shrink-0 border-b border-white/[0.09] px-2 py-3">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title="Perluas sidebar"
+            aria-label="Perluas sidebar"
+            aria-expanded={false}
+            className="mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-[11px] border border-white/15 bg-white/[0.10] text-white shadow-xs transition-colors hover:border-primary hover:bg-primary"
+          >
+            <PanelLeftOpen className="h-4.5 w-4.5" aria-hidden="true" />
+          </button>
         </div>
       )}
 
@@ -592,7 +598,7 @@ function SidebarContent({
       <nav
         aria-label="Navigasi utama"
         className={`chrome-scroll flex-1 overflow-y-auto ${
-          expanded ? "space-y-4 px-2.5 py-3" : "space-y-1.5 px-2 py-3"
+          expanded ? "space-y-4 px-2.5 py-3.5" : "space-y-1.5 px-2 py-3.5"
         }`}
       >
         {sectionOrder.map((sec) => {
@@ -609,9 +615,9 @@ function SidebarContent({
 
           if (!expanded) {
             return (
-              <div key={sec} className="space-y-1">
+              <div key={sec} className="space-y-1.5">
                 <div
-                  className="mx-auto my-2 h-px w-7 bg-rail-border"
+                  className="mx-auto my-2 h-px w-8 bg-white/12"
                   aria-hidden="true"
                 />
                 {groups.map((g) => renderGroupItem(g))}
@@ -632,7 +638,7 @@ function SidebarContent({
                     [sec]: !prev[sec],
                   }))
                 }
-                className="flex w-full cursor-pointer items-center justify-between px-3 py-1 text-[11px] font-semibold text-rail-muted transition-colors hover:text-heading"
+                className="flex w-full cursor-pointer items-center justify-between px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#8f89b5] transition-colors hover:text-white"
               >
                 <span>{SECTION_LABELS[sec]}</span>
                 {isSecCollapsed ? (
@@ -652,24 +658,26 @@ function SidebarContent({
         })}
 
         {filteredGroups.length === 0 && expanded && (
-          <p className="px-3 py-4 text-center text-xs text-rail-muted">
+          <p className="px-3 py-4 text-center text-xs text-[#9b95bd]">
             Menu tidak ditemukan.
           </p>
         )}
       </nav>
 
-      {/* Bottom pin/expand trigger when collapsed */}
-      {!isMobile && !expanded && onTogglePin && (
-        <div className="shrink-0 border-t border-rail-border p-2">
+      {/* Bottom footer saat expanded */}
+      {!isMobile && expanded && onToggleCollapse && (
+        <div className="flex shrink-0 items-center justify-between border-t border-white/[0.09] px-3.5 py-2.5 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#c9c4e3]">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
+            <span>Akses {role}</span>
+          </span>
           <button
             type="button"
-            onClick={onTogglePin}
-            title="Buka & kunci sidebar"
-            aria-label="Buka dan kunci sidebar"
-            aria-expanded={false}
-            className="mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] text-rail-muted transition-colors hover:bg-rail-hover hover:text-heading"
+            onClick={onToggleCollapse}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-semibold text-[#b8b3d1] transition-colors hover:bg-white/[0.08] hover:text-white"
           >
-            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kecilkan</span>
           </button>
         </div>
       )}
@@ -679,21 +687,11 @@ function SidebarContent({
 
 export function AppSidebar(props: SidebarUserProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pinned = useSyncExternalStore(
-    subscribeSidebarPin,
-    getSidebarPinSnapshot,
-    getSidebarPinServerSnapshot,
+  const collapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    getSidebarCollapsedSnapshot,
+    getSidebarCollapsedServerSnapshot,
   );
-  const [hovered, setHovered] = useState(false);
-  const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (enterTimer.current) clearTimeout(enterTimer.current);
-      if (leaveTimer.current) clearTimeout(leaveTimer.current);
-    };
-  }, []);
 
   useEffect(() => {
     function handleMobileToggle() {
@@ -730,30 +728,17 @@ export function AppSidebar(props: SidebarUserProps) {
     };
   }, [mobileOpen]);
 
-  function togglePin() {
-    const next = !pinned;
-    if (!next) setHovered(false);
+  function toggleCollapse() {
+    const next = !collapsed;
     try {
-      window.localStorage.setItem(SIDEBAR_PIN_KEY, next ? "1" : "0");
-      window.dispatchEvent(new Event(SIDEBAR_PIN_EVENT));
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+      window.dispatchEvent(new Event(SIDEBAR_COLLAPSED_EVENT));
     } catch {
       // ignore storage errors
     }
   }
 
-  function handleMouseEnter() {
-    if (pinned) return;
-    if (leaveTimer.current) clearTimeout(leaveTimer.current);
-    enterTimer.current = setTimeout(() => setHovered(true), 70);
-  }
-
-  function handleMouseLeave() {
-    if (pinned) return;
-    if (enterTimer.current) clearTimeout(enterTimer.current);
-    leaveTimer.current = setTimeout(() => setHovered(false), 160);
-  }
-
-  const isExpanded = pinned || hovered;
+  const isExpanded = !collapsed;
 
   return (
     <>
@@ -765,10 +750,10 @@ export function AppSidebar(props: SidebarUserProps) {
           className="fixed inset-0 z-50 flex lg:hidden print:hidden"
         >
           <div
-            className="fixed inset-0 bg-[#141122]/55 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#100c1e]/65 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-[272px] max-w-[85vw] flex-col border-r border-rail-border bg-rail shadow-2xl">
+          <aside className="relative z-10 flex h-full w-[272px] max-w-[85vw] flex-col border-r border-white/10 bg-rail shadow-2xl">
             <SidebarContent
               {...props}
               expanded
@@ -781,29 +766,16 @@ export function AppSidebar(props: SidebarUserProps) {
       )}
 
       <aside
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className={`relative z-30 hidden shrink-0 transition-[width] duration-200 ease-out lg:block print:hidden ${
-          pinned ? "w-[252px]" : "w-[62px]"
+        className={`relative z-20 hidden shrink-0 transition-[width] duration-200 ease-out lg:block print:hidden ${
+          isExpanded ? "w-[256px]" : "w-[68px]"
         }`}
       >
-        <div className="sticky top-[52px] z-30 h-[calc(100dvh-60px)]">
-          <div
-            className={`h-full border-r border-rail-border bg-rail transition-[width,box-shadow] duration-200 ease-out sm:rounded-l-[16px] ${
-              isExpanded
-                ? pinned
-                  ? "w-[252px]"
-                  : "absolute left-0 top-0 z-30 w-[252px] shadow-[12px_0_32px_-12px_rgba(16,18,35,0.16)]"
-                : "w-[62px]"
-            }`}
-          >
-            <SidebarContent
-              {...props}
-              expanded={isExpanded}
-              pinned={pinned}
-              onTogglePin={togglePin}
-            />
-          </div>
+        <div className="sticky top-[60px] h-[calc(100dvh-68px)] overflow-hidden rounded-[14px] border border-white/[0.08] bg-rail shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)]">
+          <SidebarContent
+            {...props}
+            expanded={isExpanded}
+            onToggleCollapse={toggleCollapse}
+          />
         </div>
       </aside>
     </>

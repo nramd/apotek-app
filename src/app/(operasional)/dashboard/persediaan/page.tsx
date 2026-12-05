@@ -2,6 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import {
+  type BarChartDatum,
+  InteractiveBarChart,
+} from "@/components/dashboard/interactive-bar-chart";
 import { AccessDenied } from "@/components/layout/access-denied";
 import { TableSkeleton } from "@/components/ui/table-shell";
 import { getPageApotekContext } from "@/lib/apotek-context";
@@ -30,9 +34,21 @@ async function InventoryDashboardLoader({
   }
   const data = await getInventoryDashboard(ctx, days);
 
-  const maxVal = Math.max(
-    1,
-    ...data.dailyValueTrend.map((d) => Number(d.stockValue)),
+  const stockValueChartData: BarChartDatum[] = data.dailyValueTrend.map(
+    (d, idx) => ({
+      id: d.date,
+      label: d.label,
+      fullDateLabel: new Intl.DateTimeFormat("id-ID", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+      }).format(new Date(`${d.date}T12:00:00+07:00`)),
+      value: Number(d.stockValue),
+      deltaValue: Number(d.valueDelta),
+      isToday: idx === data.dailyValueTrend.length - 1,
+    }),
   );
 
   return (
@@ -115,49 +131,24 @@ async function InventoryDashboardLoader({
         </div>
       </div>
 
-      <section className="erp-card space-y-3 p-5">
-        <div className="flex items-center justify-between">
+      <section className="erp-card min-w-0 space-y-3 p-5">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-heading">
               Grafik Nilai Stok Harian ({data.days} Hari Terakhir)
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              Rekonstruksi historis dari saldo lot saat ini dan mutasi HPP harian
+              Rekonstruksi historis valuasi HPP harian dari saldo lot &amp; pergerakan mutasi stok
             </p>
           </div>
           <Link
             href="/laporan?tab=kartu-stok"
-            className="text-xs font-semibold text-primary hover:underline"
+            className="shrink-0 text-xs font-semibold text-primary hover:underline"
           >
             Buka Kartu Stok &rarr;
           </Link>
         </div>
-        <div className="flex h-48 items-end gap-1.5 border-b border-border pb-2 pt-4">
-          {data.dailyValueTrend.map((d) => {
-            const val = Number(d.stockValue);
-            const pct =
-              val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 2;
-            return (
-              <div
-                key={d.date}
-                className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                title={`${d.date}: ${formatRupiah(d.stockValue)} (Delta: ${formatRupiah(d.valueDelta)})`}
-              >
-                <div className="flex w-full max-w-[34px] flex-1 items-end rounded-md bg-muted p-0.5">
-                  <div
-                    className={`w-full rounded-xs ${
-                      val > 0 ? "bg-primary" : "bg-border-strong"
-                    }`}
-                    style={{ height: `${pct}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] tabular-nums text-quiet">
-                  {d.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <InteractiveBarChart mode="inventory" data={stockValueChartData} />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.5fr]">
