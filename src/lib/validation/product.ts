@@ -36,7 +36,7 @@ export const packagingUnitInput = z.object({
     .regex(/^key_[a-z0-9_]{1,40}$/, "Kode satuan harus berformat key_nama (huruf kecil/angka/_)"),
   label: z.string().trim().min(1, "Nama satuan wajib diisi").max(30),
   isDefault: z.boolean(),
-  isBpomReportingUnit: z.boolean(),
+  isBpomReportingUnit: z.boolean().default(false),
   dividend: zRatio,
   divisor: zRatio,
 });
@@ -243,15 +243,24 @@ export const productInput = productRawSchema
       });
     }
   })
-  .transform((data) => ({
-    ...data,
-    // P10: Obat keras / psikotropika / narkotika wajib resep dokter
-    isPrescriptionRequired: DRUG_CLASSIFICATIONS_REQUIRING_RX.has(
-      data.drugClassification,
-    )
-      ? true
-      : data.isPrescriptionRequired,
-  }));
+  .transform((data) => {
+    const hasExplicitBpom = data.packagingUnits.some((u) => u.isBpomReportingUnit);
+    return {
+      ...data,
+      packagingUnits: hasExplicitBpom
+        ? data.packagingUnits
+        : data.packagingUnits.map((u) => ({
+            ...u,
+            isBpomReportingUnit: u.isDefault,
+          })),
+      // P10: Obat keras / psikotropika / narkotika wajib resep dokter
+      isPrescriptionRequired: DRUG_CLASSIFICATIONS_REQUIRING_RX.has(
+        data.drugClassification,
+      )
+        ? true
+        : data.isPrescriptionRequired,
+    };
+  });
 
 export const productListQuery = zPagination.extend({
   q: z.string().trim().max(100).optional(),

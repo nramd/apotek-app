@@ -58,6 +58,9 @@ export function PackagingUnitsField({
       setValue(`packagingUnits.${idx}.isDefault`, isTarget, {
         shouldValidate: true,
       });
+      setValue(`packagingUnits.${idx}.isBpomReportingUnit`, isTarget, {
+        shouldValidate: true,
+      });
       if (isTarget) {
         setValue(`packagingUnits.${idx}.dividend`, "1", {
           shouldValidate: true,
@@ -69,20 +72,12 @@ export function PackagingUnitsField({
     });
   }
 
-  function toggleBpom(targetIndex: number, checked: boolean) {
-    units.forEach((_, idx) => {
-      setValue(
-        `packagingUnits.${idx}.isBpomReportingUnit`,
-        idx === targetIndex ? checked : false,
-        { shouldValidate: true },
-      );
-    });
-  }
-
-  const rootError =
-    errors.packagingUnits && !Array.isArray(errors.packagingUnits)
-      ? errors.packagingUnits.message
-      : undefined;
+  const packagingErr = errors.packagingUnits as
+    | { message?: string; root?: { message?: string } }
+    | undefined;
+  const rootError = !Array.isArray(errors.packagingUnits)
+    ? (packagingErr?.message ?? packagingErr?.root?.message)
+    : packagingErr?.root?.message;
 
   return (
     <div className="space-y-3">
@@ -139,7 +134,6 @@ export function PackagingUnitsField({
               <th className="px-2.5 py-2 text-right">Dividend</th>
               <th className="px-2.5 py-2 text-right">Divisor</th>
               <th className="px-2.5 py-2">Konversi</th>
-              <th className="px-2.5 py-2 text-center">BPOM</th>
               <th className="px-2.5 py-2 text-right">Hapus</th>
             </tr>
           </thead>
@@ -265,16 +259,6 @@ export function PackagingUnitsField({
                     ) : (
                       preview
                     )}
-                  </td>
-
-                  <td className="px-2.5 py-2 text-center">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(current?.isBpomReportingUnit)}
-                      onChange={(e) => toggleBpom(index, e.target.checked)}
-                      aria-label="Satuan pelaporan BPOM"
-                      className="mt-2 h-4 w-4 cursor-pointer rounded text-primary"
-                    />
                   </td>
 
                   <td className="px-2.5 py-2 text-right">

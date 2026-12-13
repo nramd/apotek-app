@@ -1,5 +1,5 @@
-import { DrugClassification } from "@prisma/client";
-import { D } from "@/lib/decimal";
+import { DrugClassification, Prisma } from "@prisma/client";
+import { D, pricePerPackage, roundMoney, type UnitRatio } from "@/lib/decimal";
 
 export type SemanticTone =
   | "slate"
@@ -219,6 +219,91 @@ export function computeMarginPercent(
     const sellDec = D(sellPrice);
     if (hnaDec.lte(0) || sellDec.lte(0)) return null;
     return sellDec.sub(hnaDec).div(hnaDec).mul(100).toFixed(1);
+  } catch {
+    return null;
+  }
+}
+
+function trimDecimalZeros(val: string): string {
+  return val.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+}
+
+/**
+ * Menghitung HPP per kemasan dari HPP satuan dasar dan rasio konversi unit.
+ */
+export function computePackageHpp(
+  baseHpp: string,
+  unit: UnitRatio | undefined,
+): string {
+  if (!unit) return "0.00";
+  try {
+    const hppDec = D(baseHpp || "0");
+    if (hppDec.lte(0) || D(unit.dividend).lte(0) || D(unit.divisor).lte(0)) {
+      return "0.00";
+    }
+    return roundMoney(pricePerPackage(hppDec, unit)).toFixed(2);
+  } catch {
+    return "0.00";
+  }
+}
+
+/**
+ * Menghitung persentase margin markup terhadap HPP kemasan: ((HargaJual - HPP) / HPP) * 100.
+ */
+export function computeMarkupPercentExact(
+  packageHpp: string,
+  packageSellPrice: string | null | undefined,
+  dp = 2,
+): string | null {
+  if (!packageSellPrice) return null;
+  try {
+    const hppDec = D(packageHpp || "0");
+    const sellDec = D(packageSellPrice || "0");
+    if (hppDec.lte(0) || sellDec.lte(0)) return null;
+    const pct = sellDec
+      .sub(hppDec)
+      .div(hppDec)
+      .mul(100)
+      .toDecimalPlaces(dp, Prisma.Decimal.ROUND_HALF_UP);
+    return trimDecimalZeros(pct.toFixed(dp));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Menghitung Harga Jual Kemasan dari HPP kemasan dan persentase markup: HPP * (1 + Margin / 100).
+ */
+export function computeSellPriceFromMarkup(
+  packageHpp: string,
+  markupPercent: string,
+): string | null {
+  try {
+    const hppDec = D(packageHpp || "0");
+    const pctDec = D(markupPercent);
+    if (hppDec.lte(0)) return null;
+    const multiplier = D(1).add(pctDec.div(100));
+    if (multiplier.lte(0)) return "0.00";
+    return roundMoney(hppDec.mul(multiplier)).toFixed(2);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Mengurai input persentase margin format "32,89" atau "32.89" menjadi string kanonik.
+ */
+export function parseMarkupPercentInput(raw: string): string | null {
+  const cleaned = raw.replace(/%/g, "").replace(/\s+/g, "").trim();
+  if (!cleaned) return null;
+  if (!/^-?\d+([.,]\d+)?$/.test(cleaned)) return null;
+  const normalized = cleaned.replace(",", ".");
+  try {
+    const dec = new Prisma.Decimal(normalized).toDecimalPlaces(
+      2,
+      Prisma.Decimal.ROUND_HALF_UP,
+    );
+    return trimDecimalZeros(dec.toFixed(2));
   } catch {
     return null;
   }

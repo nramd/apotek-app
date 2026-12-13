@@ -7,7 +7,7 @@ import {
   PriceSellType,
   SalesCommissionType,
 } from "@prisma/client";
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, type FieldPath, useForm, useWatch } from "react-hook-form";
@@ -149,6 +149,12 @@ export function ProductForm({
   const [barcodeWarning, setBarcodeWarning] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [formResetKey, setFormResetKey] = useState(0);
+  const [successModal, setSuccessModal] = useState<{
+    mode: "create" | "edit";
+    productId: string;
+    productName: string;
+  } | null>(null);
 
   const lockedUnitIds = new Set(
     (product?.units ?? []).filter((u) => u.locked).map((u) => u.id),
@@ -160,6 +166,7 @@ export function ProductForm({
     handleSubmit,
     setValue,
     setError,
+    reset,
     formState: { errors },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productInput),
@@ -168,6 +175,9 @@ export function ProductForm({
 
   const selectedClassification = useWatch({ control, name: "drugClassification" });
   const selectedCategoryIds = useWatch({ control, name: "categoryIds" }) ?? [];
+  const watchedUnits = useWatch({ control, name: "packagingUnits" }) ?? [];
+  const defaultUnit = watchedUnits.find((u) => u.isDefault) ?? watchedUnits[0];
+  const defaultUnitLabel = defaultUnit?.label?.trim() || "Satuan Dasar";
   const forcePrescription =
     DRUG_CLASSIFICATIONS_REQUIRING_RX.has(selectedClassification);
 
@@ -254,7 +264,27 @@ export function ProductForm({
       }
 
       if (mode === "create" && json.data) {
-        router.push(`/master/produk/${json.data.id}`);
+        const savedId = json.data.id;
+        const savedName = json.data.name;
+        reset(buildDefaultValues());
+        setNewCategoryName("");
+        setFormResetKey((prev) => prev + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setSuccessModal({
+          mode: "create",
+          productId: savedId,
+          productName: savedName,
+        });
+        router.refresh();
+        return;
+      }
+
+      if (mode === "edit" && json.data) {
+        setSuccessModal({
+          mode: "edit",
+          productId: json.data.id,
+          productName: json.data.name,
+        });
       }
       router.refresh();
     } catch {
@@ -285,11 +315,92 @@ export function ProductForm({
     }
   }
 
+  function handleCloseSuccessModal() {
+    const currentModal = successModal;
+    setSuccessModal(null);
+    if (currentModal?.mode === "edit") {
+      router.push("/master/produk");
+      router.refresh();
+    }
+  }
+
+  const hasFormErrors = Object.keys(errors).length > 0;
+
   return (
-    <form
-      onSubmit={handleSubmit((vals) => submitValues(vals, false))}
-      className="space-y-5"
-    >
+    <>
+      {successModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="product-save-alert-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[1px]"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <CheckCircle2 className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h3
+                  id="product-save-alert-title"
+                  className="text-base font-bold text-heading"
+                >
+                  {successModal.mode === "create"
+                    ? "Produk Berhasil Disimpan"
+                    : "Perubahan Berhasil Disimpan"}
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {successModal.mode === "create" ? (
+                    <>
+                      Produk{" "}
+                      <span className="font-semibold text-foreground">
+                        {successModal.productName}
+                      </span>{" "}
+                      berhasil disimpan. Seluruh kolom form telah dikosongkan
+                      untuk menginput produk berikutnya.
+                    </>
+                  ) : (
+                    <>
+                      Perubahan pada produk{" "}
+                      <span className="font-semibold text-foreground">
+                        {successModal.productName}
+                      </span>{" "}
+                      berhasil disimpan.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              {successModal.mode === "create" && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const targetId = successModal.productId;
+                    setSuccessModal(null);
+                    router.push(`/master/produk/${targetId}`);
+                  }}
+                >
+                  Lihat Detail Produk
+                </Button>
+              )}
+              <Button size="sm" onClick={handleCloseSuccessModal}>
+                {successModal.mode === "create"
+                  ? "OK, Input Produk Lagi"
+                  : "OK, Kembali ke Master Produk"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <form
+        key={formResetKey}
+        onSubmit={handleSubmit((vals) => submitValues(vals, false))}
+        className="space-y-5"
+      >
       {serverError && (
         <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
           {serverError}
@@ -542,10 +653,13 @@ export function ProductForm({
       {/* Seksi 3: Parameter Harga & Stok */}
       <section className="erp-card p-4">
         <h2 className="mb-3 text-sm font-semibold text-foreground">
-          3. Harga Referensi, HET & Batas Stok
+          3. HPP, HET &amp; Batas Stok
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
-          <Field label="Harga Beli Acuan" error={errors.priceBuyRef?.message}>
+          <Field
+            label={`HPP (per ${defaultUnitLabel})`}
+            error={errors.priceBuyRef?.message}
+          >
             <Controller
               control={control}
               name="priceBuyRef"
@@ -615,7 +729,12 @@ export function ProductForm({
 
       {/* Seksi 5: Harga Jual Bertingkat */}
       <section className="erp-card p-4">
-        <PriceTiersField control={control} register={register} errors={errors} />
+        <PriceTiersField
+          control={control}
+          register={register}
+          setValue={setValue}
+          errors={errors}
+        />
       </section>
 
       {/* Seksi 6: Indikasi & Catatan */}
@@ -629,6 +748,12 @@ export function ProductForm({
           </Field>
         </div>
       </section>
+
+      {hasFormErrors && (
+        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+          Ada kolom yang belum valid. Periksa pesan error berwarna merah di atas sebelum menyimpan.
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -661,5 +786,6 @@ export function ProductForm({
         </div>
       </div>
     </form>
+    </>
   );
 }

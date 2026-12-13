@@ -109,7 +109,7 @@ export function ProductTableClient({
                 onClick={() => toggleSort("expiry")}
               />
               <SortableTh
-                label="HNA / HPP"
+                label="HPP"
                 align="right"
                 active={sortKey === "hna"}
                 direction={sortDir}

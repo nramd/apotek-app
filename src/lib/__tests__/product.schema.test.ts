@@ -5,6 +5,12 @@ import {
   SalesCommissionType,
 } from "@prisma/client";
 import { describe, expect, it } from "vitest";
+import {
+  computeMarkupPercentExact,
+  computePackageHpp,
+  computeSellPriceFromMarkup,
+  parseMarkupPercentInput,
+} from "@/lib/pharmacy-semantics";
 import { productInput } from "@/lib/validation/product";
 
 function makeValidProduct(overrides: Record<string, unknown> = {}) {
@@ -153,5 +159,46 @@ describe("productInput Zod schema", () => {
       }),
     );
     expect(res.isPrescriptionRequired).toBe(true);
+  });
+
+  it("otomatis menandai satuan dasar sebagai unit BPOM saat tidak dicentang manual di UI", () => {
+    const res = productInput.parse(
+      makeValidProduct({
+        packagingUnits: [
+          { code: "key_strip", label: "Strip", isDefault: true, dividend: "1", divisor: "1" },
+          { code: "key_box", label: "Box", isDefault: false, dividend: "10", divisor: "1" },
+        ],
+      }),
+    );
+    expect(res.packagingUnits[0].isBpomReportingUnit).toBe(true);
+    expect(res.packagingUnits[1].isBpomReportingUnit).toBe(false);
+  });
+});
+
+describe("kalkulator dua arah HPP & Margin (%)", () => {
+  it("menghitung HPP per kemasan sesuai rasio satuan", () => {
+    expect(computePackageHpp("2800", { dividend: "1", divisor: "1" })).toBe("2800.00");
+    expect(computePackageHpp("2800", { dividend: "10", divisor: "1" })).toBe("28000.00");
+    expect(computePackageHpp("0", { dividend: "10", divisor: "1" })).toBe("0.00");
+  });
+
+  it("menghitung harga jual dari margin (%) dan sebaliknya dengan Decimal eksak", () => {
+    expect(computeSellPriceFromMarkup("77.88", "40")).toBe("109.03");
+    expect(computeSellPriceFromMarkup("77.88", "8")).toBe("84.11");
+    expect(computeSellPriceFromMarkup("77.88", "32.89")).toBe("103.49");
+    expect(computeSellPriceFromMarkup("0", "25")).toBeNull();
+
+    expect(computeMarkupPercentExact("2800", "3500")).toBe("25");
+    expect(computeMarkupPercentExact("28000", "30800")).toBe("10");
+    expect(computeMarkupPercentExact("2800", "2520")).toBe("-10");
+    expect(computeMarkupPercentExact("0", "3500")).toBeNull();
+  });
+
+  it("mengurai input persen format koma maupun titik", () => {
+    expect(parseMarkupPercentInput("32,89")).toBe("32.89");
+    expect(parseMarkupPercentInput("32.89%")).toBe("32.89");
+    expect(parseMarkupPercentInput("-5,5")).toBe("-5.5");
+    expect(parseMarkupPercentInput("")).toBeNull();
+    expect(parseMarkupPercentInput("abc")).toBeNull();
   });
 });
