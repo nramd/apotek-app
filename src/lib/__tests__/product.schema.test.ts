@@ -6,10 +6,14 @@ import {
 } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import {
+  computeBaseHppFromBuyPrice,
   computeMarkupPercentExact,
   computePackageHpp,
   computeSellPriceFromMarkup,
+  formatUnitRatioPlain,
   parseMarkupPercentInput,
+  sortUnitOptions,
+  toUnitCodeSlug,
 } from "@/lib/pharmacy-semantics";
 import { productInput } from "@/lib/validation/product";
 
@@ -200,5 +204,37 @@ describe("kalkulator dua arah HPP & Margin (%)", () => {
     expect(parseMarkupPercentInput("-5,5")).toBe("-5.5");
     expect(parseMarkupPercentInput("")).toBeNull();
     expect(parseMarkupPercentInput("abc")).toBeNull();
+  });
+
+  it("menghitung HPP satuan jual dasar dari harga beli distributor dan angka konversi", () => {
+    expect(computeBaseHppFromBuyPrice("28000", "10")).toBe("2800.00");
+    // Referensi apotek: 1 Box = 700 Tablet, HPP Box = Rp 54.514,53 -> Rp 77,88 / Tablet
+    const baseTablet = computeBaseHppFromBuyPrice("54514.53", "700");
+    expect(baseTablet).toBe("77.88");
+    expect(computeSellPriceFromMarkup(baseTablet, "40")).toBe("109.03");
+    expect(computeSellPriceFromMarkup(baseTablet, "8")).toBe("84.11");
+    expect(computeBaseHppFromBuyPrice("28000", "0")).toBe("0.00");
+    expect(computeBaseHppFromBuyPrice("0", "10")).toBe("0.00");
+  });
+
+  it("membuat slug kode satuan kanonik dari nama satuan", () => {
+    expect(toUnitCodeSlug("Box")).toBe("key_box");
+    expect(toUnitCodeSlug("Strip")).toBe("key_strip");
+    expect(toUnitCodeSlug("Box Besar")).toBe("key_box_besar");
+  });
+
+  it("memformat rasio satuan dividend/divisor dan mengurutkan opsi satuan beli vs jual", () => {
+    expect(formatUnitRatioPlain("12.000000", "1.000000")).toBe("12");
+    expect(formatUnitRatioPlain("10.5000", "1")).toBe("10.5");
+    expect(formatUnitRatioPlain("1", "12")).toBe("0.0833");
+
+    const buyList = sortUnitOptions(["Ampul", "Strip", "Box", "box", "Dus"], "buy");
+    expect(buyList[0]).toBe("Box");
+    expect(buyList[1]).toBe("Dus");
+    expect(buyList.filter((x) => x.toLowerCase() === "box")).toHaveLength(1);
+
+    const sellList = sortUnitOptions(["Box", "Ampul", "Tablet", "Strip"], "sell");
+    expect(sellList[0]).toBe("Strip");
+    expect(sellList[1]).toBe("Tablet");
   });
 });

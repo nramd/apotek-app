@@ -7,10 +7,21 @@ import {
   PriceSellType,
   SalesCommissionType,
 } from "@prisma/client";
-import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, type FieldPath, useForm, useWatch } from "react-hook-form";
+import {
+  findLargestBuyUnitIndex,
+  HppConversionSection,
+  type HppInputMode,
+} from "@/components/products/hpp-conversion-section";
 import { PackagingUnitsField } from "@/components/products/packaging-units-field";
 import { PriceTiersField } from "@/components/products/price-tiers-field";
 import { getDrugClassLabel } from "@/components/ui/badge";
@@ -23,6 +34,12 @@ import {
   Textarea,
 } from "@/components/ui/form-controls";
 import { MoneyInput } from "@/components/ui/money-input";
+import { D } from "@/lib/decimal";
+import {
+  computeBaseHppFromBuyPrice,
+  computePackageHpp,
+  formatUnitRatioPlain,
+} from "@/lib/pharmacy-semantics";
 import {
   DRUG_CLASSIFICATIONS_REQUIRING_RX,
   type ProductFormValues,
@@ -67,6 +84,14 @@ function buildDefaultValues(product?: ProductDetail): ProductFormValues {
           isDefault: true,
           isBpomReportingUnit: true,
           dividend: "1",
+          divisor: "1",
+        },
+        {
+          code: "key_box",
+          label: "Box",
+          isDefault: false,
+          isBpomReportingUnit: false,
+          dividend: "10",
           divisor: "1",
         },
       ],
@@ -132,6 +157,48 @@ function buildDefaultValues(product?: ProductDetail): ProductFormValues {
   };
 }
 
+function deriveInitialHppState(
+  mode: "create" | "edit",
+  product?: ProductDetail,
+): { hppMode: HppInputMode; trackedBuyCode: string; buyPrice: string } {
+  if (product) {
+    const mappedUnits: ProductFormValues["packagingUnits"] = product.units.map(
+      (u) => ({
+        id: u.id,
+        code: u.code,
+        label: u.label,
+        isDefault: u.isDefault,
+        isBpomReportingUnit: u.isBpomReportingUnit,
+        dividend: u.dividend,
+        divisor: u.divisor,
+      }),
+    );
+    const buyIdx = findLargestBuyUnitIndex(mappedUnits);
+    if (buyIdx >= 0) {
+      const buyUnit = mappedUnits[buyIdx]!;
+      const buyHpp = D(product.priceBuyRef || "0").gt(0)
+        ? computePackageHpp(product.priceBuyRef, buyUnit)
+        : "0";
+      return {
+        hppMode: "CONVERTED",
+        trackedBuyCode: buyUnit.code,
+        buyPrice: buyHpp,
+      };
+    }
+    return {
+      hppMode: "DIRECT",
+      trackedBuyCode: "key_box",
+      buyPrice: "0",
+    };
+  }
+
+  return {
+    hppMode: mode === "create" ? "CONVERTED" : "DIRECT",
+    trackedBuyCode: "key_box",
+    buyPrice: "0",
+  };
+}
+
 export function ProductForm({
   mode,
   lookups,
@@ -150,6 +217,13 @@ export function ProductForm({
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [formResetKey, setFormResetKey] = useState(0);
+  const [showAdvancedUnits, setShowAdvancedUnits] = useState(false);
+  const [initialHpp] = useState(() => deriveInitialHppState(mode, product));
+  const [hppMode, setHppMode] = useState<HppInputMode>(initialHpp.hppMode);
+  const [trackedBuyCode, setTrackedBuyCode] = useState<string>(
+    initialHpp.trackedBuyCode,
+  );
+  const [buyPrice, setBuyPrice] = useState<string>(initialHpp.buyPrice);
   const [successModal, setSuccessModal] = useState<{
     mode: "create" | "edit";
     productId: string;
@@ -164,10 +238,12 @@ export function ProductForm({
     register,
     control,
     handleSubmit,
+    getValues,
     setValue,
     setError,
     reset,
-    formState: { errors },
+    trigger,
+    formState: { errors, isSubmitted },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productInput),
     defaultValues: buildDefaultValues(product),
@@ -178,8 +254,16 @@ export function ProductForm({
   const watchedUnits = useWatch({ control, name: "packagingUnits" }) ?? [];
   const defaultUnit = watchedUnits.find((u) => u.isDefault) ?? watchedUnits[0];
   const defaultUnitLabel = defaultUnit?.label?.trim() || "Satuan Dasar";
+  const isAdvancedUnitsOpen =
+    showAdvancedUnits || Boolean(errors.packagingUnits);
   const forcePrescription =
     DRUG_CLASSIFICATIONS_REQUIRING_RX.has(selectedClassification);
+
+  function revalidateTiersIfActive() {
+    if (isSubmitted || Boolean(errors.priceSellTiers)) {
+      void trigger("priceSellTiers");
+    }
+  }
 
   async function handleAddCategory() {
     const trimmed = newCategoryName.trim();
@@ -266,8 +350,13 @@ export function ProductForm({
       if (mode === "create" && json.data) {
         const savedId = json.data.id;
         const savedName = json.data.name;
+        const resetHpp = deriveInitialHppState("create");
         reset(buildDefaultValues());
+        setHppMode(resetHpp.hppMode);
+        setTrackedBuyCode(resetHpp.trackedBuyCode);
+        setBuyPrice(resetHpp.buyPrice);
         setNewCategoryName("");
+        setShowAdvancedUnits(false);
         setFormResetKey((prev) => prev + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
         setSuccessModal({
@@ -498,6 +587,7 @@ export function ProductForm({
                   if (DRUG_CLASSIFICATIONS_REQUIRING_RX.has(val)) {
                     setValue("isPrescriptionRequired", true);
                   }
+                  revalidateTiersIfActive();
                 },
               })}
             >
@@ -650,34 +740,44 @@ export function ProductForm({
         </div>
       </section>
 
-      {/* Seksi 3: Parameter Harga & Stok */}
-      <section className="erp-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-foreground">
-          3. HPP, HET &amp; Batas Stok
+      {/* Seksi 3: HPP, Konversi Satuan, HET & Batas Stok */}
+      <section className="erp-card space-y-4 p-4">
+        <h2 className="text-sm font-semibold text-foreground">
+          3. HPP, Konversi Satuan, HET &amp; Batas Stok
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
-          <Field
-            label={`HPP (per ${defaultUnitLabel})`}
-            error={errors.priceBuyRef?.message}
-          >
-            <Controller
-              control={control}
-              name="priceBuyRef"
-              render={({ field }) => (
-                <MoneyInput value={field.value ?? "0"} onChange={field.onChange} />
-              )}
-            />
-          </Field>
 
+        <HppConversionSection
+          control={control}
+          getValues={getValues}
+          setValue={setValue}
+          errors={errors}
+          unitCatalogs={lookups.unitCatalogs}
+          hasStockLots={product?.hasStockLots ?? false}
+          lockedUnitIds={lockedUnitIds}
+          hppMode={hppMode}
+          onHppModeChange={setHppMode}
+          trackedBuyCode={trackedBuyCode}
+          onTrackedBuyCodeChange={setTrackedBuyCode}
+          buyPrice={buyPrice}
+          onBuyPriceChange={setBuyPrice}
+        />
+
+        <div className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2 md:grid-cols-4">
           <Field
-            label="HET (per Satuan Dasar)"
+            label={`HET (per ${defaultUnitLabel})`}
             error={errors.priceHet?.message}
           >
             <Controller
               control={control}
               name="priceHet"
               render={({ field }) => (
-                <MoneyInput value={field.value ?? "0"} onChange={field.onChange} />
+                <MoneyInput
+                  value={field.value ?? "0"}
+                  onChange={(val) => {
+                    field.onChange(val);
+                    revalidateTiersIfActive();
+                  }}
+                />
               )}
             />
           </Field>
@@ -714,17 +814,80 @@ export function ProductForm({
         </div>
       </section>
 
-      {/* Seksi 4: Multi-Satuan */}
-      <section className="erp-card p-4">
-        <PackagingUnitsField
-          control={control}
-          register={register}
-          setValue={setValue}
-          errors={errors}
-          hasStockLots={product?.hasStockLots ?? false}
-          lockedUnitIds={lockedUnitIds}
-          unitCatalogs={lookups.unitCatalogs}
-        />
+      {/* Seksi 4: Multi-Satuan Lanjutan (Opsional / Dilipat) */}
+      <section className="erp-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowAdvancedUnits((prev) => !prev)}
+          aria-expanded={isAdvancedUnitsOpen}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle/60"
+        >
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">
+              4. Pengaturan Multi-Satuan Lanjutan (Opsional — untuk 3+ Satuan)
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Satuan aktif:{" "}
+              <span className="font-medium text-foreground-secondary">
+                {watchedUnits
+                  .map((u) => {
+                    if (u.isDefault) {
+                      return `${u.label || u.code} (Dasar)`;
+                    }
+                    const ratioText = formatUnitRatioPlain(
+                      u.dividend,
+                      u.divisor,
+                    );
+                    return `${u.label || u.code} (${ratioText} ${defaultUnitLabel})`;
+                  })
+                  .join(" · ")}
+              </span>
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground-secondary">
+            {isAdvancedUnitsOpen ? "Tutup" : "Buka"}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${
+                isAdvancedUnitsOpen ? "rotate-180" : ""
+              }`}
+            />
+          </span>
+        </button>
+
+        {isAdvancedUnitsOpen && (
+          <div className="border-t border-border p-4">
+            <PackagingUnitsField
+              control={control}
+              register={register}
+              getValues={getValues}
+              setValue={setValue}
+              errors={errors}
+              hasStockLots={product?.hasStockLots ?? false}
+              lockedUnitIds={lockedUnitIds}
+              unitCatalogs={lookups.unitCatalogs}
+              hppMode={hppMode}
+              activeBuyUnitCode={trackedBuyCode}
+              onConversionChange={(unitCode, nextConv) => {
+                if (
+                  hppMode === "CONVERTED" &&
+                  unitCode.toLowerCase() === trackedBuyCode.toLowerCase()
+                ) {
+                  try {
+                    if (D(nextConv || "0").gt(0)) {
+                      setValue(
+                        "priceBuyRef",
+                        computeBaseHppFromBuyPrice(buyPrice, nextConv),
+                        { shouldDirty: true, shouldValidate: true },
+                      );
+                    }
+                  } catch {
+                    // Abaikan input sementara
+                  }
+                }
+              }}
+            />
+          </div>
+        )}
       </section>
 
       {/* Seksi 5: Harga Jual Bertingkat */}

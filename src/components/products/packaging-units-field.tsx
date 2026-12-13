@@ -2,46 +2,48 @@
 
 import { Lock, Plus, Trash2 } from "lucide-react";
 import {
-  Controller,
   type Control,
   type FieldErrors,
+  type UseFormGetValues,
   type UseFormRegister,
   type UseFormSetValue,
   useFieldArray,
   useWatch,
 } from "react-hook-form";
+import type { HppInputMode } from "@/components/products/hpp-conversion-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
 import { DecimalInput } from "@/components/ui/money-input";
-import { formatIndonesianNumber } from "@/lib/currency";
-import { D } from "@/lib/decimal";
+import {
+  formatUnitRatioPlain,
+  toUnitCodeSlug,
+} from "@/lib/pharmacy-semantics";
 import type { ProductFormValues } from "@/lib/validation/product";
-
-function toUnitCodeSlug(label: string): string {
-  const slug = label
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-  return `key_${slug || "unit"}`;
-}
 
 export function PackagingUnitsField({
   control,
   register,
+  getValues,
   setValue,
   errors,
   hasStockLots,
   lockedUnitIds,
   unitCatalogs = [],
+  hppMode,
+  activeBuyUnitCode,
+  onConversionChange,
 }: {
   control: Control<ProductFormValues>;
   register: UseFormRegister<ProductFormValues>;
+  getValues: UseFormGetValues<ProductFormValues>;
   setValue: UseFormSetValue<ProductFormValues>;
   errors: FieldErrors<ProductFormValues>;
   hasStockLots: boolean;
   lockedUnitIds: Set<string>;
   unitCatalogs?: { id: string; code: string; label: string }[];
+  hppMode: HppInputMode;
+  activeBuyUnitCode: string;
+  onConversionChange: (unitCode: string, nextConversion: string) => void;
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -50,27 +52,7 @@ export function PackagingUnitsField({
 
   const units = useWatch({ control, name: "packagingUnits" }) ?? [];
   const defaultUnit = units.find((u) => u.isDefault) ?? units[0];
-  const defaultLabel = defaultUnit?.label?.trim() || "Satuan Dasar";
-
-  function selectDefault(targetIndex: number) {
-    units.forEach((_, idx) => {
-      const isTarget = idx === targetIndex;
-      setValue(`packagingUnits.${idx}.isDefault`, isTarget, {
-        shouldValidate: true,
-      });
-      setValue(`packagingUnits.${idx}.isBpomReportingUnit`, isTarget, {
-        shouldValidate: true,
-      });
-      if (isTarget) {
-        setValue(`packagingUnits.${idx}.dividend`, "1", {
-          shouldValidate: true,
-        });
-        setValue(`packagingUnits.${idx}.divisor`, "1", {
-          shouldValidate: true,
-        });
-      }
-    });
-  }
+  const defaultLabel = defaultUnit?.label?.trim() || "Satuan Terkecil";
 
   const packagingErr = errors.packagingUnits as
     | { message?: string; root?: { message?: string } }
@@ -79,15 +61,59 @@ export function PackagingUnitsField({
     ? (packagingErr?.message ?? packagingErr?.root?.message)
     : packagingErr?.root?.message;
 
+  function makeUniqueCode(label: string, selfIndex: number): string {
+    const base = toUnitCodeSlug(label);
+    const used = new Set(
+      units
+        .filter((_, idx) => idx !== selfIndex)
+        .map((u) => u.code.toLowerCase()),
+    );
+    if (!used.has(base.toLowerCase())) return base;
+    let suffix = 2;
+    while (used.has(`${base}_${suffix}`.toLowerCase())) {
+      suffix += 1;
+    }
+    return `${base}_${suffix}`;
+  }
+
+  function replaceTierUnitCode(oldCode: string, newCode: string) {
+    if (oldCode.toLowerCase() === newCode.toLowerCase()) return;
+    const tiers = getValues("priceSellTiers") ?? [];
+    let changed = false;
+    const nextTiers = tiers.map((t) => {
+      if (t.unitCode.toLowerCase() === oldCode.toLowerCase()) {
+        changed = true;
+        return { ...t, unitCode: newCode };
+      }
+      return t;
+    });
+    if (changed) {
+      setValue("priceSellTiers", nextTiers, { shouldValidate: true });
+    }
+  }
+
+  function handleRemoveExtraUnit(index: number) {
+    const removedCode = units[index]?.code;
+    remove(index);
+    if (!removedCode) return;
+    const tiers = getValues("priceSellTiers") ?? [];
+    const remaining = tiers.filter(
+      (t) => t.unitCode.toLowerCase() !== removedCode.toLowerCase(),
+    );
+    if (remaining.length > 0 && remaining.length !== tiers.length) {
+      setValue("priceSellTiers", remaining, { shouldValidate: true });
+    }
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
-            Multi-Satuan & Rasio Konversi
+            Daftar Satuan &amp; Isi per Satuan Jual Terkecil
           </h3>
           <p className="text-xs text-muted-foreground">
-            Tentukan satuan dasar (1:1) dan satuan lebih besar/kecil dengan rasio eksak dividend / divisor.
+            Semua konversi mengacu langsung ke <strong>{defaultLabel}</strong> (patokan 1). Perubahan angka di sini langsung menyinkronkan HPP di Seksi 3.
           </p>
         </div>
 
@@ -96,17 +122,17 @@ export function PackagingUnitsField({
           size="sm"
           onClick={() =>
             append({
-              code: `key_unit_${fields.length + 1}`,
+              code: makeUniqueCode(`satuan_${fields.length + 1}`, fields.length),
               label: "",
               isDefault: false,
               isBpomReportingUnit: false,
-              dividend: "1",
+              dividend: "10",
               divisor: "1",
             })
           }
         >
           <Plus className="h-3.5 w-3.5" />
-          Tambah Satuan
+          Tambah Satuan Tambahan
         </Button>
       </div>
 
@@ -128,140 +154,150 @@ export function PackagingUnitsField({
         <table className="min-w-full divide-y divide-border text-xs">
           <thead className="border-b border-border/80 bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             <tr>
-              <th className="px-2.5 py-2 text-center">Dasar</th>
-              <th className="px-2.5 py-2">Nama Satuan</th>
-              <th className="px-2.5 py-2">Kode</th>
-              <th className="px-2.5 py-2 text-right">Dividend</th>
-              <th className="px-2.5 py-2 text-right">Divisor</th>
-              <th className="px-2.5 py-2">Konversi</th>
-              <th className="px-2.5 py-2 text-right">Hapus</th>
+              <th className="px-3 py-2">Peran</th>
+              <th className="px-3 py-2">Nama Satuan</th>
+              <th className="px-3 py-2">Isi / Konversi</th>
+              <th className="px-3 py-2 text-right">Hapus</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-surface">
             {fields.map((field, index) => {
               const current = units[index];
+              const isDefault = Boolean(current?.isDefault);
+              const isActiveBuy =
+                hppMode === "CONVERTED" &&
+                !isDefault &&
+                Boolean(
+                  current?.code &&
+                    current.code.toLowerCase() === activeBuyUnitCode.toLowerCase(),
+                );
               const isLocked =
                 Boolean(current?.id && lockedUnitIds.has(current.id)) ||
-                Boolean(current?.isDefault && hasStockLots);
+                Boolean(isDefault && hasStockLots);
               const rowErr = Array.isArray(errors.packagingUnits)
                 ? errors.packagingUnits[index]
                 : undefined;
 
-              let preview = "-";
-              try {
-                if (current?.dividend && current?.divisor && D(current.divisor).gt(0)) {
-                  const ratio = D(current.dividend).div(D(current.divisor));
-                  preview = `1 ${current.label || "Unit"} = ${formatIndonesianNumber(ratio.toFixed(6), 4)} ${defaultLabel}`;
-                }
-              } catch {
-                preview = "-";
-              }
+              const ratioValue = current
+                ? formatUnitRatioPlain(current.dividend, current.divisor)
+                : "1";
 
               return (
-                <tr key={field.id} className="align-top">
-                  <td className="px-2.5 py-2 text-center">
-                    <input
-                      type="radio"
-                      name="defaultPackagingUnit"
-                      checked={Boolean(current?.isDefault)}
-                      disabled={hasStockLots}
-                      onChange={() => selectDefault(index)}
-                      title={
-                        hasStockLots
-                          ? "Satuan dasar terkunci karena produk sudah punya lot stok"
-                          : "Jadikan satuan dasar (1:1)"
-                      }
-                      className="mt-2 h-4 w-4 cursor-pointer text-primary disabled:cursor-not-allowed"
-                    />
-                  </td>
-
-                  <td className="min-w-[130px] px-2.5 py-2">
-                    <Input
-                      list="unit-catalog-options"
-                      placeholder="Mis. Strip / Box"
-                      {...register(`packagingUnits.${index}.label`, {
-                        onChange: (e) => {
-                          if (!current?.id) {
-                            setValue(
-                              `packagingUnits.${index}.code`,
-                              toUnitCodeSlug(e.target.value),
-                            );
-                          }
-                        },
-                      })}
-                    />
-                    {rowErr?.label?.message && (
-                      <p className="mt-1 text-[11px] text-rose-600">
-                        {rowErr.label.message}
-                      </p>
-                    )}
-                  </td>
-
-                  <td className="min-w-[120px] px-2.5 py-2">
-                    <Input
-                      placeholder="key_strip"
-                      className="font-mono text-xs"
-                      disabled={isLocked}
-                      {...register(`packagingUnits.${index}.code`)}
-                    />
-                    {rowErr?.code?.message && (
-                      <p className="mt-1 text-[11px] text-rose-600">
-                        {rowErr.code.message}
-                      </p>
-                    )}
-                  </td>
-
-                  <td className="w-28 px-2.5 py-2">
-                    <Controller
-                      control={control}
-                      name={`packagingUnits.${index}.dividend`}
-                      render={({ field: f }) => (
-                        <DecimalInput
-                          dp={6}
-                          value={f.value ?? "1"}
-                          disabled={Boolean(current?.isDefault) || isLocked}
-                          onChange={f.onChange}
-                        />
-                      )}
-                    />
-                    {rowErr?.dividend?.message && (
-                      <p className="mt-1 text-[11px] text-rose-600">
-                        {rowErr.dividend.message}
-                      </p>
-                    )}
-                  </td>
-
-                  <td className="w-28 px-2.5 py-2">
-                    <Controller
-                      control={control}
-                      name={`packagingUnits.${index}.divisor`}
-                      render={({ field: f }) => (
-                        <DecimalInput
-                          dp={6}
-                          value={f.value ?? "1"}
-                          disabled={Boolean(current?.isDefault) || isLocked}
-                          onChange={f.onChange}
-                        />
-                      )}
-                    />
-                    {rowErr?.divisor?.message && (
-                      <p className="mt-1 text-[11px] text-rose-600">
-                        {rowErr.divisor.message}
-                      </p>
-                    )}
-                  </td>
-
-                  <td className="min-w-[160px] px-2.5 py-3 text-[11px] tabular-nums text-muted-foreground">
-                    {current?.isDefault ? (
-                      <span className="font-semibold text-primary">
-                        Satuan Dasar (1 : 1)
+                <tr key={field.id} className="align-middle">
+                  <td className="whitespace-nowrap px-3 py-2.5">
+                    {isDefault ? (
+                      <span className="inline-flex rounded-full border border-primary-border bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                        Satuan Jual Terkecil
+                      </span>
+                    ) : isActiveBuy ? (
+                      <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
+                        Satuan Beli
                       </span>
                     ) : (
-                      preview
+                      <span className="inline-flex rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                        Satuan Tambahan
+                      </span>
                     )}
                   </td>
 
-                  <td className="px-2.5 py-2 text-right">
+                  <td className="min-w-[180px] px-3 py-2.5">
+                    {isDefault || isActiveBuy ? (
+                      <div>
+                        <div className="font-semibold text-foreground">
+                          {current?.label || "-"}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          Diatur melalui Seksi 3
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <Input
+                          list="unit-catalog-options"
+                          placeholder="Mis. Dus / Karton"
+                          disabled={isLocked}
+                          {...register(`packagingUnits.${index}.label`, {
+                            onChange: (e) => {
+                              if (!current?.id) {
+                                const oldCode = current?.code ?? "";
+                                const nextCode = makeUniqueCode(
+                                  e.target.value,
+                                  index,
+                                );
+                                setValue(
+                                  `packagingUnits.${index}.code`,
+                                  nextCode,
+                                  { shouldValidate: true },
+                                );
+                                if (oldCode) {
+                                  replaceTierUnitCode(oldCode, nextCode);
+                                }
+                              }
+                            },
+                          })}
+                        />
+                        {rowErr?.label?.message && (
+                          <p className="mt-1 text-[11px] text-rose-600">
+                            {rowErr.label.message}
+                          </p>
+                        )}
+                        {rowErr?.code?.message && (
+                          <p className="mt-1 text-[11px] text-rose-600">
+                            {rowErr.code.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="min-w-[280px] px-3 py-2.5">
+                    {isDefault ? (
+                      <span className="font-medium text-primary">
+                        1 {current?.label || "Satuan"} (Patokan Dasar)
+                      </span>
+                    ) : (
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="whitespace-nowrap font-medium text-foreground-secondary">
+                            1 {current?.label?.trim() || "Satuan"} =
+                          </span>
+                          <div className="w-28">
+                            <DecimalInput
+                              aria-label={`Konversi ${current?.label || "satuan"} ke ${defaultLabel}`}
+                              dp={4}
+                              value={ratioValue}
+                              disabled={isLocked}
+                              onChange={(nextVal) => {
+                                setValue(
+                                  `packagingUnits.${index}.dividend`,
+                                  nextVal || "0",
+                                  { shouldDirty: true, shouldValidate: true },
+                                );
+                                setValue(
+                                  `packagingUnits.${index}.divisor`,
+                                  "1",
+                                  { shouldDirty: true, shouldValidate: true },
+                                );
+                                if (current?.code) {
+                                  onConversionChange(current.code, nextVal);
+                                }
+                              }}
+                            />
+                          </div>
+                          <span className="whitespace-nowrap font-medium text-foreground">
+                            {defaultLabel}
+                          </span>
+                        </div>
+                        {(rowErr?.dividend?.message || rowErr?.divisor?.message) && (
+                          <p className="text-[11px] text-rose-600">
+                            {rowErr.dividend?.message ?? rowErr.divisor?.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="px-3 py-2.5 text-right">
                     {isLocked ? (
                       <span
                         title="Satuan terkunci karena sudah dipakai stok atau transaksi"
@@ -273,8 +309,13 @@ export function PackagingUnitsField({
                       <Button
                         variant="ghost"
                         size="sm"
-                        disabled={fields.length <= 1 || Boolean(current?.isDefault)}
-                        onClick={() => remove(index)}
+                        disabled={fields.length <= 1 || isDefault || isActiveBuy}
+                        onClick={() => handleRemoveExtraUnit(index)}
+                        title={
+                          isDefault || isActiveBuy
+                            ? "Diatur di Seksi 3 (beralih ke HPP Langsung untuk melepas satuan beli)"
+                            : "Hapus satuan tambahan"
+                        }
                         aria-label="Hapus satuan"
                       >
                         <Trash2 className="h-3.5 w-3.5 text-rose-600" />

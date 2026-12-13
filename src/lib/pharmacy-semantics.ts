@@ -229,6 +229,104 @@ function trimDecimalZeros(val: string): string {
 }
 
 /**
+ * Mengubah label satuan kemasan (mis. "Strip", "Box Besar") menjadi kode kanonik "key_...".
+ */
+export function toUnitCodeSlug(label: string): string {
+  const slug = label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return `key_${slug || "unit"}`;
+}
+
+/**
+ * Menghitung HPP per satuan jual dasar dari HPP satuan beli distributor dan angka konversi:
+ * baseHpp = roundMoney(buyPrice / conversionQty)
+ */
+export function computeBaseHppFromBuyPrice(
+  buyPrice: string,
+  conversionQty: string,
+): string {
+  try {
+    const buyDec = D(buyPrice || "0");
+    const convDec = D(conversionQty || "0");
+    if (buyDec.lte(0) || convDec.lte(0)) return "0.00";
+    return roundMoney(buyDec.div(convDec)).toFixed(2);
+  } catch {
+    return "0.00";
+  }
+}
+
+/**
+ * Memformat rasio dividend/divisor menjadi angka polos ringkas (mis. "12", "10.5", "0.0833").
+ */
+export function formatUnitRatioPlain(
+  dividend: Prisma.Decimal.Value,
+  divisor: Prisma.Decimal.Value,
+): string {
+  try {
+    const divDec = D(divisor || "1");
+    if (divDec.lte(0)) return "1";
+    const ratio = D(dividend || "1").div(divDec).toDecimalPlaces(4);
+    return trimDecimalZeros(ratio.toFixed(4));
+  } catch {
+    return "1";
+  }
+}
+
+const BUY_UNIT_PRIORITY = [
+  "box",
+  "dus",
+  "karton",
+  "kaleng",
+  "botol",
+  "tube",
+  "strip",
+  "pcs",
+];
+
+const SELL_UNIT_PRIORITY = [
+  "strip",
+  "tablet",
+  "kapsul",
+  "botol",
+  "tube",
+  "sachet",
+  "pcs",
+  "ampul",
+  "vial",
+  "box",
+];
+
+/**
+ * Mengurutkan daftar satuan agar kemasan besar tampil teratas untuk Satuan Beli
+ * dan satuan eceran tampil teratas untuk Satuan Jual Terkecil.
+ */
+export function sortUnitOptions(
+  labels: string[],
+  kind: "buy" | "sell",
+): string[] {
+  const dedup = new Map<string, string>();
+  for (const raw of labels) {
+    const clean = raw.trim();
+    if (clean && !dedup.has(clean.toLowerCase())) {
+      dedup.set(clean.toLowerCase(), clean);
+    }
+  }
+
+  const priorityList = kind === "buy" ? BUY_UNIT_PRIORITY : SELL_UNIT_PRIORITY;
+  const priorityMap = new Map(priorityList.map((name, idx) => [name, idx]));
+
+  return Array.from(dedup.values()).sort((a, b) => {
+    const pa = priorityMap.get(a.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+    const pb = priorityMap.get(b.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+    if (pa !== pb) return pa - pb;
+    return a.localeCompare(b);
+  });
+}
+
+/**
  * Menghitung HPP per kemasan dari HPP satuan dasar dan rasio konversi unit.
  */
 export function computePackageHpp(
